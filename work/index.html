@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All work · Fraj Yassine Lakhal</title>
+<meta name="description" content="All projects by Fraj Yassine Lakhal in one place: robotic liver ultrasound, a real-time safety shield for human-robot collaboration, 3D face reconstruction, early Alzheimer's prediction and RecurrSens clinical voice AI.">
+<link rel="canonical" href="https://yassinelakhal.tech/work/">
+<meta name="theme-color" content="#f4f3ef">
+<link rel="preload" href="../fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/work.css">
+</head>
+<body class="all">
+
+<header class="top">
+  <a class="home" href="../">Fraj Yassine Lakhal</a>
+  <nav>
+    <a href="https://github.com/fyassine">GitHub</a>
+    <a href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn</a>
+    <a href="../#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker mono">All work · 2024 – 2026</p>
+    <h1>Robots and models that work <em>with people.</em></h1>
+    <p class="meta"><b>Robotics and medical-AI engineer</b>, M.Sc. Robotics, Cognition, Intelligence at TUM. Five projects, each with an animated explainer.</p>
+    <div class="links">
+      <a class="btn" href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn ↗</a>
+      <a class="btn ghost" href="https://github.com/fyassine">GitHub ↗</a>
+    </div>
+  </section>
+
+  <div class="group mono"><span>Robotics</span><span>01 – 03</span></div>
+
+  <article class="row" id="ultrasound">
+    <figure class="fig white">
+      <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; the four sensor streams are hand-eye calibrated into one frame, matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset"></video>
+      <figcaption><span>lab → calibration → sync → MCAP</span><span>real photo &amp; topics · illustrative views</span></figcaption>
+    </figure>
+    <div class="txt">
+      <p class="where mono"><span class="n">01</span><span>CAMP, TUM · 2025 – 26</span></p>
+      <h2>Robotic liver ultrasound</h2>
+      <p class="lede">A robot-held ultrasound scan, captured as <em>one time-synchronized dataset</em>: what the robot did, what the cameras saw and what the probe imaged.</p>
+      <div class="nums">
+        <div><b>5</b><span>synchronized sensor streams</span></div>
+        <div><b>2×</b><span>RGB-D views, hand-eye calibrated</span></div>
+        <div><b>10<small> fps</small></b><span>B-mode ultrasound</span></div>
+      </div>
+      <div class="stack"><span>ROS Noetic</span><span>MoveIt</span><span>C++</span><span>Python</span><span>MCAP</span></div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/fyassine/liver_ultrasound_ros">Code ↗</a>
+        <a class="btn ghost" href="../robotics/#ultrasound">Details →</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="row flip" id="safety">
+    <figure class="fig white">
+      <video src="../media/hri-explainer.mp4" poster="../media/hri-explainer-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in"></video>
+      <figcaption><span>mocap → reach sets → 1 kHz shield → real robot</span><span>real recording &amp; footage · illustrative cell</span></figcaption>
+    </figure>
+    <div class="txt">
+      <p class="where mono"><span class="n">02</span><span>Cyber-Physical Systems, TUM · 2025</span></p>
+      <h2>Safety shield for human-robot collaboration</h2>
+      <p class="lede">Motion capture in, verified robot motion out: the robot keeps working while a person reaches in, and <em>reacts in under 10 ms</em>.</p>
+      <div class="nums">
+        <div><b>&lt;10<small> ms</small></b><span>human detected → shield active</span></div>
+        <div><b>&lt;1<small> ms</small></b><span>UDP latency into ROS 2</span></div>
+        <div><b>3</b><span>robots: Schunk, Panda, RobCo</span></div>
+      </div>
+      <div class="stack"><span>ROS 2 Jazzy</span><span>C++</span><span>Docker</span><span>RL</span></div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/fyassine/Human-Robot-Interaction">Code ↗</a>
+        <a class="btn ghost" href="https://github.com/fyassine/Human-Robot-Interaction/blob/main/docs/poster.pdf">Poster ↗</a>
+        <a class="btn ghost" href="../robotics/#safety">Details →</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="row" id="face">
+    <figure class="fig">
+      <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
+      <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
+      <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
+    </figure>
+    <div class="txt">
+      <p class="where mono"><span class="n">03</span><span>Visual Computing, TUM · 2024 – 25</span></p>
+      <h2>3D face reconstruction</h2>
+      <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
+      <div class="nums">
+        <div><b>3</b><span>optimization stages, coarse → fine</span></div>
+        <div><b>RGB-D</b><span>Intel RealSense video input</span></div>
+        <div><b>C++</b><span>Eigen · Ceres · OpenCV</span></div>
+      </div>
+      <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a>
+        <a class="btn ghost" href="../robotics/#face">Details →</a>
+      </div>
+    </div>
+  </article>
+
+  <div class="group mono ml"><span>Medical AI</span><span>04 – 05</span></div>
+
+  <article class="row flip ml" id="alzheimers">
+    <figure class="fig white">
+      <video src="../media/ad-thesis.mp4" poster="../media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a real MRI slice zooms into voxels, a voxel's BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
+      <figcaption><span>real: public MRI/fMRI sample, 200-region graph</span><span>illustrative: visit-to-visit decline, model boxes</span></figcaption>
+    </figure>
+    <div class="txt">
+      <p class="where mono"><span class="n">04</span><span>M.Sc. thesis · LMU Klinikum · 2025 – 26</span></p>
+      <h2>Early Alzheimer's prediction</h2>
+      <p class="lede">How a patient's brain network <em>changes between visits</em> predicts conversion to Alzheimer's better than a state-of-the-art graph transformer.</p>
+      <div class="nums">
+        <div><b>0.878</b><span>test AUC, 4 seeds (±0.026)</span></div>
+        <div><b>+0.21</b><span>AUC over Brain-TokenGT</span></div>
+        <div><b>14×</b><span>fewer parameters, temporal-first model</span></div>
+      </div>
+      <div class="stack"><span>PyTorch</span><span>graph ML</span><span>LSTM</span><span>survival analysis</span><span>FastAPI</span></div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/fyassine/ad-early-detection">Code ↗</a>
+        <a class="btn ghost" href="../ml/#thesis">Details →</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="row ml" id="recurrsens">
+    <figure class="fig white">
+      <video src="../media/recurrsens.mp4" poster="../media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
+      <figcaption><span>voice → spectrogram → score → Grad-CAM</span><span>real model outputs · illustrative voice</span></figcaption>
+    </figure>
+    <div class="txt">
+      <p class="where mono"><span class="n">05</span><span>Klinikum rechts der Isar, TUM · 2026</span></p>
+      <h2>RecurrSens</h2>
+      <p class="lede">Patients record from their own phone; a model detects vocal-cord paresis and <em>shows clinicians why</em>.</p>
+      <div class="nums">
+        <div><b>0.938</b><span>ROC-AUC on held-out speakers</span></div>
+        <div><b>0.88</b><span>sensitivity (0.82 specificity)</span></div>
+        <div><b>836</b><span>speakers, speaker-grouped splits</span></div>
+      </div>
+      <div class="stack"><span>PyTorch</span><span>HuBERT</span><span>Django</span><span>React</span><span>Celery</span><span>ONNX</span></div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/fyassine/RecurrSens">Code ↗</a>
+        <a class="btn ghost" href="../ml/#recurrsens">Details →</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="foot mono">
+  <span>Open to robotics and ML roles · Munich</span>
+  <span><a href="../robotics/">Robotics</a> · <a href="../ml/">ML</a> · <a href="../">yassinelakhal.tech</a></span>
+</footer>
+
+<script src="../assets/work.js"></script>
+</body>
+</html>

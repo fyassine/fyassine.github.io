@@ -115,6 +115,7 @@
           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 999px; }
   .chip.right { left: auto; right: 14px; }
   .chip.bottom { top: auto; bottom: 14px; }
+  .vcap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 9px 14px; border-top: 1px solid var(--rule); font: 11.5px var(--mono); color: var(--muted); }
   .panel h4 { margin: 0 0 4px; font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
   .panel .cap { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
   .glow::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -249,9 +250,9 @@
       </div>
     </div>
     <div class="visual">
-      <figure class="panel glow reveal d1" style="margin:0">
-        <img src="media/liver.webp" width="960" height="721" alt="KUKA LBR iiwa holding a Clarius ultrasound probe over a liver phantom, with eye-in-hand and eye-on-base Azure Kinect cameras" loading="lazy">
-        <span class="chip">KUKA LBR iiwa · liver phantom</span>
+      <figure class="panel glow reveal d1" style="margin:0; background:#fff">
+        <video src="media/liver.mp4" poster="media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; the four sensor streams are hand-eye calibrated into one frame, matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset"></video>
+        <p class="vcap"><span>lab → calibration → sync → MCAP</span><span>real photo & topics · illustrative views</span></p>
       </figure>
       <div class="panel pad reveal d2">
         <h4>Recording, live</h4>
@@ -286,10 +287,9 @@
       </div>
     </div>
     <div class="visual">
-      <figure class="panel glow reveal d1" style="margin:0">
-        <video src="media/hri.mp4" poster="media/hri-poster.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="Lab footage beside RViz: the robot moves away as a person reaches into the workspace during cube stacking"></video>
-        <span class="chip">real robot · RViz</span>
-        <span class="chip right" id="playstate">▶ plays in view</span>
+      <figure class="panel glow reveal d1" style="margin:0; background:#fff">
+        <video src="media/hri-explainer.mp4" poster="media/hri-explainer-poster.webp" width="1280" height="960" muted loop playsinline preload="none" aria-label="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in"></video>
+        <p class="vcap"><span>mocap → reach sets → 1 kHz shield → real robot</span><span id="playstate">▶ plays in view</span></p>
       </figure>
       <div class="panel pad reveal d2">
         <h4>Latency budget</h4>
@@ -366,10 +366,9 @@
       </div>
     </div>
     <div class="visual">
-      <div class="panel glow reveal d1">
-        <span class="chip">voxel → BOLD → connectome → GNN</span>
-        <span class="chip right">real imaging · illustrative decline</span>
+      <div class="panel glow reveal d1" style="background:#fff">
         <video src="media/ad-thesis.mp4" poster="media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" aria-label="Animation: a real MRI slice zooms into voxels, a voxel's BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
+        <p class="vcap"><span>voxel → BOLD → connectome → GNN</span><span>real imaging · illustrative decline</span></p>
       </div>
       <div class="panel pad reveal d2 chart">
         <h4>Held-out test AUC</h4>
@@ -410,7 +409,7 @@
     <div class="visual">
       <figure class="panel glow reveal d1" style="margin:0; background:#fff">
         <video src="media/recurrsens.mp4" poster="media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
-        <span class="chip bottom">Scenes 1–3 synthesized (illustrative) · scene 4 real Grad-CAM outputs</span>
+        <p class="vcap"><span>Scenes 1–3 and 5 synthesized (illustrative) · scene 4 real Grad-CAM outputs</span></p>
       </figure>
       <div class="panel pad reveal d2 chart">
         <h4>ROC-AUC, held-out speakers</h4>
@@ -646,11 +645,16 @@
   else new IntersectionObserver(function (es) {
     if (es[0].isIntersecting) { vid.preload = "auto"; vid.play().catch(function () {}); } else vid.pause();
   }, { threshold: 0.5 }).observe(vid);
-  vid.addEventListener("playing", function () { state.textContent = "● live demo"; });
+  vid.addEventListener("playing", function () { state.textContent = "● playing"; });
   var rv = document.querySelector("#recurrsens video");
   if (rv) { if (reduce) rv.controls = true; else new IntersectionObserver(function (es) {
     if (es[0].isIntersecting) { rv.preload = "auto"; rv.play().catch(function () {}); } else rv.pause();
   }, { threshold: 0.4 }).observe(rv); }
+
+  var lv = document.querySelector("#ultrasound video");
+  if (lv) { if (reduce) lv.controls = true; else new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) { lv.preload = "auto"; lv.play().catch(function () {}); } else lv.pause();
+  }, { threshold: 0.4 }).observe(lv); }
 
   var av = document.querySelector("#alzheimers video");
   if (av) { if (reduce) av.controls = true; else new IntersectionObserver(function (es) {

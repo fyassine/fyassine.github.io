@@ -35,9 +35,8 @@
 
   <section class="work robotics" aria-label="Projects">
     <a class="tile wide" href="#ultrasound">
-      <div class="media">
-        <img src="../media/liver.webp" width="960" height="721" alt="KUKA LBR iiwa holding an ultrasound probe over a liver phantom, with two Azure Kinect cameras">
-        <span class="tag">KUKA LBR iiwa · liver phantom</span>
+      <div class="media white">
+        <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; the four sensor streams are hand-eye calibrated into one frame, matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset"></video>
       </div>
       <div class="info">
         <p class="where mono"><span class="n">01</span><span>CAMP, TUM · 2025 – 26</span></p>
@@ -49,9 +48,8 @@
     </a>
 
     <a class="tile" href="#safety">
-      <div class="media">
-        <video src="../media/hri.mp4" poster="../media/hri-poster.webp" muted loop playsinline preload="none" data-inview aria-label="Robot moves away as a person reaches into its workspace"></video>
-        <span class="tag">real robot · RViz</span>
+      <div class="media white">
+        <video src="../media/hri-explainer.mp4" poster="../media/hri-explainer-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in"></video>
       </div>
       <div class="info">
         <p class="where mono"><span class="n">02</span><span>Cyber-Physical Systems, TUM · 2025</span></p>
@@ -80,7 +78,7 @@
 
 <footer class="foot mono">
   <span>Open to robotics roles · Munich</span>
-  <span><a href="../ml/">ML work</a> · <a href="../">yassinelakhal.tech</a></span>
+  <span><a href="../work/">All work</a> · <a href="../ml/">ML work</a> · <a href="../">yassinelakhal.tech</a></span>
 </footer>
 
 <!-- ================= DETAIL: ULTRASOUND ================= -->
@@ -107,9 +105,9 @@
       <div class="actions"><a class="btn" href="https://github.com/fyassine/liver_ultrasound_ros">Code ↗</a></div>
     </div>
     <div class="figs">
-      <figure class="fig">
-        <img src="../media/liver.webp" width="960" height="721" alt="KUKA LBR iiwa holding a Clarius ultrasound probe over a liver phantom, with eye-in-hand and eye-on-base Azure Kinect cameras" loading="lazy">
-        <figcaption><span>KUKA LBR iiwa · liver phantom</span><span>lab setup</span></figcaption>
+      <figure class="fig white">
+        <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; the four sensor streams are hand-eye calibrated into one frame, matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset"></video>
+        <figcaption><span>From the lab to a dataset: four sensors on their own clocks are calibrated into one frame, matched in time and recorded as one replayable MCAP file per scan. The photo, topic and frame names are real; the camera views, B-mode image and timings are illustrative.</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">
@@ -150,9 +148,9 @@
       </div>
     </div>
     <div class="figs">
-      <figure class="fig">
-        <video src="../media/hri.mp4" poster="../media/hri-poster.webp" width="640" height="360" muted loop playsinline preload="none" data-inview aria-label="Lab footage beside RViz: the robot moves away as a person reaches into the workspace during cube stacking"></video>
-        <figcaption><span>real robot · RViz</span><span>cube stacking</span></figcaption>
+      <figure class="fig white">
+        <video src="../media/hri-explainer.mp4" poster="../media/hri-explainer-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in"></video>
+        <figcaption><span>Motion capture, predicted reach sets, the 1 kHz overlap check and the under-10 ms latency budget, ending on the real robot. The skeleton follows a real Vicon recording; the RViz inset and the final footage are real; the cell drawing and the scripted reach are illustrative.</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">

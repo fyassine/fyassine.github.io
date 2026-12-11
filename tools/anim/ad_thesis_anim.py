@@ -36,18 +36,19 @@ import numpy as np
 
 W, H = 1280, 960
 FPS = 30
-BG, PAPER, WELL, INK, MUTED, RULE = '#f4f3ef', '#fbfaf7', '#e9e7e1', '#111111', '#74726c', '#d9d6ce'
+BG, PAPER, WELL, INK, MUTED, RULE = '#ffffff', '#ffffff', '#e9e7e1', '#111111', '#74726c', '#d9d6ce'
 ACC, RED = '#2b4bff', '#ff4f1a'
 NET_COL = {'Vis': '#a48ad6', 'SomMot': '#4fb0c6', 'DorsAttn': '#6fb56f', 'SalVentAttn': '#d8b84a',
            'Limbic': '#c58fb8', 'Cont': '#9aa0a6', 'Default': ACC}
-DUR = [3.8, 3.8, 4.4, 3.6, 6.3]
+DUR = [3.8, 3.8, 4.4, 3.6, 5.0, 7.6]
 FADE = 0.4
-TAGS = ['1 · voxel', '2 · BOLD', '3 · regions', '4 · graph', '5 · visits + model']
+TAGS = ['1 · voxel', '2 · BOLD', '3 · regions', '4 · graph', '5 · visits', '6 · model']
 CAPS = ['a 3D image is made of voxels',
         'neural activity → blood oxygen → BOLD',
         'average voxels per region, then correlate',
         'connectome → sparse graph G_t (top-k)',
-        'DMN weakens (illustrative) · test AUC 0.878']
+        'red = connections lost between visits (illustrative)',
+        'graphs → embeddings → LSTM → conversion risk']
 TR = 2.0
 PCC = (0.0, -52.0, 26.0)
 
@@ -157,6 +158,7 @@ def setup(work, site):
     c.fmask = m > thr
     c.fvmax = np.percentile(m[c.fmask], 99.5)
     c.fvol = fs
+    c.V = views_data(work, D)
     # atlas slice at 1mm
     aff = D['a1aff']; i1 = int(round((0 - aff[0, 3]) / aff[0, 0]))
     c.lab1 = D['A1'][i1]
@@ -200,6 +202,7 @@ def setup(work, site):
     c.touch = c.dmn[ii] | c.dmn[jj]
     c.u = rng.rand(len(ii))
     from matplotlib.colors import LinearSegmentedColormap
+    c.chg_cmap = plt.get_cmap('coolwarm').copy(); c.chg_cmap.set_bad(INK)
     c.cmap = LinearSegmentedColormap.from_list('div', ['#7a5c3e', PAPER, ACC])
     return c
 
@@ -260,6 +263,27 @@ def fslice(c, t):
     return np.where(c.fmask.T[::-1], a, 0)
 
 
+def tilechg(c, t):
+    m = c.D['fmean'][c.D['ijk'][0]]
+    a = (c.fvol[:, :, int(t)] / np.maximum(m, 1e-6) - 1) * 100
+    return np.ma.masked_where(~c.fmask, a).T[::-1]
+
+
+def views_data(work, D):
+    """first 45 volumes of the sagittal / coronal / axial slices through the PCC voxel (cached)"""
+    cache = os.path.join(work, 'views.npz')
+    if os.path.exists(cache):
+        return dict(np.load(cache))
+    import nibabel as nib
+    f = glob.glob(os.path.join(work, 'data', 'development_fmri', '*bold.nii.gz'))[0]
+    d = nib.load(f).get_fdata(dtype=np.float32)[..., :45]
+    i, j, k = D['ijk']
+    m = d.mean(-1) if False else np.load(os.path.join(work, 'cache.npz'))['fmean']
+    out = dict(sag=d[i], cor=d[:, j], ax=d[:, :, k], msag=m[i], mcor=m[:, j], max=m[:, :, k])
+    np.savez_compressed(cache, **out)
+    return out
+
+
 def pcc_idx():
     return (PCC[1] + 134) / 2, (PCC[2] + 72) / 2
 
@@ -304,7 +328,7 @@ def scene1(c, t):
         y0, y1 = v.y(pc[1] + 1), v.y(pc[1] - 1)
         rect(c, x0, y0, x1, y1, ACC, z=5, alpha=0.35 * ha)
         rect(c, x0, y0, x1, y1, 'none', ec=ACC, lw=4, z=6, alpha=ha)
-        lx, ly = x0 - 70 - 462, y0 - 70
+        lx, ly = max(x0 - 70 - 462, P[0] + 24), y0 - 70
         c.ax.plot([x0, lx + 462], [y0, ly + 26], color=PAPER, lw=3, alpha=ha, zorder=7)
         rect(c, lx, ly - 26, lx + 462, ly + 26, PAPER, z=8, alpha=ha)
         label(c, lx + 14, ly, '1 voxel = 4×4×4 mm', 28, alpha=ha)
@@ -325,18 +349,31 @@ def scene2(c, t):
     prog = seg(t, 0.3, 3.4)
     cur = int(prog * (nvol - 1))
     ci = pcc_idx()
-    for k in range(ntile):
-        vi = min(cur + k - (ntile - 1), nvol - 1)
-        vi = max(vi, 0)
+    ij, jj, kk = c.D['ijk']
+    vi = cur
+    # (name, array [rows,cols,T] with cols horizontal & rows vertical (z / y up), mask, voxel (col,row), zoom half-width)
+    sag, cor, axl = c.V['sag'], c.V['cor'], c.V['ax']
+    views = [('sagittal', sag.transpose(1, 0, 2), c.V['msag'].T, (jj, kk), None),
+             ('coronal', cor.transpose(1, 0, 2), c.V['mcor'].T, (ij, kk), None),
+             ('axial', axl.transpose(1, 0, 2), c.V['max'].T, (ij, jj), None),
+             ('zoom', sag.transpose(1, 0, 2), c.V['msag'].T, (jj, kk), 4.5)]
+    for k, (name, arr, m, (vc, vr), zoom) in enumerate(views):
         X0 = x0 + k * (tw + gap)
         P = (X0, 124, X0 + tw, 124 + th)
         panel_dark(c, P)
-        v = View(P, (63, 44), 48)
-        show(c, v, fslice(c, vi), *FEXT, vmin=0, vmax=c.fvmax)
-        bx0, bx1 = v.x(ci[0] - 1), v.x(ci[0] + 1)
-        by0, by1 = v.y(ci[1] + 1), v.y(ci[1] - 1)
-        rect(c, bx0, by0, bx1, by1, 'none', ec=ACC, lw=3.5, z=6)
-        label(c, X0 + tw / 2, 124 + th + 28, f't = {int(vi * TR)} s', 28, ha='center')
+        ma = m > 0.25 * np.percentile(m, 99)
+        img = (arr[:, :, vi] / np.maximum(m, 1e-6) - 1) * 100
+        img = np.ma.masked_where(~ma, img)[::-1]                  # z / y up
+        nr, nc = img.shape
+        asp = tw / th
+        hw = zoom if zoom else max(nc / 2 * 0.88, nr / 2 * 0.88 * asp)
+        cen = (vc, vr) if zoom else ((nc - 1) / 2, (nr - 1) / 2)
+        v = View(P, cen, hw)
+        show(c, v, img, (-0.5, nc - 0.5), (-0.5, nr - 0.5), cmap=c.chg_cmap, vmin=-6, vmax=6)
+        bx0, bx1 = v.x(vc - 0.5), v.x(vc + 0.5)
+        by0, by1 = v.y(vr + 0.5), v.y(vr - 0.5)
+        rect(c, bx0, by0, bx1, by1, 'none', ec=ACC if not zoom else '#111111', lw=3.5 if not zoom else 4, z=6)
+        label(c, X0 + tw / 2, 124 + th + 28, name if k < 3 else 'zoom: the voxel', 28, ha='center')
     # trace panel
     P = (60, 400, 1220, 800)
     rect(c, *P, PAPER, ec=RULE, lw=1.5, z=0.5)
@@ -351,7 +388,7 @@ def scene2(c, t):
         c.ax.plot([X(tv)] * 2, [ay1, ay1 + 8], color=MUTED, lw=2)
         label(c, X(tv), ay1 + 26, str(tv), 28, ha='center', color=MUTED)
     label(c, X(90) + 2, ay1 + 26 + 0, '', 28)
-    label(c, 80, 428, 'BOLD, % change', 28, color=MUTED)
+    label(c, 80, 428, f'BOLD, % change · t = {int(vi * TR)} s', 28, color=MUTED)
     label(c, ax1, 428, 'time (s)', 28, color=MUTED, ha='right')
     n = max(2, cur + 1)
     c.ax.plot(tt[:n] * 1.0 / TR / (nvol - 1) * (ax1 - ax0) / 1 * 0 + X(tt[:n]), Y(np.clip(pc[:n], -ymax, ymax)), color=ACC, lw=4, zorder=3,
@@ -470,64 +507,107 @@ def scene4(c, t):
 
 
 # --------------------------------------------------------------- scene 5
-def scene5(c, t):
-    D = c.D
-    boxes = [(40 + i * 410, 120, 40 + i * 410 + 380, 520) for i in range(3)]
-    levels = [0.0, 0.35, 0.75]
-    prog = seg(t, 1.0, 2.6)
-    ea = lambda i: seg(t, 0.0 + 0.35 * i, 0.6 + 0.35 * i)
+LEVELS = [0.0, 0.35, 0.75]       # illustrative share of DMN edges lost at each visit
+
+
+def visit_graph(c, bx, i, prog, a, node_r=5.5, lw=1.5):
     red = hexrgb(RED); blue = hexrgb(ACC)
+    fx, fy, s = glass(c, bx, alpha=a)
+    lost = c.touch & (c.u < LEVELS[i] * prog)
+    idx = np.arange(len(c.ei))
+    order_ = np.concatenate([idx[~lost[idx]], idx[lost[idx]]])      # blue first, red on top
+    colfn = lambda ix: [((*red, 0.85 * a) if lost[k] else (*blue, 0.30 * a)) for k in ix]
+    ncol = np.where(c.dmn[:, None], (1 - prog * (i > 0)) * blue + prog * (i > 0) * red, blue)
+    edges_draw(c, fx, fy, colfn, ncol, nodes_alpha=a, node_r=node_r, shown=order_, lw=lw)
+    return lost
+
+
+def scene5(c, t):
+    boxes = [(40 + i * 410, 110, 40 + i * 410 + 380, 560) for i in range(3)]
+    prog = seg(t, 1.0, 2.8)
     for i, bx in enumerate(boxes):
-        a = ea(i)
-        fx, fy, s = glass(c, bx, alpha=a)
-        Lc = levels[i] * prog
-        lost = c.touch & (c.u < Lc)
-        # ease red-ness per edge
-        cols = []
-        def colfn(idx):
-            out = []
-            for k in idx:
-                if lost[k]:
-                    out.append((*red, 0.8 * a))
-                else:
-                    out.append((*blue, 0.30 * a))
-            return out
-        # draw blue first, red on top
-        idx = np.arange(len(c.ei))
-        order_ = np.concatenate([idx[~lost[idx]], idx[lost[idx]]])
-        ncol = np.array([blue] * 200)
-        if i > 0:
-            ncol = np.where(c.dmn[:, None], (1 - prog) * blue + prog * red, blue)
-        edges_draw(c, fx, fy, colfn, ncol, nodes_alpha=a, node_r=5.5, shown=order_)
-        label(c, (bx[0] + bx[2]) / 2, 548, f'visit {i + 1}', 28, ha='center', alpha=a,
-              color=(RED if (i > 0 and prog > 0.5) else INK))
-    # flow
-    fa = seg(t, 2.2, 3.2)
-    if fa > 0:
-        y0, y1 = 610, 740
-        def box(x0, x1, txt, bold=False):
-            rect(c, x0, y0, x1, y1, PAPER, ec=INK, lw=2, z=2, alpha=fa)
-            lines = txt.split('\n')
-            for j, ln in enumerate(lines):
-                label(c, (x0 + x1) / 2, (y0 + y1) / 2 + (j - (len(lines) - 1) / 2) * 36, ln, 28, ha='center', mono=False, alpha=fa)
-        box(50, 390, 'GNN autoencoder\nembedding z per visit')
-        box(480, 840, 'time-conditioned\nLSTM')
-        box(930, 1230, 'conversion risk')
-        for xa, xb in ((395, 475), (845, 925)):
-            c.ax.annotate('', xy=(xb, 675), xytext=(xa, 675), arrowprops=dict(arrowstyle='-|>', color=INK, lw=3), alpha=fa, zorder=5)
-        rb = seg(t, 3.2, 4.4)
-        rect(c, 950, 700, 1210, 722, WELL, z=3, alpha=fa)
-        rect(c, 950, 700, 950 + 260 * 0.72 * rb, 722, INK, z=4, alpha=fa)
+        a = seg(t, 0.35 * i, 0.6 + 0.35 * i)
+        lost = visit_graph(c, bx, i, prog, a, node_r=6, lw=1.7)
+        nd = int(round(100 * LEVELS[i] * prog))
+        red_on = i > 0 and prog > 0.5
+        label(c, (bx[0] + bx[2]) / 2, 585, f'visit {i + 1}', 30, ha='center', alpha=a, color=RED if red_on else INK)
+        label(c, (bx[0] + bx[2]) / 2, 625, f'{nd}% of DMN edges lost' if i else 'baseline', 24, ha='center', alpha=a,
+              color=RED if red_on else MUTED)
+    la = seg(t, 2.6, 3.4)
+    if la > 0:
+        c.ax.plot([300, 350], [712, 712], color=ACC, lw=5, alpha=la * 0.6, solid_capstyle='round')
+        label(c, 365, 712, 'connection kept', 26, alpha=la, mono=False)
+        c.ax.plot([650, 700], [712, 712], color=RED, lw=5, alpha=la, solid_capstyle='round')
+        label(c, 715, 712, 'connection lost (default-mode network)', 26, alpha=la, mono=False, color=RED)
     tag_caption(c, 4)
 
 
-SCENES = [scene1, scene2, scene3, scene4, scene5]
+# --------------------------------------------------------------- scene 6
+def arrow_down(c, x, y0, y1, a):
+    c.ax.annotate('', xy=(x, y1), xytext=(x, y0), arrowprops=dict(arrowstyle='-|>', color=INK, lw=3), alpha=a, zorder=5)
+
+
+def scene6(c, t):
+    xs = [220, 640, 1060]
+    # 1. three graphs G_t
+    for i, xc in enumerate(xs):
+        a = seg(t, 0.25 * i, 0.6 + 0.25 * i)
+        visit_graph(c, (xc - 90, 105, xc + 90, 305), i, 1.0, a, node_r=3, lw=0.8)
+        label(c, xc, 326, f'G{"₁₂₃"[i]}  (visit {i + 1})', 24, ha='center', alpha=a, mono=False)
+    # 2. GNN autoencoder, shared weights
+    ga = seg(t, 1.1, 1.8)
+    if ga > 0:
+        for xc in xs:
+            arrow_down(c, xc, 340, 372, ga)
+        rect(c, 60, 374, 1220, 424, PAPER, ec=INK, lw=2, z=2, alpha=ga)
+        label(c, 640, 399, 'GNN autoencoder (same weights for every visit)', 26, ha='center', mono=False, alpha=ga)
+    # 3. embeddings z_t
+    za = seg(t, 1.9, 2.6)
+    if za > 0:
+        rng = np.random.RandomState(5)
+        base = rng.rand(10)
+        for i, xc in enumerate(xs):
+            arrow_down(c, xc, 428, 456, za)
+            vec = np.clip(base + (i * 0.18) * np.where(np.arange(10) < 5, -1, 1) * rng.rand(10), 0, 1)
+            for k in range(10):
+                col = (1 - vec[k]) * hexrgb(WELL) + vec[k] * hexrgb(ACC)
+                rect(c, xc - 100 + k * 20, 458, xc - 100 + k * 20 + 18, 490, col, z=3, alpha=za)
+            label(c, xc + 112, 474, f'z{"₁₂₃"[i]}', 26, alpha=za, mono=False)
+    # 4. time-conditioned LSTM chain
+    la = [seg(t, 2.8 + 0.5 * i, 3.4 + 0.5 * i) for i in range(3)]
+    for i, xc in enumerate(xs):
+        if la[i] > 0:
+            arrow_down(c, xc, 494, 530, la[i])
+            rect(c, xc - 120, 532, xc + 120, 600, PAPER, ec=INK, lw=2, z=2, alpha=la[i])
+            label(c, xc, 566, 'LSTM', 28, ha='center', mono=False, alpha=la[i])
+        if i > 0 and la[i] > 0:
+            c.ax.annotate('', xy=(xs[i] - 124, 566), xytext=(xs[i - 1] + 124, 566),
+                          arrowprops=dict(arrowstyle='-|>', color=INK, lw=3), alpha=la[i], zorder=5)
+            label(c, (xs[i] + xs[i - 1]) / 2, 530, f'Δt = {i * 6} mo' if False else 'Δt', 24, ha='center', color=MUTED, alpha=la[i], mono=False)
+    # 5. conversion risk
+    oa = seg(t, 4.5, 5.2)
+    if oa > 0:
+        arrow_down(c, xs[2], 604, 668, oa)
+        label(c, 400, 700, 'conversion risk', 30, ha='right', mono=False, alpha=oa)
+        rect(c, 430, 682, 1000, 718, WELL, z=3, alpha=oa)
+        rb = seg(t, 5.0, 6.4)
+        rect(c, 430, 682, 430 + 570 * 0.72 * rb, 718, RED, z=4, alpha=oa)
+        label(c, 1030, 700, 'high' if rb > 0.95 else '…', 28, alpha=oa, color=RED)
+    ta = seg(t, 6.0, 6.8)
+    if ta > 0:
+        label(c, 640, 790, 'model-level held-out test AUC 0.878 · no per-patient value shown', 26, ha='center', mono=False, color=MUTED, alpha=ta)
+    tag_caption(c, 5)
+
+
+SCENES = [scene1, scene2, scene3, scene4, scene5, scene6]
 STARTS = np.concatenate([[0], np.cumsum(DUR)])
-TOTAL = STARTS[-1]
+SPEED = 0.8
+TOTAL = STARTS[-1] / SPEED
 
 
 def render(c, T):
     """returns uint8 HxWx3 for global time T"""
+    T = T * SPEED
     k = int(np.searchsorted(STARTS, T, side='right') - 1)
     k = min(k, len(SCENES) - 1)
     tl = T - STARTS[k]
@@ -583,13 +663,13 @@ def main():
     if a.test or a.poster_only:
         c = setup(*args)
         if a.test:
-            for k in range(5):
-                tl = [2.6, 2.5, 3.9, 3.3, 5.0][k]
+            for k in range(6):
+                tl = [2.6, 2.5, 3.9, 3.3, 4.0, 6.9][k]
                 Image.fromarray(draw(c, k, tl)).save(os.path.join(a.work, 'out', f'scene{k + 1}.png'))
             for k, tl in ((0, 0.0), (0, 1.5), (1, 1.2), (2, 1.8), (3, 2.0), (4, 2.3)):
                 Image.fromarray(draw(c, k, tl)).save(os.path.join(a.work, 'out', f'extra_{k + 1}_{tl}.png'))
         else:
-            Image.fromarray(draw(c, 4, 5.6)).save(os.path.join(a.work, 'out', 'poster.png'))
+            Image.fromarray(draw(c, 5, 6.9)).save(os.path.join(a.work, 'out', 'poster.png'))
         return
     import multiprocessing as mp
     import imageio_ffmpeg
@@ -605,7 +685,7 @@ def main():
             pr.stdin.write(fr.tobytes())
     pr.stdin.close(); pr.wait()
     c = setup(*args)
-    Image.fromarray(draw(c, 4, 5.6)).save(os.path.join(a.work, 'out', 'ad-thesis-poster.webp'), quality=80)
+    Image.fromarray(draw(c, 5, 6.9)).save(os.path.join(a.work, 'out', 'ad-thesis-poster.webp'), quality=80)
 
 
 if __name__ == '__main__':

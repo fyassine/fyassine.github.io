@@ -93,9 +93,9 @@ WHITE = (255, 255, 255)
 CMAP = colormaps['cividis']
 
 # scene boundaries (seconds)
-T1, T2, T3, T4 = 3.4, 5.6, 4.2, 8.4
+T1, T2, T3, T4, T5 = 3.4, 5.6, 4.2, 15.5, 12.0
 SPEED = 0.8                              # playback speed (0.8 = 25% slower)
-B = [0, T1, T1 + T2, T1 + T2 + T3, T1 + T2 + T3 + T4]
+B = [0, T1, T1 + T2, T1 + T2 + T3, T1 + T2 + T3 + T4, T1 + T2 + T3 + T4 + T5]
 TOTAL = B[-1]
 FADE = 0.45
 
@@ -475,18 +475,24 @@ def scene4(cv, u):
     cv.tag('4 · model + Grad-CAM')
     py = 235
     LX, RX = 60, 660
-    tA = seg(u, 3.6, 4.4)            # transition to final layout
+    tA = seg(u, 10.6, 11.4)            # grid fades in only after the old content is gone            # transition to final layout
     # titles/captions
-    block_a = (1 - tA) * seg(u, 0.2, 0.8)
+    block_a = (1 - seg(u, 9.8, 10.4)) * seg(u, 0.2, 0.8)
     # --- input panel (day 2 log-mel -> Grad-CAM); fades out as the 2x2 comparison appears
-    gcm = seg(u, 2.9, 3.6)
-    fo = 1 - tA
+    gcm = seg(u, 6.8, 9.2)
+    fo = 1 - seg(u, 9.8, 10.4)
     px = LX
     pa = seg(u, 0.0, 0.5)
-    cv.image(PANEL['d2_lm'], px, py, 560, PH, pa * fo)
-    cv.image(PANEL['d2_gc'], px, py, 560, PH, gcm * fo)
+    lm, gc = PANEL['d2_lm'], PANEL['d2_gc']
+    comp = lm.copy()
+    xs_ = int(lm.size[0] * gcm)
+    if xs_ > 0:
+        comp.paste(gc.crop((0, 0, xs_, gc.size[1])), (0, 0))      # wipe: overlay sweeps across the spectrogram
+    cv.image(comp, px, py, 560, PH, pa * fo)
+    if 0 < gcm < 1:
+        cv.line([(px + 560 * gcm, py - 6), (px + 560 * gcm, py + PH + 6)], ACC, 4, fo)
     cv.rect(px, py, 560, PH, outline=RULE, lw=2, a=pa * fo)
-    cv.text(LX, py - 16, 'day 2 · log-mel input' if gcm < 0.5 else 'day 2 · Grad-CAM', size=30, a=fo * pa, anchor='ls')
+    cv.text(LX, py - 16, 'day 2 · log-mel input' if gcm < 0.02 else ('day 2 · Grad-CAM overlay' if gcm > 0.98 else 'log-mel  +  Grad-CAM heatmap'), size=30, a=fo * pa, anchor='ls')
     # --- network block (fades with 1-tA)
     if block_a > 0:
         a = block_a
@@ -495,7 +501,7 @@ def scene4(cv, u):
         # schematic stages
         heights = (110, 90, 70, 52, 36)
         x = bx + 30
-        act = seg(u, 1.0, 2.0)
+        act = seg(u, 2.2, 4.4)
         for i, hgt in enumerate(heights):
             wd = 62
             lit = ease(act * 6 - i)   # sweep of activation through stages
@@ -503,26 +509,29 @@ def scene4(cv, u):
             x += wd + 16
         cv.text(bx + bw / 2, by + bh - 28, 'ResNet-50 · log-mel input', size=28, a=a, anchor='mm')
         # arrows
-        flow = seg(u, 0.6, 1.4)
+        flow = seg(u, 1.4, 2.4)
         cv.arrow(628, py + 100, bx - 8, by + 90, MUTED, a * flow)
-        cv.arrow(bx + bw / 2, by + bh + 6, bx + bw / 2, 500, MUTED, a * seg(u, 1.6, 2.0))
+        cv.arrow(bx + bw / 2, by + bh + 6, bx + bw / 2, 500, MUTED, a * seg(u, 4.0, 4.6))
         # output bar
-        fill = seg(u, 1.9, 2.8) * 0.99
+        fill = seg(u, 4.6, 5.8) * 0.99
         oy = 520
         cv.text(bx, oy - 14, 'P(paresis)', size=30, a=a, anchor='ls')
         cv.rect(bx, oy, bw, 48, outline=INK, lw=3, a=a)
         cv.rect(bx, oy, bw * fill, 48, outline=None, fill=ACC, a=a)
-        cv.text(bx + bw, oy - 14, '%.2f' % fill, size=34, a=a * seg(u, 1.9, 2.2), anchor='rs')
+        cv.text(bx + bw, oy - 14, '%.2f' % fill, size=34, a=a * seg(u, 4.6, 5.0), anchor='rs')
     # captions
     def cap(s, a, y=725, col=INK):
         cv.text(60, y, s, 'sans', 40, col, a)
-    c1 = seg(u, 0.3, 0.8) * (1 - seg(u, 1.5, 1.9))
-    c2 = seg(u, 1.9, 2.3) * (1 - seg(u, 2.8, 3.2))
-    c3 = seg(u, 3.2, 3.6) * (1 - seg(u, 3.6, 3.9))
-    c4 = seg(u, 4.4, 4.9)
+    c1 = seg(u, 0.4, 1.0) * (1 - seg(u, 2.2, 2.6))
+    c2 = seg(u, 2.4, 2.9) * (1 - seg(u, 4.2, 4.6))
+    c2b = seg(u, 4.8, 5.3) * (1 - seg(u, 6.4, 6.8))
+    c3 = seg(u, 7.0, 7.5) * (1 - seg(u, 9.6, 10.0))
+    c4 = seg(u, 11.5, 12.0)
     cap('Real day-2 recording, as a log-mel spectrogram', c1)
-    cap('The network outputs a score: P(paresis) = 0.99', c2)
-    cap('Grad-CAM: the time-frequency regions behind it', c3)
+    cap('A ResNet-50 turns the spectrogram into features...', c2)
+    cap('...and outputs a score: P(paresis) = 0.99', c2b)
+    cap('Grad-CAM is an overlay: a heatmap drawn on top of the same', c3, 725)
+    cap('spectrogram, showing which regions pushed the score up', c3, 775)
     # --- final 2x2 comparison: columns = before / after surgery, rows = input / Grad-CAM
     if tA > 0:
         gw = 420
@@ -547,22 +556,92 @@ def scene4(cv, u):
     cv.note('real model outputs · schematic network')
 
 
+from scipy.ndimage import gaussian_filter
+_YT2 = voice(False, 11)
+_DT2 = (lambda S: np.clip(librosa.power_to_db(S, ref=REF, top_db=None), -70, 0))(mel_power(_YT2))
+_HP = gaussian_filter(np.abs(DP - DT), 5)
+_HP = _HP / _HP.max()
+_HT = gaussian_filter(np.abs(_DT2 - DT), 5)
+_HT = np.clip(_HT / (np.abs(DP - DT).max() * 0.35 * 1.0), 0, 1) * 0.25 + 0.0
+VIR = colormaps['viridis']
+
+
+def overlay_rgb(D, Sx, H_, k):
+    base = spec_rgb(Sx, D, 1).astype(float)
+    heat = (VIR(np.flipud(H_))[..., :3] * 255)
+    return (base * (1 - 0.6 * k) + heat * 0.6 * k).astype(np.uint8)
+
+
+def scene5(cv, u):
+    cv.tag('5 · before / after')
+    # intro card, then the content after a pause
+    ia = seg(u, 0.5, 1.2) * (1 - seg(u, 3.0, 3.6))
+    cv.text(W / 2, 430, 'Now take a patient whose voice', 'sans', 50, INK, ia, anchor='mm')
+    cv.text(W / 2, 500, 'was healthy before the operation.', 'sans', 50, INK, ia, anchor='mm')
+    if u > 3.6:
+        scene5_main(cv, u - 3.6)
+
+
+def scene5_main(cv, u):
+    gw, gh = 420, 300
+    cx = (160, 700)
+    ry = (215, 215 + gh + 30)
+    al = seg(u, 0.2, 0.9)
+    cv.text(cx[0] + gw / 2, 162, 'BEFORE surgery', size=30, a=al, anchor='ms')
+    cv.text(cx[1] + gw / 2, 162, 'AFTER surgery', size=30, a=al, anchor='ms')
+    pa = seg(u, 1.0, 1.6)
+    cv.text(cx[0] + gw / 2, 192, 'P(paresis) = 0.08 · no paresis', 'sans', 28, MUTED, pa, anchor='ms')
+    cv.text(cx[1] + gw / 2, 192, 'P(paresis) = 0.93 · new paresis', 'sans', 28, MUTED, pa, anchor='ms')
+    k = seg(u, 2.4, 4.0)
+    for c, (D, Sx, H_) in enumerate(((DT, ST, _HT), (DP, SP, _HP))):
+        cv.image(spec_rgb(Sx, D, 1), cx[c], ry[0], gw, gh, al)
+        cv.rect(cx[c], ry[0], gw, gh, outline=RULE, lw=2, a=al)
+        cv.image(overlay_rgb(D, Sx, H_, 1.0), cx[c], ry[1], gw, gh, k)
+        cv.image(spec_rgb(Sx, D, 1), cx[c], ry[1], gw, gh, al * (1 - k))
+        cv.rect(cx[c], ry[1], gw, gh, outline=RULE, lw=2, a=al)
+    cv.vtext(80, ry[0] + gh / 2, 'log-mel input', size=28, col=INK, a=al)
+    cv.vtext(80, ry[1] + gh / 2, 'Grad-CAM overlay', size=28, col=INK, a=al)
+    cv.arrow(cx[0] + gw + 14, ry[0] + gh / 2, cx[1] - 14, ry[0] + gh / 2, MUTED, al)
+    cv.text((cx[0] + gw + cx[1]) / 2, ry[0] + gh / 2 - 20, 'surgery', size=24, col=MUTED, a=al, anchor='ms')
+    px = cx[1]
+    def fy(f):
+        return ry[1] + gh * (1 - freq_y(f))
+    items = [('A', (px + .08 * gw, fy(5200), .84 * gw, fy(2600) - fy(5200)), 4.4),
+             ('B', (px + .08 * gw, fy(2300), .84 * gw, fy(800) - fy(2300)), 5.0),
+             ('C', (px + .08 * gw, fy(700), .84 * gw, fy(100) - fy(700)), 5.6)]
+    for L, (bx, by, bw, bh), t0 in items:
+        a = seg(u, t0, t0 + 0.5)
+        cv.rect(bx, by, bw, bh, outline=WHITE, lw=3, a=a)
+        cv.rect(bx - 2, by - 2, 38, 38, outline=None, fill=ACC, a=a)
+        cv.text(bx + 17, by + 17, L, size=28, col=WHITE, a=a, anchor='mm')
+    c1 = seg(u, 1.0, 1.5) * (1 - seg(u, 2.2, 2.6))
+    c2 = seg(u, 2.8, 3.3) * (1 - seg(u, 4.2, 4.6))
+    c3 = seg(u, 4.6, 5.2)
+    cv.text(60, 905, 'A patient with no paresis before the operation...', 'sans', 36, INK, c1)
+    cv.text(60, 905, 'Grad-CAM stays quiet before, and lights up after.', 'sans', 36, INK, c2)
+    cv.text(60, 905, 'A weak upper harmonics · B breathy noise · C irregular cycles', 'sans', 34, INK, c3)
+    cv.note('illustrative · synthesized')
+
+
 def mixc(c, t):
     return tuple(int(255 + (v - 255) * t * 0.55) for v in c) if t > 0 else WHITE
 
 
 def frame(t):
     t = (t * SPEED) % TOTAL
-    for i, fn in enumerate((scene1, scene2, scene3, scene4)):
+    for i, fn in enumerate((scene1, scene2, scene3, scene4, scene5)):
         if B[i] <= t < B[i + 1]:
             u, dur = t - B[i], B[i + 1] - B[i]
             a = 1.0
             if i == 0 and False:
                 pass
             a = min(ease(u / FADE), ease((dur - u) / FADE)) if True else 1
-            cv = Cv(a)
+            cv = Cv(1.0)
             fn(cv, u)
-            return cv.out()
+            img = cv.out()
+            if a < 1:      # scene fade: blend the whole finished frame toward white (per-element alpha left stray text)
+                img = Image.blend(Image.new('RGB', img.size, WHITE), img, a)
+            return img
 
 
 def _worker(i):
@@ -576,7 +655,7 @@ def main():
     outdir = '/tmp/recurr-viz/out'
     os.makedirs(outdir, exist_ok=True)
     if args.test_frames:
-        for name, t in [('s1', 2.2), ('s2a', 5.5), ('s2b', 8.5), ('s2c', 8.9), ('s3', 12.6), ('s4a', 14.9), ('s4b', 16.8), ('s4c', 18.4), ('s4', 19.2), ('s4end', 24.0)]:
+        for name, t in [('s1', 2.2), ('s2a', 5.5), ('s2b', 8.5), ('s2c', 8.9), ('s3', 12.6), ('s4a', 14.9), ('s4b', 16.8), ('s4c', 18.4), ('s4', 19.2), ('s4end', 24.0), ('s4w', 26.5), ('s4net', 21.0), ('s5a', 39.3), ('s5b', 42.1)]:
             frame(t).save(f'{outdir}/{name}.png')
         return
     import imageio_ffmpeg, subprocess
