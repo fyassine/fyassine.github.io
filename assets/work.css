@@ -63,6 +63,7 @@ img, video, canvas { display: block; max-width: 100%; }
 .tile .media > canvas { width: 100%; height: 100%; }
 .tile .media.white { background: #fff; }
 .tile .media.white > img { object-fit: contain; padding: 6%; }
+.tile .media.white > video { object-fit: contain; padding: 0; }
 .tile:hover .media > img, .tile:hover .media > video { transform: scale(1.035); }
 .tile .tag { position: absolute; left: 12px; top: 12px; padding: 4px 8px; background: var(--paper); color: var(--ink); font: 11.5px var(--mono); }
 
