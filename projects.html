@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selected work · Fraj Yassine Lakhal</title>
+<meta name="description" content="Selected robotics and medical-AI work by Fraj Yassine Lakhal: robotic ultrasound, real-time safety for human-robot collaboration, 3D face reconstruction, Alzheimer's prediction, clinical voice AI.">
+<link rel="canonical" href="https://yassinelakhal.tech/projects.html">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+  @font-face { font-family: "DM Mono"; src: url("fonts/dm-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "DM Mono"; src: url("fonts/dm-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+  :root {
+    --bg: #07090c;
+    --panel: #0e1217;
+    --panel-2: #121821;
+    --fg: #eef1f4;
+    --text: #c3cad3;
+    --muted: #8a93a0;
+    --rule: #1d242e;
+    --accent: #5eead4;
+    --accent-2: #818cf8;
+    --base: #3a4352;
+    --mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  ::selection { background: rgba(94, 234, 212, 0.3); color: #fff; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); }
+
+  /* ---------- Top bar ---------- */
+  .bar { position: fixed; inset: 0 0 auto; z-index: 10; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+         background: rgba(7, 9, 12, 0.55); border-bottom: 1px solid transparent; transition: border-color 300ms; }
+  .bar.scrolled { border-bottom-color: var(--rule); }
+  .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; font: 13px var(--mono); color: var(--muted); }
+  .bar a { text-decoration: none; transition: color 200ms; }
+  .bar a:hover { color: var(--fg); }
+  .bar nav { display: flex; gap: 22px; }
+  .progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; transform-origin: 0 50%; transform: scaleX(0);
+              background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 110px 0 70px; overflow: hidden; }
+  #net { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.85; }
+  .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 30% 45%, rgba(7,9,12,0.92) 0%, rgba(7,9,12,0.55) 55%, rgba(7,9,12,0.15) 100%),
+                linear-gradient(180deg, transparent 70%, var(--bg)); }
+  .hero .wrap { position: relative; z-index: 1; width: 100%; }
+  .eyebrow { font: 13px var(--mono); color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 22px; display: flex; align-items: center; gap: 12px; }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(94,234,212,0.6); animation: ping 2.4s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(94,234,212,0.55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(94,234,212,0); } }
+  .hero h1 { font-size: clamp(40px, 7.2vw, 92px); line-height: 0.98; font-weight: 650; letter-spacing: -0.035em; color: var(--fg); margin: 0 0 26px; max-width: 13ch; }
+  .grad { background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .sub { font-size: clamp(17px, 1.6vw, 20px); max-width: 52ch; margin: 0 0 48px; color: var(--text); }
+  .hero .sub b { color: var(--fg); font-weight: 600; }
+
+  /* Project index in the hero */
+  .index { list-style: none; margin: 0; padding: 0; max-width: 760px; border-top: 1px solid var(--rule); }
+  .index a { display: grid; grid-template-columns: 44px 1fr auto 24px; align-items: center; gap: 14px; padding: 15px 4px; border-bottom: 1px solid var(--rule);
+             text-decoration: none; transition: background 250ms, padding 250ms; }
+  .index a:hover { background: linear-gradient(90deg, rgba(94,234,212,0.07), transparent); padding-left: 12px; }
+  .index .n { font: 13px var(--mono); color: var(--muted); }
+  .index .t { color: var(--fg); font-weight: 550; font-size: 18px; }
+  .index .d { font: 12px var(--mono); color: var(--muted); }
+  .index .arrow { color: var(--accent); opacity: 0; transform: translateX(-6px); transition: 250ms; }
+  .index a:hover .arrow { opacity: 1; transform: none; }
+
+  /* ---------- Project chapters ---------- */
+  .proj { padding: 110px 0; border-top: 1px solid var(--rule); position: relative; }
+  .proj .wrap { display: grid; grid-template-columns: 1fr 1.08fr; gap: 64px; align-items: start; }
+  .proj.flip .text { order: 2; }
+  .proj .text { position: sticky; top: 96px; }
+  .num { font: 500 13px var(--mono); color: var(--accent); letter-spacing: 0.1em; display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .num::after { content: ""; height: 1px; width: 48px; background: linear-gradient(90deg, var(--accent), transparent); }
+  .where { font: 13px var(--mono); color: var(--muted); margin: 0 0 12px; }
+  .proj h2 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 650; color: var(--fg); margin: 0 0 20px; }
+  .lede { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.45; color: var(--fg); margin: 0 0 28px; font-weight: 420; }
+  .lede em { font-style: normal; color: var(--accent); }
+
+  .steps { margin: 0 0 28px; display: grid; gap: 14px; }
+  .steps div { display: grid; grid-template-columns: 92px 1fr; gap: 16px; font-size: 15.5px; line-height: 1.55; }
+  .steps dt { font: 12px/1.9 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .steps dd { margin: 0; color: var(--text); }
+  .steps strong { color: var(--fg); font-weight: 600; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; margin: 0 0 24px; }
+  .kpi { background: var(--panel); padding: 16px 16px 14px; }
+  .kpi b { display: block; font: 500 26px/1.1 var(--mono); color: var(--fg); letter-spacing: -0.03em; margin-bottom: 6px; }
+  .kpi b small { font-size: 15px; color: var(--muted); }
+  .kpi span { font-size: 13px; line-height: 1.4; color: var(--muted); display: block; }
+
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack span { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; }
+  .links { display: flex; gap: 8px; }
+  .btn { font: 500 13px var(--mono); text-decoration: none; color: var(--bg); background: var(--accent); padding: 9px 16px; border-radius: 999px; transition: transform 200ms, box-shadow 200ms; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px -6px rgba(94,234,212,0.6); }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--rule); }
+  .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
+
+  /* ---------- Visual panels ---------- */
+  .visual { display: grid; gap: 16px; }
+  .panel { position: relative; background: var(--panel); border: 1px solid var(--rule); border-radius: 18px; overflow: hidden; }
+  .panel.pad { padding: 22px 22px 18px; }
+  .panel img, .panel video { display: block; width: 100%; height: auto; }
+  .panel canvas { display: block; width: 100%; }
+  .chip { position: absolute; left: 14px; top: 14px; z-index: 2; font: 11.5px var(--mono); color: #dfe5ea; background: rgba(7,9,12,0.7);
+          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 999px; }
+  .chip.right { left: auto; right: 14px; }
+  .chip.bottom { top: auto; bottom: 14px; }
+  .panel h4 { margin: 0 0 4px; font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .panel .cap { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
+  .glow::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgba(94,234,212,0.55), transparent 40%, transparent 60%, rgba(129,140,248,0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+
+  /* Bar chart (single highlighted series vs baselines) */
+  .bars { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .bars li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 14px; font-size: 13.5px; }
+  .bars .lbl { color: var(--text); line-height: 1.25; }
+  .bars .lbl small { display: block; font: 11px var(--mono); color: var(--muted); }
+  .bars .track { position: relative; height: 26px; margin-right: 52px; }
+  .bars .fill { position: absolute; left: 0; top: 3px; bottom: 3px; width: 0; background: var(--base); border-radius: 0 4px 4px 0; transition: width 1100ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .bars .me .fill { background: linear-gradient(90deg, rgba(94,234,212,0.55), var(--accent)); }
+  .bars .val { position: absolute; top: 50%; transform: translateY(-50%); font: 500 13px var(--mono); color: var(--fg); padding-left: 8px; white-space: nowrap; opacity: 0; transition: opacity 400ms 700ms; }
+  .bars .me .lbl { color: var(--fg); font-weight: 600; }
+  .bars li:hover .fill { filter: brightness(1.25); }
+  .chance { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed #56606e; }
+  .chance span { position: absolute; top: -18px; left: -22px; font: 10.5px var(--mono); color: var(--muted); white-space: nowrap; }
+  .axis { display: grid; grid-template-columns: 128px 1fr; gap: 14px; margin-top: 8px; font: 10.5px var(--mono); color: var(--muted); }
+  .axis div { display: flex; justify-content: space-between; margin-right: 52px; }
+  .in .bars .val { opacity: 1; }
+
+  /* Latency pipeline */
+  .pipe { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+  .pipe::before { content: ""; position: absolute; left: 6%; right: 6%; top: 28px; height: 1px; background: linear-gradient(90deg, var(--rule), var(--accent), var(--rule)); }
+  .pipe .pulse { position: absolute; top: 24px; left: 6%; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); animation: travel 2.2s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+  @keyframes travel { 0% { left: 6%; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { left: 93%; opacity: 0; } }
+  .stage { position: relative; text-align: center; }
+  .stage i { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--rule); font: 500 12px var(--mono); font-style: normal; color: var(--accent); }
+  .stage b { display: block; font-size: 13.5px; color: var(--fg); font-weight: 600; }
+  .stage span { font: 11.5px var(--mono); color: var(--muted); }
+  .budget { margin-top: 20px; display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px dashed var(--rule); font: 12px var(--mono); color: var(--muted); }
+  .budget b { font: 500 22px var(--mono); color: var(--accent); }
+
+  /* Coarse-to-fine stage labels */
+  .stages-row { display: flex; gap: 6px; padding: 0 18px 18px; flex-wrap: wrap; }
+  .stages-row span { font: 11.5px var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; transition: 300ms; }
+  .stages-row span.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: 120ms; } .reveal.d2 { transition-delay: 240ms; }
+
+  /* Closing */
+  .closing { padding: 130px 0 70px; border-top: 1px solid var(--rule); text-align: center; }
+  .closing h2 { font-size: clamp(32px, 5vw, 60px); letter-spacing: -0.035em; line-height: 1.05; color: var(--fg); margin: 0 0 18px; font-weight: 650; }
+  .closing p { color: var(--muted); margin: 0 auto 34px; max-width: 46ch; }
+  .closing .links { justify-content: center; }
+  footer { margin-top: 90px; font: 12px var(--mono); color: var(--muted); display: flex; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .proj { padding: 80px 0; }
+    .proj .wrap { grid-template-columns: 1fr; gap: 36px; }
+    .proj .text { position: static; }
+    .proj.flip .text { order: 0; }
+    .index a { grid-template-columns: 36px 1fr 20px; }
+    .index .d { display: none; }
+    .bar nav a.opt { display: none; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 20px; }
+    .kpi b { font-size: 21px; }
+    .kpi { padding: 13px 12px; }
+    .steps div { grid-template-columns: 1fr; gap: 2px; }
+    .bars li, .axis { grid-template-columns: 96px 1fr; gap: 10px; }
+    .pipe { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
+    .pipe::before, .pipe .pulse { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .eyebrow .dot, .pipe .pulse { animation: none; }
+    .bars .fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <a href="./">← fraj yassine lakhal</a>
+    <nav>
+      <a class="opt" href="#work">work</a>
+      <a href="https://github.com/fyassine">github</a>
+      <a href="https://www.linkedin.com/in/fraj-yassine-lakhal">linkedin</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="eyebrow"><span class="dot"></span>Selected work · 2024 – 2026</p>
+    <h1>Robots that work <span class="grad">next to people,</span> and on them.</h1>
+    <p class="sub"><b>Fraj Yassine Lakhal</b>, robotics engineer, M.Sc. Robotics, Cognition, Intelligence at TUM. I build the systems that put robots and models into clinics and shared workspaces: synchronized sensing, real-time safety and clinically validated ML.</p>
+
+    <ol class="index" id="work">
+      <li><a href="#ultrasound"><span class="n">01</span><span class="t">Robotic liver ultrasound</span><span class="d">KUKA iiwa · ROS</span><span class="arrow">→</span></a></li>
+      <li><a href="#safety"><span class="n">02</span><span class="t">Real-time safety shield for HRC</span><span class="d">ROS 2 · C++ · Vicon</span><span class="arrow">→</span></a></li>
+      <li><a href="#face"><span class="n">03</span><span class="t">3D face reconstruction</span><span class="d">RGB-D · Ceres</span><span class="arrow">→</span></a></li>
+      <li><a href="#alzheimers"><span class="n">04</span><span class="t">Early Alzheimer's prediction</span><span class="d">fMRI · graph ML</span><span class="arrow">→</span></a></li>
+      <li><a href="#recurrsens"><span class="n">05</span><span class="t">RecurrSens clinical voice AI</span><span class="d">audio ML · full stack</span><span class="arrow">→</span></a></li>
+    </ol>
+  </div>
+</header>
+
+<!-- ================= 01 ULTRASOUND ================= -->
+<section class="proj" id="ultrasound">
+  <div class="wrap">
+    <div class="text reveal">
+      <div class="num">01 / MEDICAL ROBOTICS</div>
+      <p class="where">Chair for Computer Aided Medical Procedures, TUM · 2025 – 2026</p>
+      <h2>Robotic liver ultrasound</h2>
+      <p class="lede">A robot-held ultrasound scan, captured as <em>one time-synchronized dataset</em>: what the robot did, what the cameras saw and what the probe imaged.</p>
+      <dl class="steps">
+        <div><dt>Problem</dt><dd>Learning autonomous ultrasound needs robot pose, scene and B-mode images recorded together, and no off-the-shelf stack does that.</dd></div>
+        <div><dt>Approach</dt><dd>KUKA iiwa driven through MoveIt, <strong>two hand-eye-calibrated Azure Kinects</strong> (eye-in-hand and eye-on-base), a wireless Clarius probe with a probe-tip TF, all recorded into indexed MCAP.</dd></div>
+        <div><dt>Outcome</dt><dd>Each scan becomes <strong>one self-describing, replayable file</strong> that can be converted to any training format later.</dd></div>
+      </dl>
+      <div class="kpis">
+        <div class="kpi"><b>5</b><span>synchronized sensor streams</span></div>
+        <div class="kpi"><b>2×</b><span>RGB-D views, hand-eye calibrated</span></div>
+        <div class="kpi"><b>10<small> fps</small></b><span>B-mode ultrasound</span></div>
+      </div>
+      <div class="foot">
+        <div class="stack"><span>ROS Noetic</span><span>MoveIt</span><span>C++</span><span>Python</span><span>MCAP</span></div>
+        <div class="links"><a class="btn" href="https://github.com/fyassine/liver_ultrasound_ros">Code ↗</a></div>
+      </div>
+    </div>
+    <div class="visual">
+      <figure class="panel glow reveal d1" style="margin:0">
+        <img src="media/liver.webp" width="960" height="721" alt="KUKA LBR iiwa holding a Clarius ultrasound probe over a liver phantom, with eye-in-hand and eye-on-base Azure Kinect cameras" loading="lazy">
+        <span class="chip">KUKA LBR iiwa · liver phantom</span>
+      </figure>
+      <div class="panel pad reveal d2">
+        <h4>Recording, live</h4>
+        <p class="cap">Every stream is timestamped and written to a single MCAP file per scan. Schematic, not to scale.</p>
+        <canvas id="sync" height="210" aria-label="Animated schematic: five sensor streams flowing into one MCAP file"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 SAFETY ================= -->
+<section class="proj flip" id="safety">
+  <div class="wrap">
+    <div class="text reveal">
+      <div class="num">02 / HUMAN-ROBOT COLLABORATION</div>
+      <p class="where">Cyber-Physical Systems Group, TUM · 2025</p>
+      <h2>A safety shield that sees people</h2>
+      <p class="lede">Motion capture in, verified robot motion out: the robot keeps working while a person reaches in, and <em>reacts in under 10 ms</em>.</p>
+      <dl class="steps">
+        <div><dt>Problem</dt><dd>Collaborative robots must keep working while a person is in their workspace, without ever risking contact.</dd></div>
+        <div><dt>Approach</dt><dd>Vicon streams a <strong>9-point human skeleton</strong> over UDP into ROS 2. A C++ node runs the SaRA shield at 1 kHz and checks every next robot motion against the human's predicted reach.</dd></div>
+        <div><dt>Outcome</dt><dd>Validated on a <strong>real robot</strong> in cube stacking and screwing tasks, with an RL agent deployed on a Schunk arm.</dd></div>
+      </dl>
+      <div class="kpis">
+        <div class="kpi"><b>&lt;10<small> ms</small></b><span>human detected → shield active</span></div>
+        <div class="kpi"><b>&lt;1<small> ms</small></b><span>UDP latency into ROS 2</span></div>
+        <div class="kpi"><b>3</b><span>robots: Schunk, Panda, RobCo</span></div>
+      </div>
+      <div class="foot">
+        <div class="stack"><span>ROS 2 Jazzy</span><span>C++</span><span>Docker</span><span>RL</span></div>
+        <div class="links"><a class="btn ghost" href="https://github.com/fyassine/Human-Robot-Interaction/blob/main/docs/poster.pdf">Poster</a><a class="btn" href="https://github.com/fyassine/Human-Robot-Interaction">Code ↗</a></div>
+      </div>
+    </div>
+    <div class="visual">
+      <figure class="panel glow reveal d1" style="margin:0">
+        <video src="media/hri.mp4" poster="media/hri-poster.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="Lab footage beside RViz: the robot moves away as a person reaches into the workspace during cube stacking"></video>
+        <span class="chip">real robot · RViz</span>
+        <span class="chip right" id="playstate">▶ plays in view</span>
+      </figure>
+      <div class="panel pad reveal d2">
+        <h4>Latency budget</h4>
+        <p class="cap">From a hand entering the workspace to a verified, safe robot command.</p>
+        <div class="pipe">
+          <span class="pulse"></span>
+          <div class="stage"><i>MOCAP</i><b>Vicon</b><span>9 pts @ 100 Hz</span></div>
+          <div class="stage"><i>UDP</i><b>Bridge</b><span>&lt;1 ms</span></div>
+          <div class="stage"><i>SHIELD</i><b>SaRA, C++</b><span>verify @ 1 kHz</span></div>
+          <div class="stage"><i>ROBOT</i><b>Safe motion</b><span>Schunk · Panda</span></div>
+        </div>
+        <div class="budget"><span>end-to-end safety response</span><b>&lt; 10 ms</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 FACE ================= -->
+<section class="proj" id="face">
+  <div class="wrap">
+    <div class="text reveal">
+      <div class="num">03 / 3D VISION</div>
+      <p class="where">Visual Computing Group, TUM · 2024 – 2025 · team of 3</p>
+      <h2>3D faces from a depth camera</h2>
+      <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
+      <dl class="steps">
+        <div><dt>Problem</dt><dd>Consumer RGB-D sensors return noisy, partial geometry: not usable as a face model directly.</dd></div>
+        <div><dt>Approach</dt><dd>Facial landmarks, then <strong>Procrustes</strong> rigid alignment, then <strong>sparse</strong> landmark fitting, then <strong>dense</strong> geometric optimization in Ceres, with texture projected from RGB.</dd></div>
+        <div><dt>Outcome</dt><dd>Per-frame reconstructions from RealSense video, with geometric error measured after every stage.</dd></div>
+      </dl>
+      <div class="kpis">
+        <div class="kpi"><b>3</b><span>optimization stages, coarse → fine</span></div>
+        <div class="kpi"><b>RGB-D</b><span>Intel RealSense video input</span></div>
+        <div class="kpi"><b>C++</b><span>Eigen · Ceres · OpenCV</span></div>
+      </div>
+      <div class="foot">
+        <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
+        <div class="links"><a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a></div>
+      </div>
+    </div>
+    <div class="visual">
+      <div class="panel glow reveal d1">
+        <span class="chip">coarse-to-fine fitting · schematic</span>
+        <canvas id="face-canvas" height="440" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
+        <div class="stages-row" id="face-stages">
+          <span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 ALZHEIMER'S ================= -->
+<section class="proj flip" id="alzheimers">
+  <div class="wrap">
+    <div class="text reveal">
+      <div class="num">04 / MEDICAL AI · M.SC. THESIS</div>
+      <p class="where">LMU Klinikum · 2025 – 2026</p>
+      <h2>Predicting Alzheimer's before it happens</h2>
+      <p class="lede">How a patient's brain network <em>changes between visits</em> predicts conversion to Alzheimer's better than a state-of-the-art graph transformer.</p>
+      <dl class="steps">
+        <div><dt>Problem</dt><dd>Some patients with mild cognitive impairment progress to Alzheimer's, others stay stable. Knowing early changes care.</dd></div>
+        <div><dt>Approach</dt><dd>Resting-state fMRI → <strong>200-region connectome per visit</strong> → graph-autoencoder embedding → time-conditioned LSTM. A temporal-first variant models each region's trajectory before pooling.</dd></div>
+        <div><dt>Outcome</dt><dd>Beats the published Brain-TokenGT on held-out subjects, with a survival-analysis extension and a clinician dashboard.</dd></div>
+      </dl>
+      <div class="kpis">
+        <div class="kpi"><b>0.878</b><span>test AUC, 4 seeds (±0.026)</span></div>
+        <div class="kpi"><b>+0.21</b><span>AUC over Brain-TokenGT</span></div>
+        <div class="kpi"><b>14×</b><span>fewer parameters, temporal-first model</span></div>
+      </div>
+      <div class="foot">
+        <div class="stack"><span>PyTorch</span><span>graph ML</span><span>survival analysis</span><span>FastAPI</span></div>
+        <div class="links"><a class="btn" href="https://github.com/fyassine/ad-early-detection">Code ↗</a></div>
+      </div>
+    </div>
+    <div class="visual">
+      <div class="panel glow reveal d1">
+        <span class="chip" id="visit-chip">visit 1</span>
+        <span class="chip right">functional connectome · schematic</span>
+        <canvas id="brain" height="360" aria-label="Animated schematic: a brain network whose connections change across three visits"></canvas>
+      </div>
+      <div class="panel pad reveal d2 chart">
+        <h4>Held-out test AUC</h4>
+        <p class="cap">Same split and preprocessing for both models. Higher is better.</p>
+        <ul class="bars">
+          <li class="me" title="GELSTM (this work): 0.878 ± 0.026 over 4 seeds"><span class="lbl">This work<small>GELSTM</small></span><span class="track"><span class="chance" style="left:50%"><span>chance</span></span><span class="fill" data-v="0.878"></span><span class="val" data-v="0.878">0.878</span></span></li>
+          <li title="Brain-TokenGT (published): 0.667 ± 0.101"><span class="lbl">Brain-TokenGT<small>published SOTA</small></span><span class="track"><span class="chance" style="left:50%"></span><span class="fill" data-v="0.667"></span><span class="val" data-v="0.667">0.667</span></span></li>
+        </ul>
+        <div class="axis"><span></span><div><span>0</span><span>0.5</span><span>1.0</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 RECURRSENS ================= -->
+<section class="proj" id="recurrsens">
+  <div class="wrap">
+    <div class="text reveal">
+      <div class="num">05 / CLINICAL AI PLATFORM</div>
+      <p class="where">Klinikum rechts der Isar, TUM · 2026</p>
+      <h2>RecurrSens: hearing nerve damage in a voice</h2>
+      <p class="lede">Patients record from their own phone; a model detects vocal-cord paresis and <em>shows clinicians why</em>.</p>
+      <dl class="steps">
+        <div><dt>Problem</dt><dd>Diagnosing vocal-cord paralysis from voice needs paired pre- and post-op recordings from many patients, under strict data protection.</dd></div>
+        <div><dt>Approach</dt><dd>QR-code recording flow with an in-browser quality gate, async inference with <strong>Grad-CAM explanations</strong>, role-based multi-center access and research export.</dd></div>
+        <div><dt>Outcome</dt><dd>The primary model (HuBERT + eGeMAPS, conditioned on age and sex) generalizes to <strong>unseen speakers</strong>; models ship as ONNX for CPU inference.</dd></div>
+      </dl>
+      <div class="kpis">
+        <div class="kpi"><b>0.938</b><span>ROC-AUC on held-out speakers</span></div>
+        <div class="kpi"><b>0.88</b><span>sensitivity (0.82 specificity)</span></div>
+        <div class="kpi"><b>836</b><span>speakers, speaker-grouped splits</span></div>
+      </div>
+      <div class="foot">
+        <div class="stack"><span>PyTorch</span><span>Django</span><span>React</span><span>Celery</span><span>ONNX</span></div>
+        <div class="links"><a class="btn" href="https://github.com/fyassine/RecurrSens">Code ↗</a></div>
+      </div>
+    </div>
+    <div class="visual">
+      <figure class="panel glow reveal d1" style="margin:0; background:#fff">
+        <img src="media/recurrsens.webp" width="960" height="398" alt="Log-mel spectrograms and Grad-CAM maps for pre-op and day-2 voice recordings of two patients with paresis, with predicted probabilities" loading="lazy">
+        <span class="chip bottom">Grad-CAM · what the model listens to</span>
+      </figure>
+      <div class="panel pad reveal d2 chart">
+        <h4>ROC-AUC, held-out speakers</h4>
+        <p class="cap">Saarbrücken Voice Database. Every learned model beats the clinical rule baseline.</p>
+        <ul class="bars">
+          <li class="me" title="FiLM (HuBERT + eGeMAPS): 0.938, 95% CI 0.816–0.978"><span class="lbl">FiLM<small>primary model</small></span><span class="track"><span class="chance" style="left:50%"><span>chance</span></span><span class="fill" data-v="0.938"></span><span class="val" data-v="0.938">0.938</span></span></li>
+          <li title="biovoiceNet: 0.907"><span class="lbl">biovoiceNet<small>biomarkers</small></span><span class="track"><span class="chance" style="left:50%"></span><span class="fill" data-v="0.907"></span><span class="val" data-v="0.907">0.907</span></span></li>
+          <li title="gradCAM-Pro (ResNet-50 on mel-spectrograms): 0.905"><span class="lbl">gradCAM-Pro<small>ResNet-50</small></span><span class="track"><span class="chance" style="left:50%"></span><span class="fill" data-v="0.905"></span><span class="val" data-v="0.905">0.905</span></span></li>
+          <li title="Praat rule thresholds (baseline): 0.725"><span class="lbl">Praat rules<small>baseline</small></span><span class="track"><span class="chance" style="left:50%"></span><span class="fill" data-v="0.725"></span><span class="val" data-v="0.725">0.725</span></span></li>
+        </ul>
+        <div class="axis"><span></span><div><span>0</span><span>0.5</span><span>1.0</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLOSING ================= -->
+<section class="closing">
+  <div class="wrap">
+    <h2 class="reveal">Building robots for <span class="grad">real people?</span></h2>
+    <p class="reveal d1">Open to robotics and medical-AI roles. Based in Munich.</p>
+    <div class="links reveal d2">
+      <a class="btn" href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn ↗</a>
+      <a class="btn ghost" href="https://github.com/fyassine">GitHub</a>
+      <a class="btn ghost" href="./#contact">Email</a>
+    </div>
+    <footer><span>yassinelakhal.tech</span><span>Munich · 2026</span></footer>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var ACCENT = [94, 234, 212], INDIGO = [129, 140, 248];
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+
+  // Seeded random so schematics look the same on every visit.
+  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+  // Canvas helper: sizes to CSS width, redraws on resize, animates only while visible.
+  function stage(canvas, draw) {
+    var ctx = canvas.getContext("2d"), w = 0, h = 0, visible = false, raf = 0, t0 = performance.now();
+    function size() {
+      w = canvas.clientWidth; h = canvas.clientHeight || +canvas.getAttribute("height");
+      canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (!visible || reduce) draw(ctx, w, h, reduce ? 99999 : 0);
+    }
+    function loop(now) { draw(ctx, w, h, (now - t0) / 1000); if (visible) raf = requestAnimationFrame(loop); }
+    canvas.style.height = canvas.getAttribute("height") + "px";
+    size(); addEventListener("resize", size);
+    if (reduce) return;
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      cancelAnimationFrame(raf); if (visible) raf = requestAnimationFrame(loop);
+    }).observe(canvas);
+  }
+
+  /* ---------- Hero: drifting sensor network that leans toward the cursor ---------- */
+  (function () {
+    var c = document.getElementById("net"), ctx = c.getContext("2d"), pts = [], w, h, mouse = { x: -1e4, y: -1e4 }, raf, visible = true;
+    function init() {
+      w = c.clientWidth; h = c.clientHeight; c.width = w * DPR; c.height = h * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var n = Math.min(110, Math.round(w * h / 13000)), r = rng(7); pts = [];
+      for (var i = 0; i < n; i++) pts.push({ x: r() * w, y: r() * h, vx: (r() - 0.5) * 0.25, vy: (r() - 0.5) * 0.25, hub: r() < 0.08 });
+    }
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
+        var dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+        if (d < 180) { p.x += dx * 0.004; p.y += dy * 0.004; }
+      }
+      for (i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+        var a = pts[i], b = pts[j], dd = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dd < 140) {
+          var near = Math.max(0, 1 - Math.hypot(mouse.x - (a.x + b.x) / 2, mouse.y - (a.y + b.y) / 2) / 220);
+          ctx.strokeStyle = rgba(near > 0 ? ACCENT : [120, 140, 170], (1 - dd / 140) * (0.18 + near * 0.6));
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i]; ctx.fillStyle = p.hub ? rgba(ACCENT, 0.95) : "rgba(170,185,205,0.55)";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.hub ? 2.6 : 1.5, 0, 7); ctx.fill();
+        if (p.hub) { ctx.fillStyle = rgba(ACCENT, 0.12); ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); }
+      }
+      if (visible && !reduce) raf = requestAnimationFrame(frame);
+    }
+    init(); frame();
+    addEventListener("resize", function () { init(); if (reduce) frame(); });
+    addEventListener("pointermove", function (e) { var r = c.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; cancelAnimationFrame(raf); if (visible && !reduce) raf = requestAnimationFrame(frame); }).observe(c);
+  })();
+
+  /* ---------- 01: five streams flowing into one MCAP file ---------- */
+  stage(document.getElementById("sync"), function (ctx, w, h, t) {
+    var lanes = [
+      { name: "Kinect · eye-in-hand", gap: 16 }, { name: "Kinect · eye-on-base", gap: 16 },
+      { name: "Clarius B-mode", gap: 46 }, { name: "iiwa joint states", gap: 9 }, { name: "microphone", gap: 5 }
+    ];
+    var left = Math.min(150, w * 0.42), sinkW = Math.min(86, w * 0.2), sinkX = w - sinkW, lineX = sinkX - 18, top = 12, laneH = (h - 24) / lanes.length;
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = (w < 420 ? "10px" : "11.5px") + " 'DM Mono', monospace"; ctx.textBaseline = "middle";
+    lanes.forEach(function (l, i) {
+      var y = top + laneH * (i + 0.5);
+      ctx.fillStyle = "#8a93a0"; ctx.fillText(l.name, 0, y);
+      ctx.strokeStyle = "#1d242e"; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(lineX, y); ctx.stroke();
+      var off = (t * 60) % l.gap;
+      for (var x = left + off; x < lineX; x += l.gap) {
+        var near = 1 - Math.min(1, (lineX - x) / 60);
+        ctx.fillStyle = rgba(i === 2 ? INDIGO : ACCENT, 0.35 + near * 0.65);
+        ctx.fillRect(x, y - (i === 2 ? 7 : 5), i === 2 ? 3 : 2, i === 2 ? 14 : 10);
+      }
+      // curve into the file
+      ctx.strokeStyle = rgba(ACCENT, 0.25); ctx.beginPath(); ctx.moveTo(lineX, y);
+      ctx.bezierCurveTo(lineX + 12, y, sinkX - 4, h / 2, sinkX + 2, h / 2); ctx.stroke();
+    });
+    ctx.strokeStyle = rgba(ACCENT, 0.7); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(lineX, top); ctx.lineTo(lineX, h - top); ctx.stroke(); ctx.setLineDash([]);
+    var bh = 70, by = h / 2 - bh / 2, fill = (t * 0.18) % 1;
+    ctx.fillStyle = "#121821"; ctx.strokeStyle = rgba(ACCENT, 0.6); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sinkX + 4, by, sinkW - 6, bh, 8) : ctx.rect(sinkX + 4, by, sinkW - 6, bh); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = rgba(ACCENT, 0.22); ctx.fillRect(sinkX + 5, by + bh - 1 - (bh - 2) * fill, sinkW - 8, (bh - 2) * fill);
+    ctx.fillStyle = "#eef1f4"; ctx.textAlign = "center"; ctx.font = "500 12px 'DM Mono', monospace";
+    ctx.fillText(".mcap", sinkX + 4 + (sinkW - 6) / 2, h / 2); ctx.textAlign = "left";
+  });
+
+  /* ---------- 03: point-cloud face fitted coarse-to-fine (procedural schematic) ---------- */
+  (function () {
+    var canvas = document.getElementById("face-canvas"), labels = document.querySelectorAll("#face-stages span");
+    var r = rng(42), P = [], STEP = 0.026;
+    function G(du, dv, su, sv) { return Math.exp(-(du * du) / su - (dv * dv) / sv); }
+    // Height field of a generic face: ellipsoid head plus nose, sockets, brows, cheeks, lips and chin.
+    function zf(u, v) {
+      var e = 1 - (u * u) / 0.5 - v * v * 0.9; if (e <= 0) return null;
+      var au = Math.abs(u), z = Math.sqrt(e) * 0.8;
+      z += 0.22 * G(u, v - 0.02, 0.0035, 0.06) + 0.13 * G(u, v + 0.2, 0.01, 0.007);
+      z -= 0.07 * G(au - 0.09, v + 0.24, 0.002, 0.002);
+      z -= 0.12 * G(au - 0.28, v - 0.17, 0.01, 0.005);
+      z += 0.07 * G(au - 0.27, v - 0.31, 0.025, 0.0025);
+      z += 0.05 * G(au - 0.33, v + 0.12, 0.02, 0.02);
+      z += 0.06 * G(u, v + 0.45, 0.025, 0.003) - 0.035 * G(u, v + 0.455, 0.03, 0.0003);
+      z += 0.05 * G(u, v + 0.8, 0.03, 0.01);
+      return z;
+    }
+    for (var v = -1; v <= 1; v += STEP) for (var u = -0.72; u <= 0.72; u += STEP) {
+      var z = zf(u, v); if (z === null) continue;
+      var zx = (zf(u + 0.01, v) || z) - (zf(u - 0.01, v) || z), zy = (zf(u, v + 0.01) || z) - (zf(u, v - 0.01) || z);
+      var nx = -zx / 0.02, ny = -zy / 0.02, nl = Math.hypot(nx, ny, 1);
+      P.push({ x: u, y: v, z: z, nx: nx / nl, ny: ny / nl, nz: 1 / nl, j: [r() - 0.5, r() - 0.5, r() - 0.5], hole: r() < 0.3 });
+    }
+    // Sparse landmarks: brows, eyes, nose, mouth, jaw line.
+    var L = [], k;
+    for (k = 0; k < 5; k++) { L.push([-0.42 + k * 0.07, 0.31 + (k === 2 ? 0.02 : 0)]); L.push([0.14 + k * 0.07, 0.31 + (k === 2 ? 0.02 : 0)]); }
+    for (k = 0; k < 6; k++) { var a = k / 6 * 6.283; L.push([-0.28 + Math.cos(a) * 0.08, 0.17 + Math.sin(a) * 0.03]); L.push([0.28 + Math.cos(a) * 0.08, 0.17 + Math.sin(a) * 0.03]); }
+    for (k = 0; k < 4; k++) L.push([0, 0.12 - k * 0.1]);
+    for (k = 0; k < 5; k++) L.push([-0.1 + k * 0.05, -0.25]);
+    for (k = 0; k < 8; k++) { a = k / 8 * 6.283; L.push([Math.cos(a) * 0.16, -0.455 + Math.sin(a) * 0.05]); }
+    for (k = 0; k <= 12; k++) { a = Math.PI * (1.05 + k / 12 * 0.9); L.push([Math.cos(a) * 0.62, 0.05 + Math.sin(a) * 0.86]); }
+    L = L.map(function (p) { var zz = zf(p[0], p[1]); return { x: p[0], y: p[1], z: zz === null ? 0 : zz, j: [r() - 0.5, r() - 0.5, r() - 0.5] }; });
+
+    var CYCLE = 12.5, starts = [0, 2.2, 4.4, 6.6];
+    function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    var LX = -0.45, LY = 0.55, LZ = 0.7, Ll = Math.hypot(LX, LY, LZ); LX /= Ll; LY /= Ll; LZ /= Ll;
+    stage(canvas, function (ctx, w, h, t) {
+      var ct = reduce ? 10 : t % CYCLE, s = 0;
+      for (var i = 0; i < starts.length; i++) if (ct >= starts[i]) s = i;
+      labels.forEach(function (el, i) { el.classList.toggle("on", i === s); });
+      var rigid = ease((ct - 2.2) / 1.4), sparse = ease((ct - 4.4) / 1.4), dense = ease((ct - 6.6) / 1.6);
+      if (ct > 11.6) rigid = sparse = dense = 1 - ease((ct - 11.6) / 0.9);
+      var noise = 0.12 * (1 - sparse * 0.5) * (1 - dense), mis = 1 - rigid;
+      var yaw = Math.sin(t * 0.45) * 0.6 + mis * 0.5, roll = mis * 0.3, sc = 1 - mis * 0.22, tx = mis * 0.3, ty = -mis * 0.12;
+      var cy = Math.cos(yaw), sy = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll);
+      var S = Math.min(w * 0.4, h * 0.37), ox = w / 2, oy = h / 2 + 6;
+      function xf(x, y, z) {
+        var x1 = x * cy + z * sy, z1 = -x * sy + z * cy, x2 = x1 * cr - y * sr, y2 = x1 * sr + y * cr;
+        return [ox + (x2 * sc + tx) * S, oy - (y2 * sc + ty) * S, z1];
+      }
+      ctx.clearRect(0, 0, w, h);
+      var out = [];
+      for (i = 0; i < P.length; i++) {
+        var p = P[i]; if (p.hole && dense < 0.5) continue;
+        var q = xf(p.x + p.j[0] * noise, p.y + p.j[1] * noise, p.z + p.j[2] * noise * 2);
+        var nx = p.nx * cy + p.nz * sy, nz = -p.nx * sy + p.nz * cy;
+        q.push(Math.max(0, nx * LX + p.ny * LY + nz * LZ)); out.push(q);
+      }
+      out.sort(function (a, b) { return a[2] - b[2]; });
+      var cell = STEP * S * sc;
+      for (i = 0; i < out.length; i++) {
+        var o = out[i], shade = 0.15 + 0.85 * o[3];
+        var lit = 0.35 + 0.65 * Math.max(rigid * 0.6, dense);
+        var col = [Math.round(150 + (ACCENT[0] * shade - 150) * dense), Math.round(165 + (ACCENT[1] * shade - 165) * dense), Math.round(185 + (ACCENT[2] * shade - 185) * dense)];
+        var alpha = (0.25 + 0.55 * shade) * lit;
+        var size = 1.6 + (cell * 1.45 - 1.6) * dense;
+        ctx.fillStyle = rgba(col, Math.min(1, alpha + dense * 0.25));
+        if (dense > 0.5) ctx.fillRect(o[0] - size / 2, o[1] - size / 2, size, size);
+        else { ctx.beginPath(); ctx.arc(o[0], o[1], size / 2 + 0.3, 0, 7); ctx.fill(); }
+      }
+      // landmarks appear for the sparse stage
+      var la = sparse * (1 - dense * 0.85);
+      if (la > 0.02) for (i = 0; i < L.length; i++) {
+        var m = L[i], lq = xf(m.x + m.j[0] * noise, m.y + m.j[1] * noise, m.z + 0.03);
+        ctx.fillStyle = rgba(INDIGO, 0.25 * la); ctx.beginPath(); ctx.arc(lq[0], lq[1], 6, 0, 7); ctx.fill();
+        ctx.fillStyle = rgba(INDIGO, la); ctx.beginPath(); ctx.arc(lq[0], lq[1], 2.4, 0, 7); ctx.fill();
+      }
+    });
+  })();
+
+  /* ---------- 04: brain network changing across visits (schematic) ---------- */
+  (function () {
+    var canvas = document.getElementById("brain"), chip = document.getElementById("visit-chip");
+    var r = rng(11), nodes = [];
+    while (nodes.length < 64) {
+      var x = r() * 2 - 1, y = r() * 2 - 1;
+      var side = x < 0 ? -1 : 1, ex = (x - side * 0.47) / 0.46, ey = y / 0.86;
+      if (ex * ex + ey * ey > 1 || Math.abs(x) < 0.04) continue;
+      nodes.push({ x: x, y: y, ph: r() * 6.28 });
+    }
+    // Candidate edges among nearby regions plus a few long-range ones; each visit keeps a different subset.
+    var edges = [];
+    for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++) {
+      var d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d < 0.36 || (r() < 0.012)) edges.push({ a: i, b: j, v: [r() < 0.55, r() < 0.45, r() < 0.32], cross: Math.sign(nodes[i].x) !== Math.sign(nodes[j].x) });
+    }
+    var VISIT = 3.2;
+    stage(canvas, function (ctx, w, h, t) {
+      var tt = reduce ? 0 : t / VISIT, vi = Math.floor(tt) % 3, nx = (vi + 1) % 3, f = Math.max(0, Math.min(1, (tt % 1 - 0.7) / 0.3));
+      chip.textContent = "visit " + (vi + 1) + (vi === 2 ? " · conversion risk ↑" : "");
+      var S = Math.min(w / 2.3, (h - 56) / 1.85), ox = w / 2, oy = (h - 40) / 2 + 8;
+      ctx.clearRect(0, 0, w, h);
+      // hemispheres
+      ctx.strokeStyle = "rgba(129,140,248,0.22)"; ctx.lineWidth = 1;
+      [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.ellipse(ox + s * 0.49 * S, oy, 0.5 * S, 0.9 * S, 0, 0, 7); ctx.stroke(); });
+      edges.forEach(function (e) {
+        var on = (e.v[vi] ? 1 : 0) * (1 - f) + (e.v[nx] ? 1 : 0) * f;
+        if (on < 0.02) return;
+        var A = nodes[e.a], B = nodes[e.b];
+        ctx.strokeStyle = rgba(e.cross ? INDIGO : ACCENT, 0.32 * on);
+        ctx.beginPath(); ctx.moveTo(ox + A.x * S, oy + A.y * S);
+        ctx.quadraticCurveTo(ox + (A.x + B.x) / 2 * S, oy + ((A.y + B.y) / 2 - (e.cross ? 0.25 : 0)) * S, ox + B.x * S, oy + B.y * S); ctx.stroke();
+      });
+      nodes.forEach(function (n) {
+        var pulse = 0.5 + 0.5 * Math.sin(t * 2 + n.ph);
+        ctx.fillStyle = rgba(ACCENT, 0.12 * pulse); ctx.beginPath(); ctx.arc(ox + n.x * S, oy + n.y * S, 7, 0, 7); ctx.fill();
+        ctx.fillStyle = rgba(ACCENT, 0.9); ctx.beginPath(); ctx.arc(ox + n.x * S, oy + n.y * S, 2.2, 0, 7); ctx.fill();
+      });
+      // visit timeline
+      ctx.font = "11px 'DM Mono', monospace"; ctx.textAlign = "center";
+      for (var k = 0; k < 3; k++) {
+        var xx = w / 2 + (k - 1) * 70, yy = h - 16, act = k === vi;
+        ctx.fillStyle = act ? rgba(ACCENT, 1) : "#3a4352"; ctx.beginPath(); ctx.arc(xx, yy - 14, act ? 4 : 3, 0, 7); ctx.fill();
+        ctx.fillStyle = act ? "#eef1f4" : "#8a93a0"; ctx.fillText("V" + (k + 1), xx, yy);
+      }
+      ctx.strokeStyle = "#3a4352"; ctx.beginPath(); ctx.moveTo(w / 2 - 64, h - 30); ctx.lineTo(w / 2 - 6, h - 30); ctx.moveTo(w / 2 + 6, h - 30); ctx.lineTo(w / 2 + 64, h - 30); ctx.stroke();
+      ctx.textAlign = "left";
+    });
+  })();
+
+  /* ---------- Bars: widths from data, animated in when scrolled into view ---------- */
+  document.querySelectorAll(".bars").forEach(function (ul) {
+    var fills = ul.querySelectorAll(".fill"), vals = ul.querySelectorAll(".val");
+    function grow() {
+      fills.forEach(function (f) { f.style.width = (+f.dataset.v * 100) + "%"; });
+      vals.forEach(function (v) { v.style.left = (+v.dataset.v * 100) + "%"; });
+    }
+    vals.forEach(function (v) { v.style.left = (+v.dataset.v * 100) + "%"; });
+    if (reduce) return grow();
+    new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { grow(); o.disconnect(); } }, { threshold: 0.4 }).observe(ul);
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".reveal, .chart").forEach(function (el) { reduce ? el.classList.add("in") : io.observe(el); });
+
+  /* ---------- Video plays only while on screen ---------- */
+  var vid = document.querySelector("#safety video"), state = document.getElementById("playstate");
+  if (reduce) { vid.controls = true; state.textContent = "▶ press play"; }
+  else new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) { vid.preload = "auto"; vid.play().catch(function () {}); } else vid.pause();
+  }, { threshold: 0.5 }).observe(vid);
+  vid.addEventListener("playing", function () { state.textContent = "● live demo"; });
+
+  /* ---------- Top bar border + reading progress ---------- */
+  var bar = document.getElementById("bar"), prog = document.getElementById("progress");
+  function onScroll() {
+    var y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    bar.classList.toggle("scrolled", y > 20);
+    prog.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>
