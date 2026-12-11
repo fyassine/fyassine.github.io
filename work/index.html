@@ -33,7 +33,7 @@
     </div>
   </section>
 
-  <div class="group mono"><span>Robotics</span><span>01 – 03</span></div>
+  <div class="group mono"><span>Robotics</span><span>01 – 02</span></div>
 
   <article class="row" id="ultrasound">
     <figure class="fig white">
@@ -80,38 +80,15 @@
     </div>
   </article>
 
-  <article class="row" id="face">
-    <figure class="fig">
-      <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
-      <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
-      <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
-    </figure>
-    <div class="txt">
-      <p class="where mono"><span class="n">03</span><span>Visual Computing, TUM · 2024 – 25</span></p>
-      <h2>3D face reconstruction</h2>
-      <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
-      <div class="nums">
-        <div><b>3</b><span>optimization stages, coarse → fine</span></div>
-        <div><b>RGB-D</b><span>Intel RealSense video input</span></div>
-        <div><b>C++</b><span>Eigen · Ceres · OpenCV</span></div>
-      </div>
-      <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
-      <div class="actions">
-        <a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a>
-        <a class="btn ghost" href="../robotics/#face">Details →</a>
-      </div>
-    </div>
-  </article>
+  <div class="group mono ml"><span>Clinical ML</span><span>03 – 04</span></div>
 
-  <div class="group mono ml"><span>Medical AI</span><span>04 – 05</span></div>
-
-  <article class="row flip ml" id="alzheimers">
+  <article class="row ml" id="alzheimers">
     <figure class="fig white">
       <video src="../media/ad-thesis.mp4" poster="../media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a real MRI slice zooms into voxels, a voxel's BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
       <figcaption><span>real: public MRI/fMRI sample, 200-region graph</span><span>illustrative: visit-to-visit decline, model boxes</span></figcaption>
     </figure>
     <div class="txt">
-      <p class="where mono"><span class="n">04</span><span>M.Sc. thesis · LMU Klinikum · 2025 – 26</span></p>
+      <p class="where mono"><span class="n">03</span><span>M.Sc. thesis · LMU Klinikum · 2025 – 26</span></p>
       <h2>Early Alzheimer's prediction</h2>
       <p class="lede">How a patient's brain network <em>changes between visits</em> predicts conversion to Alzheimer's better than a state-of-the-art graph transformer.</p>
       <div class="nums">
@@ -127,13 +104,13 @@
     </div>
   </article>
 
-  <article class="row ml" id="recurrsens">
+  <article class="row flip ml" id="recurrsens">
     <figure class="fig white">
       <video src="../media/recurrsens.mp4" poster="../media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
       <figcaption><span>voice → spectrogram → score → Grad-CAM</span><span>real model outputs · illustrative voice</span></figcaption>
     </figure>
     <div class="txt">
-      <p class="where mono"><span class="n">05</span><span>Klinikum rechts der Isar, TUM · 2026</span></p>
+      <p class="where mono"><span class="n">04</span><span>Klinikum rechts der Isar, TUM · 2026</span></p>
       <h2>RecurrSens</h2>
       <p class="lede">Patients record from their own phone; a model detects vocal-cord paresis and <em>shows clinicians why</em>.</p>
       <div class="nums">
@@ -145,6 +122,31 @@
       <div class="actions">
         <a class="btn" href="https://github.com/fyassine/RecurrSens">Code ↗</a>
         <a class="btn ghost" href="../ml/#recurrsens">Details →</a>
+      </div>
+    </div>
+  </article>
+
+  <div class="group mono"><span>Computer vision</span><span>05</span></div>
+
+  <article class="row" id="face">
+    <figure class="fig">
+      <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
+      <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
+      <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
+    </figure>
+    <div class="txt">
+      <p class="where mono"><span class="n">05</span><span>Visual Computing, TUM · 2024 – 25</span></p>
+      <h2>3D face reconstruction</h2>
+      <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
+      <div class="nums">
+        <div><b>3</b><span>optimization stages, coarse → fine</span></div>
+        <div><b>RGB-D</b><span>Intel RealSense video input</span></div>
+        <div><b>C++</b><span>Eigen · Ceres · OpenCV</span></div>
+      </div>
+      <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a>
+        <a class="btn ghost" href="../robotics/#face">Details →</a>
       </div>
     </div>
   </article>
