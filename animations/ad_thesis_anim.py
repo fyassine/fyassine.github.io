@@ -9,7 +9,7 @@ REPRODUCE
   /tmp/ad-viz/venv/bin/pip install numpy scipy matplotlib pillow nibabel nilearn imageio \
         imageio-ffmpeg fonttools brotli
   # DM Sans / DM Mono: woff2 files in ../../fonts are converted to TTF (fontTools) into WORK/fonts
-  /tmp/ad-viz/venv/bin/python tools/anim/ad_thesis_anim.py --work /tmp/ad-viz --site .
+  /tmp/ad-viz/venv/bin/python animations/ad_thesis_anim.py --work /tmp/ad-viz --site .
   (--poster-only writes just the poster; --test renders one frame per scene to WORK/out/)
   Nothing downloaded or rendered is committed (data and frames stay in WORK).
 

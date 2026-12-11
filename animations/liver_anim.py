@@ -4,12 +4,11 @@ Reproduce (from the repo root)
 ------------------------------
     python3 -m venv /tmp/recurr-viz/venv
     /tmp/recurr-viz/venv/bin/pip install numpy scipy pillow opencv-python-headless imageio imageio-ffmpeg fonttools brotli
-    /tmp/recurr-viz/venv/bin/python tools/anim/liver_anim.py     # env CRF=24 default; raise to shrink
+    /tmp/recurr-viz/venv/bin/python animations/liver_anim.py     # env CRF=24 default; raise to shrink
     (--test-frames writes one PNG still per scene to /tmp/liver-viz/out instead)
 
 ffmpeg comes bundled with imageio-ffmpeg. Fonts are read from fonts/*.woff2.
-media/liver.webp (the lab photo) is read, never written; the arrows baked into it are
-inpainted away in memory (OpenCV Telea) before use.
+media/liver-lab.webp (the lab photo) is read, never written, and shown unretouched.
 
 What is real vs. illustrative
 -----------------------------
@@ -20,8 +19,8 @@ architecture figure shows the MCAP -> LeRobot converter, Foxglove Studio and Rer
 scene 7. The repo contains no sample B-mode, RGB-D or MCAP data, so all frames shown are
 synthesized (see below).
 
-REAL: scene 1 is the lab photo media/liver.webp (KUKA LBR iiwa 7, Clarius probe, two
-Azure Kinects, liver phantom). Topic and frame names, the hardware list, the 0.25 m
+REAL: scene 1 is the lab photo media/liver-lab.webp (KUKA LBR iiwa 7, Clarius probe holder,
+two Azure Kinects). Topic and frame names, the hardware list, the 0.25 m
 static probe-tip transform, easy_handeye + ArUco marker calibration, the 7 recorded
 MCAP channels, the Clarius 10 fps request rate and the recorder's behaviour
 (log_time = receive time, publish_time = header.stamp) are taken from
@@ -44,7 +43,7 @@ from scipy.ndimage import gaussian_filter
 from PIL import Image, ImageDraw, ImageFont
 
 # ---------------------------------------------------------------- rendering
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 W, H, FPS, S = 1280, 960, 30, 2           # S = supersampling factor
 INK, MUTED, RULE, PAPER, ACC = (17, 17, 17), (116, 114, 108), (217, 214, 206), (251, 250, 247), (43, 75, 255)
 WHITE = (255, 255, 255)
@@ -212,37 +211,13 @@ class Cv:
 
 
 # ------------------------------------------------------------------ assets
-def clean_photo(path):
-    """in-memory copy of the lab photo with the 5 baked-in black annotation arrows (and the white
-    strip at the bottom) inpainted away; the file on disk is never modified"""
-    import cv2
-    im = np.array(Image.open(path).convert('RGB'))
-    h, w = im.shape[:2]
-    segs = [((164, 0), (162, 184), True), ((849, 0), (860, 198), False), ((223, 721), (303, 595), False),
-            ((438, 721), (402, 675), False), ((688, 721), (443, 472), False)]
-    gray = cv2.cvtColor(im, cv2.COLOR_RGB2GRAY)
-    m = np.zeros((h, w), np.uint8)
-    for a, b, halo in segs:
-        reg = np.zeros((h, w), np.uint8)
-        cv2.line(reg, a, b, 1, 17 if halo else 11)
-        v = np.array(b, float) - np.array(a, float)
-        v /= np.hypot(*v)
-        cv2.line(reg, tuple((np.array(b) - v * 28).astype(int)), b, 1, 34)          # arrow head
-        dk = (gray < (130 if halo else 55)).astype(np.uint8)
-        m |= cv2.dilate(dk * reg, np.ones((5, 5), np.uint8)) & reg
-    for a, b, halo in segs[:2]:                      # vertical shafts: interpolate across the line row by row
-        hw = 6 if halo else 4
-        for y in range(0, b[1] - 30):
-            xc = int(a[0] + (b[0] - a[0]) * y / (b[1] - a[1]))
-            t = np.linspace(0, 1, 2 * hw + 1)[:, None]
-            im[y, xc - hw:xc + hw + 1] = (im[y, xc - hw - 2].astype(float) * (1 - t) + im[y, xc + hw + 2].astype(float) * t).astype(np.uint8)
-            m[y, max(0, a[0] - 20):a[0] + 30] = 0
-    m[h - 8:, :] = 1
-    out = cv2.inpaint(im, cv2.dilate(m, np.ones((3, 3), np.uint8)) * 255, 5, cv2.INPAINT_TELEA)
-    return Image.fromarray(out[:h - 8])
+def load_photo(path, width=960):
+    """the lab photo, used as is (no retouching), scaled to `width` px"""
+    im = Image.open(path).convert('RGB')
+    return im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
 
 
-PHOTO = clean_photo(os.path.join(ROOT, 'media', 'liver.webp'))   # 960 x 713, arrows removed
+PHOTO = load_photo(os.path.join(ROOT, 'media', 'liver-lab.webp'))   # 960 x 770
 PW, PH_ = PHOTO.size
 
 
@@ -428,11 +403,10 @@ COL = dict(joint=JOINT, base=BASE, hand=HAND, bmode=BMODE)
 # scene 1/2: callouts on the real photo
 PHX, PHY, PHS = 40, 110, 0.9
 CALL = [  # name, sub, target in photo px, label y
-    ('KUKA LBR iiwa', '7-DoF arm, ROS + MoveIt', (175, 235), 190),
-    ('eye-on-base Kinect', 'fixed RGB-D view', (880, 208), 310),
-    ('eye-in-hand Kinect', 'RGB-D on the flange', (415, 425), 430),
-    ('Clarius probe', 'wireless B-mode', (335, 562), 550),
-    ('liver phantom', 'the scan target', (400, 650), 670),
+    ('KUKA LBR iiwa', '7-DoF arm, ROS + MoveIt', (154, 216), 200),
+    ('eye-on-base Kinect', 'fixed RGB-D view', (888, 221), 330),
+    ('eye-in-hand Kinect', 'RGB-D on the flange', (413, 456), 460),
+    ('Clarius probe', 'wireless B-mode', (346, 576), 590),
 ]
 
 
@@ -462,7 +436,7 @@ def scene1(cv, u):
     cv.tag('1 · the lab')
     photo(cv, (PHX, PHY, PW * PHS, PH_ * PHS), seg(u, 0.1, 0.8))
     callouts(cv, u)
-    cv.caption('A robot, an ultrasound probe and two cameras scan a liver phantom.', seg(u, 3.9, 4.6))
+    cv.caption('A robot arm holds an ultrasound probe, watched by two RGB-D cameras.', seg(u, 3.9, 4.6))
     cv.note('real photo', seg(u, 0.3, 0.8))
 
 
@@ -491,12 +465,12 @@ def scene2(cv, u):
     cv.tag('2 · sensors')
     e = seg(u, 0.1, 1.5)                                  # photo -> schematic morph
     big = (PHX, PHY, PW * PHS, PH_ * PHS)
-    small = (40, 250, 544, 409)
+    small = (40, 250, 544, round(544 * PH_ / PW))
     rect = tuple(b0 + (b1 - b0) * e for b0, b1 in zip(big, small))
     photo(cv, rect, 1 - seg(u, 0.6, 1.5))
     callouts(cv, 99, 1 - seg(u, 0.0, 0.5))
     cap1 = 1 - seg(u, 0.0, 0.4)
-    cv.caption('A robot, an ultrasound probe and two cameras scan a liver phantom.', cap1)
+    cv.caption('A robot arm holds an ultrasound probe, watched by two RGB-D cameras.', cap1)
     cv.note('real photo to schematic', 1 - seg(u, 0.6, 1.0))
     ra = seg(u, 0.9, 1.7)
     tx = 0.5

@@ -4,7 +4,7 @@ Reproduce (from the repo root)
 ------------------------------
     python3 -m venv /tmp/recurr-viz/venv
     /tmp/recurr-viz/venv/bin/pip install numpy pillow imageio imageio-ffmpeg fonttools brotli
-    /tmp/recurr-viz/venv/bin/python tools/anim/hri_anim.py     # env CRF=25 default; raise to shrink
+    /tmp/recurr-viz/venv/bin/python animations/hri_anim.py     # env CRF=25 default; raise to shrink
     (--test-frames writes one or two PNG stills per scene to /tmp/hri-viz/out instead)
 
 ffmpeg comes bundled with imageio-ffmpeg. Fonts are read from fonts/*.woff2.
@@ -40,7 +40,7 @@ import sys, os, tempfile, argparse, math, csv
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 W, H, FPS, S = 1280, 960, 30, 2           # S = supersampling factor
 INK, MUTED, RULE, PAPER, ACC = (17, 17, 17), (116, 114, 108), (217, 214, 206), (251, 250, 247), (43, 75, 255)
 RED, GREEN = (178, 84, 72), (78, 140, 98)  # unsafe / intersection ; verified safe

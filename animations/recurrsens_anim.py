@@ -5,7 +5,7 @@ Reproduce (from the repo root)
     python3 -m venv /tmp/recurr-viz/venv
     /tmp/recurr-viz/venv/bin/pip install numpy scipy matplotlib pillow librosa \\
         soundfile imageio imageio-ffmpeg fonttools brotli
-    /tmp/recurr-viz/venv/bin/python tools/anim/recurrsens_anim.py   # env CRF=21 default; raise to shrink
+    /tmp/recurr-viz/venv/bin/python animations/recurrsens_anim.py   # env CRF=21 default; raise to shrink
     (--test-frames writes a few PNG stills to /tmp/recurr-viz/out instead)
 
 ffmpeg comes bundled with imageio-ffmpeg. Fonts are read from fonts/*.woff2.
@@ -86,7 +86,7 @@ def build():
 
 
 # ---------------------------------------------------------------- rendering
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 W, H, FPS, S = 1280, 960, 30, 2           # S = supersampling factor
 INK, MUTED, RULE, PAPER, ACC = (17, 17, 17), (116, 114, 108), (217, 214, 206), (251, 250, 247), (43, 75, 255)
 WHITE = (255, 255, 255)
