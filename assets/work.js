@@ -157,7 +157,7 @@
       var i = panels.findIndex(function (p) { return p.contains(el); });
       if (i < 0) return;
       select(i);
-      if (el !== panels[i]) el.scrollIntoView();
+      (el === panels[i] ? tabs[0].parentElement : el).scrollIntoView();
     };
     tabs.forEach(function (t, i) {
       var open = function () {
@@ -166,7 +166,7 @@
         history.replaceState(null, "", "#" + panels[i].id);
         // If the bar is stuck, start the new tab from its first project.
         var first = panels[i].getBoundingClientRect().top + scrollY - bar.offsetHeight;
-        if (scrollY > first) scrollTo(0, first);
+        if (scrollY > first) scrollTo({ top: first, behavior: "instant" });
       };
       t.addEventListener("click", function (e) { e.preventDefault(); open(); });
       t.addEventListener("keydown", function (e) {

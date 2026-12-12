@@ -4,39 +4,35 @@ Reproduce (from the repo root)
 ------------------------------
     python3 -m venv /tmp/recurr-viz/venv
     /tmp/recurr-viz/venv/bin/pip install numpy pillow imageio imageio-ffmpeg fonttools brotli
-    /tmp/recurr-viz/venv/bin/python animations/hri_anim.py     # env CRF=25 default; raise to shrink
+    /tmp/recurr-viz/venv/bin/python animations/hri_anim.py     # env CRF=26 default; raise to shrink
     (--test-frames writes one or two PNG stills per scene to /tmp/hri-viz/out instead)
 
 ffmpeg comes bundled with imageio-ffmpeg. Fonts are read from fonts/*.woff2.
 Scene 6 reads animations/assets/hri-footage.mp4 (the real lab footage), which must stay in place.
-Scenes 2 and 3 read real assets from a clone of the project repo (default /tmp/hri-viz/repo, override
+Scene 3 reads the real RViz screencast from a clone of the project repo (default /tmp/hri-viz/repo, override
 with env HRI_REPO):  git clone --depth 1 https://github.com/fyassine/Human-Robot-Interaction /tmp/hri-viz/repo
 
 What is real vs. illustrative
 -----------------------------
 REAL DATA
-  scene 2: the skeleton (and the person drawn around it in scenes 1-3) is driven by a real Vicon
-           recording from the repo's mocap dataset (22072022_julian_montieren_1.csv: 9 joints,
-           100 Hz, an assembly task from the lab's recorded motions, NOT the 2025 cube-stacking
-           run), shown side-on, scaled to the drawing; head point pulled 35 % toward the collar.
   scene 3: right-hand inset = cropped real RViz screencast (Screencasts/cubes.webm from the repo:
            red = human reach capsules, green = robot reach capsules, brown = table).
-  scene 6: an unedited 7-second segment of animations/assets/hri-footage.mp4 (lab camera on the left, RViz on the right).
+  scene 6: an unedited 7.8-second segment of animations/assets/hri-footage.mp4 (lab camera on the left, RViz on the right).
 Numbers taken from the project repo (github.com/fyassine/Human-Robot-Interaction) and
 poster: Vicon 9-point skeleton (head, collar, torso, L/R shoulder, elbow, hand) at 100 Hz
 (`human_motion_tracker` timer; the poster says 50 Hz), UDP latency < 1 ms, topic
 /human_measurements (27 floats), `safety_shield_node` C++ at sample_time 0.001 s (1 kHz),
 safety response < 10 ms (human detected -> shield active), shield types PFL/SSM/OFF.
 
-ILLUSTRATIVE (scenes 1-5): the line drawing of the cell, the robot motion, the human motion in
-scene 4 (scripted reach), the reach-set geometry (nested capsules around limbs, swept robot poses), the overlap test and
+ILLUSTRATIVE (scenes 1-5): the line drawing of the cell, the robot motion, the steady
+9-point human posture/reach, the reach-set geometry (nested capsules around limbs, swept robot poses), the overlap test and
 the failsafe retreat are a hand-written 2D side-view schematic, NOT output of the SaRA
 shield. Capsule radii, prediction steps and the robot's pick-and-place path are made up
 to explain the idea. In scene 5 only the two bounds (< 1 ms UDP, < 10 ms total) are
 measured values; how the remaining budget splits across ROS 2 / shield / command is not
 published and is drawn as one block.
 """
-import sys, os, tempfile, argparse, math, csv
+import sys, os, tempfile, argparse, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -46,18 +42,22 @@ INK, MUTED, RULE, PAPER, ACC = (17, 17, 17), (116, 114, 108), (217, 214, 206), (
 RED, GREEN = (178, 84, 72), (78, 140, 98)  # unsafe / intersection ; verified safe
 WHITE = (255, 255, 255)
 
-# scene boundaries (seconds)
+# scene durations (scene-time s) and pacing
 T1, T2, T3, T4, T5, T6 = 6.5, 9.0, 9.0, 14.5, 8.0, 7.8
-SPEED = 1.0
-B = [0, T1, T1 + T2, T1 + T2 + T3, T1 + T2 + T3 + T4, T1 + T2 + T3 + T4 + T5, T1 + T2 + T3 + T4 + T5 + T6]
+TS = (T1, T2, T3, T4, T5, T6)
+SPEED = 0.85
+RATE = (1.0, 0.9, 1.0, 1.0, 0.88, 1.0 / SPEED)   # scene 6 real footage stays 1.0x
+DUR = [t / (SPEED * r) for t, r in zip(TS, RATE)]
+B = [0.0]
+for _d in DUR:
+    B.append(B[-1] + _d)
 TOTAL = B[-1]
 FADE = 0.45
+POSTER_T = B[3] + 3.95 / (SPEED * RATE[3])       # scene 4: overlap detected & failsafe triggered
 VID0, VIDFPS = 0.7, 29.97                # real footage: start (s) in hri-footage.mp4
 REPO = os.environ.get('HRI_REPO', '/tmp/hri-viz/repo')
-CSV = os.path.join(REPO, 'human-robot-gym-deployment/transformation_pipeline/motion_capture/dataset/motions/22072022/22072022_julian_montieren_1.csv')
 SCREEN = os.path.join(REPO, 'safety_demo/src/human_motion_tracker/human_motion_tracker/Screencasts/cubes.webm')
 RV0 = 24.0                               # RViz screencast start (s) for scene 3
-MOC0, MOCK = 1100, 0.5                   # first mocap frame at video t=0 (100 Hz), mm -> world px
 
 
 def ease(x):
@@ -118,6 +118,8 @@ class Cv:
 
     def dashed(self, p0, p1, col=MUTED, w=2, a=1.0, dash=10, gap=8):
         L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        if L < 1e-6:
+            return
         n = int(L // (dash + gap)) + 1
         for i in range(n):
             s0 = i * (dash + gap) / L
@@ -160,9 +162,16 @@ class Cv:
         self.d.text((x * S, y * S), s, font=font(kind, size), fill=self.c(col, a), anchor=anchor)
 
     def image(self, arr_or_im, x, y, w, h, a=1.0, resample=Image.BILINEAR):
+        alpha = min(1.0, max(0.0, a * self.a))
+        if alpha < 0.01:
+            return
         im = arr_or_im if isinstance(arr_or_im, Image.Image) else Image.fromarray(arr_or_im)
         im = im.convert('RGB').resize((int(w * S), int(h * S)), resample)
-        self.im.paste(im, (int(x * S), int(y * S)))
+        if alpha >= 0.999:
+            self.im.paste(im, (int(x * S), int(y * S)))
+        else:
+            m = Image.new('L', im.size, int(round(255 * alpha)))
+            self.im.paste(im, (int(x * S), int(y * S)), m)
 
     def tag(self, s):
         f = font('mono', 30)
@@ -248,17 +257,25 @@ def robot_set(phi, taus=(0, 0.25, 0.5, 0.75, 1.0)):
 
 
 def human(r, t=0.0):
-    """9 Vicon joints (world px). r = how far the right hand reaches over the table (0..1)."""
-    lean = 44 * r
-    cx = 945 - lean
-    j = dict(head=(cx - 4, 318), collar=(cx, 390), Rs=(cx - 9, 398), Ls=(cx + 9, 394))
-    hip = (945 - lean * .3, 572)
-    idle = 1 - r
-    rh = lerp((918, 592), (585, 562), r)
-    j['Rh'] = (rh[0] + 7 * math.sin(1.7 * t) * idle, rh[1] + 5 * math.sin(2.3 * t + 1) * idle)
-    j['Lh'] = (936 + 4 * math.sin(1.3 * t + 2), 596 + 3 * math.sin(2.1 * t))
-    j['Re'] = ik(j['Rs'], j['Rh'], 185, 185)[0]
-    j['Le'] = ik(j['Ls'], j['Lh'], 185, 185)[0]
+    """9 Vicon joints (world px). Steady legs/hip; gentle upper-body/arm motion; r = right-hand reach (0..1)."""
+    r = max(0.0, min(1.0, r))
+    lean = 72 * r
+    breath = 2.0 * math.sin(1.2 * t)
+    cx = 942 - lean
+    j = dict(
+        head=(cx - 4, 318 + breath * 0.6),
+        collar=(cx, 390 + breath),
+        Rs=(cx - 10, 398 + breath),
+        Ls=(cx + 12, 394 + breath),
+    )
+    hip = (945 - lean * 0.16, 572)
+    idle = 1.0 - r
+    # Resting right hand stays relaxed near the table edge; left hand hangs calmly at the side
+    rh = lerp((892, 608), (602, 558), r)
+    j['Rh'] = (rh[0] + 4.0 * math.sin(1.1 * t) * idle, rh[1] + 3.0 * math.sin(1.5 * t + 0.8) * idle)
+    j['Lh'] = (944 - lean * 0.35 + 2.5 * math.sin(0.9 * t + 1.8), 626 + 2.0 * math.sin(1.3 * t))
+    j['Re'] = ik(j['Rs'], j['Rh'], 138, 138, sgn=-1)[0]
+    j['Le'] = ik(j['Ls'], j['Lh'], 138, 138, sgn=-1)[0]
     j['hip'] = hip
     return j
 
@@ -289,7 +306,7 @@ GROW = 17.0     # per prediction step (world px); 3 steps
 
 
 def overlap(j, phi, sc=0.25):
-    return mask(human_caps(j, 3 * GROW * SC / SC), sc) & mask(robot_set(phi), sc)
+    return mask(human_caps(j, 3 * GROW), sc) & mask(robot_set(phi), sc)
 
 
 # ---- scene-4 closed loop: human reach schedule -> overlap test -> failsafe weight w -> robot progress phi
@@ -297,7 +314,7 @@ PHI4 = 1.7
 
 
 def reach4(u):
-    return 0.12 + 0.88 * seg(u, 1.5, 4.6) - 0.88 * seg(u, 7.2, 9.8)
+    return 1.0 * seg(u, 1.5, 4.6) - 1.0 * seg(u, 7.2, 9.8)
 
 
 def sim4():
@@ -323,39 +340,6 @@ PHI, WTS, FLAG = sim4()
 def at4(u):
     i = min(len(PHI) - 1, max(0, int(round(u * 60))))
     return PHI[i], WTS[i], bool(FLAG[i])
-
-
-def load_mocap():
-    rows = list(csv.reader(open(CSV, encoding='utf-8-sig')))
-    names = [h.split(':')[-1] for h in rows[2][2::6] if h]
-    d = np.array([[float(x) if x else np.nan for x in r] for r in rows[5:] if r and r[0] != ''])
-    X = d[:, 2:].reshape(len(d), 9, 6)[:, :, 3:].copy()          # TX, TY, TZ in mm, 100 Hz
-    for j in range(9):
-        for k in range(3):
-            v = X[:, j, k]
-            m = np.isnan(v)
-            if m.any():
-                v[m] = np.interp(np.flatnonzero(m), np.flatnonzero(~m), v[~m])
-    ker = np.ones(7) / 7
-    X = np.stack([np.stack([np.convolve(np.pad(X[:, j, k], 3, mode='edge'), ker, 'valid') for k in range(3)], -1) for j in range(9)], 1)
-    key = dict(collar='collar', head='head', left_elbow='Le', left_hand='Lh', left_shoulder='Ls', right_elbow='Re', right_hand='Rh', right_shoulder='Rs', hip='hip')
-    return X, [key[n] for n in names]
-
-
-MOC, MOCN = load_mocap()
-_hip = MOC[:, MOCN.index('hip')]
-MOC_Y0, MOC_Z0 = _hip[MOC0:MOC0 + 2500, 1].mean(), _hip[MOC0:MOC0 + 2500, 2].mean()
-
-
-def real_j(tg):
-    """9 real Vicon joints at global video time tg (s), side view (Y,Z) mirrored so the person faces left."""
-    f = MOC0 + tg * 100.0
-    i = int(f)
-    a = f - i
-    P = MOC[i] * (1 - a) + MOC[i + 1] * a
-    j = {n: (945 - (P[k][1] - MOC_Y0) * MOCK, 572 - (P[k][2] - MOC_Z0) * MOCK) for k, n in enumerate(MOCN)}
-    j['head'] = lerp(j['collar'], j['head'], 0.65)
-    return j
 
 
 # ---- drawing the cell
@@ -395,26 +379,41 @@ def draw_cell(cv, phi, ee=None, human_j=None, body_col=INK, a=1.0):
 
 def draw_human(cv, j, col=INK):
     hx, hy = j['hip']
-    legs = [(T((hx - 10, hy)), T((938, FLOOR - 6)), 17 * SC), (T((hx + 12, hy)), T((972, FLOOR - 6)), 17 * SC)]
+    legs = [(T((hx - 10, hy)), T((934, FLOOR - 6)), 17 * SC), (T((hx + 12, hy)), T((964, FLOOR - 6)), 17 * SC)]
     arm = lambda a, b: (T(j[a]), T(j[b]), 11 * SC)
     cv.caps([arm('Ls', 'Le'), arm('Le', 'Lh')], col, WHITE, 2.5)
     cv.caps(legs, col, WHITE, 2.5)
     cv.caps([(T(j['head']), T(j['collar']), 8 * SC), (T(j['collar']), T(j['hip']), 30 * SC)], col, WHITE, 2.5)
     cv.caps([(T(j['head']), T(j['head']), 30 * SC)], col, WHITE, 2.5)
     cv.caps([arm('Rs', 'Re'), arm('Re', 'Rh')], col, WHITE, 2.5)
-    for x in (938, 972):
+    for x in (934, 964):
         cv.line([T((x - 22, FLOOR)), T((x + 14, FLOOR))], col, 3)
 
 
-def draw_skeleton(cv, j, a=1.0, k=9, pulse=0.0):
+def draw_skeleton(cv, j, a=1.0, reveal_u=None):
+    """Draw the 9 tracked Vicon points. If reveal_u is set, fade & pulse each point one by one."""
+    if reveal_u is None:
+        ja = [1.0] * 9
+        jp = [0.0] * 9
+    else:
+        ja, jp = [], []
+        for i in range(9):
+            t0 = 1.0 + i * 0.40
+            ja.append(seg(reveal_u, t0, t0 + 0.35))
+            dt = reveal_u - t0
+            jp.append(dt / 0.55 if 0.0 < dt < 0.55 else 0.0)
+    idx = {n: i for i, n in enumerate(JOINTS)}
     for b0, b1 in BONES:
-        if JOINTS.index(b0) < k and JOINTS.index(b1) < k:
-            cv.line([T(j[b0]), T(j[b1])], ACC, 3, a)
-    for i, n in enumerate(JOINTS[:k]):
+        ba = min(ja[idx[b0]], ja[idx[b1]])
+        if ba > 0.01:
+            cv.line([T(j[b0]), T(j[b1])], mix(ACC, 0.55), 2.2, a * ba)
+    for i, n in enumerate(JOINTS):
+        if ja[i] <= 0.01:
+            continue
         x, y = T(j[n])
-        cv.disc(x, y, 9, fill=ACC, outline=WHITE, lw=2, a=a)
-        if pulse:
-            cv.disc(x, y, 9 + 14 * pulse, outline=ACC, lw=2, a=a * (1 - pulse))
+        cv.disc(x, y, 8.5, fill=ACC, outline=WHITE, lw=2, a=a * ja[i])
+        if jp[i] > 0.0:
+            cv.disc(x, y, 8.5 + 15 * jp[i], outline=ACC, lw=2, a=a * (1.0 - jp[i]))
 
 
 def draw_reach_human(cv, j, e=(1, 1, 1), a=1.0):
@@ -426,8 +425,9 @@ def draw_reach_human(cv, j, e=(1, 1, 1), a=1.0):
         cv.caps(human_caps(j, g), mix(RED, .75 * a), mix(RED, (.05 + .05 * (3 - k)) * a), 2.5)
 
 
-def draw_reach_robot(cv, phi, a=1.0):
-    cv.caps(robot_set(phi), mix(GREEN, .85 * a), mix(GREEN, .12 * a), 2.5)
+def draw_reach_robot(cv, phi, a=1.0, ee_override=None):
+    cl = robot_caps(ee_override, 24) if ee_override is not None else robot_set(phi)
+    cv.caps(cl, mix(GREEN, .85 * a), mix(GREEN, .12 * a), 2.5)
 
 
 def draw_overlap(cv, j, phi, a=1.0):
@@ -448,23 +448,25 @@ def panel_label(cv, x, y, s, col=INK, a=1.0, size=28, kind='mono'):
 def scene1(cv, u):
     cv.tag('1 · the task')
     phi = 0.3 + u
-    draw_cell(cv, phi, human_j=real_j(u))
+    # Calm standing posture at the table with a small, gentle hand adjustment near the edge
+    r1 = 0.08 * (seg(u, 2.2, 3.6) - seg(u, 4.4, 5.8))
+    draw_cell(cv, phi, human_j=human(r1, u))
     # leader labels
     a1 = seg(u, 1.0, 1.6)
     p = T((300, 330))
     cv.text(p[0] - 10, p[1] - 12, 'robot arm', size=28, col=MUTED, a=a1, anchor='ls')
     cv.text(T((820, 330))[0], T((820, 330))[1], 'person', size=28, col=MUTED, a=seg(u, 1.6, 2.2), anchor='rs')
     ca = seg(u, 2.2, 2.8)
-    cv.line([T((490, 632)), T((490, 650))], MUTED, 2, ca)
-    cv.text(T((490, 660))[0], T((490, 660))[1], 'cubes', size=28, col=MUTED, a=ca, anchor='ma')
-    cv.text(T((760, 700))[0], T((760, 700))[1], 'table', size=28, col=MUTED, a=ca, anchor='ma')
+    cv.line([T((560, 632)), T((560, 650))], MUTED, 2, ca)
+    cv.text(T((560, 660))[0], T((560, 660))[1], 'cubes', size=28, col=MUTED, a=ca, anchor='ma')
+    cv.text(T((720, 700))[0], T((720, 700))[1], 'table', size=28, col=MUTED, a=ca, anchor='ma')
     # right panel
     x = 850
     rows = [('robot', 'stacks cubes,', 'pick and place', 1.4), ('person', 'works at the same table,', 'no fence, no cage', 2.2)]
     for k, (lab, l1, l2, t0) in enumerate(rows):
         a = seg(u, t0, t0 + 0.7)
         y = 230 + k * 210
-        cv.line([(x, y - 12), (x + 4, y + 130)], RULE, 2, a)
+        cv.line([(x, y - 12), (x, y + 130)], RULE, 3, a)
         cv.text(x + 26, y, lab, size=28, col=ACC, a=a)
         cv.text(x + 26, y + 46, l1, 'sans', 34, INK, a)
         cv.text(x + 26, y + 92, l2, 'sans', 34, MUTED, a)
@@ -481,38 +483,44 @@ def box(cv, x, y, w, h, title, sub=None, a=1.0, col=INK, fill=None, lw=3, tsize=
         cv.text(x + w / 2, y + h / 2, title, size=tsize, col=col, a=a, anchor='mm')
 
 
-def camera(cv, x, y, a=1.0, act=0.0):
-    cv.rect(x, y - 15, 42, 30, outline=INK, fill=WHITE, lw=2.5, a=a, r=4)
-    cv.d.polygon([(x * S, (y - 8) * S), ((x - 16) * S, (y - 14) * S), ((x - 16) * S, (y + 14) * S), (x * S, (y + 8) * S)],
+def camera(cv, x, y, target, a=1.0, act=0.0):
+    """Small Vicon camera at (x, y) oriented toward target (tx, ty)."""
+    vx, vy = target[0] - x, target[1] - y
+    L = math.hypot(vx, vy) or 1.0
+    ux, uy = vx / L, vy / L
+    nx, ny = -uy, ux
+    pt = lambda f, s: ((x + f * ux + s * nx) * S, (y + f * uy + s * ny) * S)
+    # lens hood pointing toward target
+    cv.d.polygon([pt(14, -7), pt(28, -12), pt(28, 12), pt(14, 7)],
                  outline=cv.c(INK, a), fill=cv.c(WHITE, a), width=int(2.5 * S))
-    cv.disc(x + 31, y, 4, fill=ACC, a=a * (0.3 + 0.7 * act))
+    # camera body
+    cv.d.polygon([pt(-22, -13), pt(14, -13), pt(14, 13), pt(-22, 13)],
+                 outline=cv.c(INK, a), fill=cv.c(WHITE, a), width=int(2.5 * S))
+    lx, ly = x - 10 * ux, y - 10 * uy
+    cv.disc(lx, ly, 4, fill=ACC, a=a * (0.3 + 0.7 * act))
 
 
 def scene2(cv, u):
     cv.tag('2 · motion capture')
-    j = real_j(B[1] + u)
+    j = human(0.0, T1 + u)
     draw_cell(cv, 2.0 + u, human_j=j, body_col=RULE)
-    # cameras on the right of the cell, rays to the person
-    cams = [(770, 285), (770, 470), (770, 640)]
-    tgt = T(j['hip'])
+    # overhead Vicon cameras looking down into the cell
+    cams = [(320, 152), (530, 146), (735, 152)]
+    tgts = [T(j['collar']), T(j['hip']), T(j['head'])]
     ca = seg(u, 0.2, 1.0)
-    for k, (cx, cy) in enumerate(cams):
-        cv.dashed((cx - 18, cy), (tgt[0] + 44, tgt[1] + (k - 1) * 30), RULE, 2, ca)
-        camera(cv, cx, cy, ca, 0.5 + 0.5 * math.sin(u * 6 + k))
-    cv.text(cams[2][0] - 36, cams[2][1] + 30, 'cameras', size=26, col=MUTED, a=ca, anchor='la')
-    # skeleton appears joint by joint
-    k = int(seg(u, 1.2, 3.2) * 9 + 0.999)
-    pul = 0
-    t0 = 1.2 + (k - 1) * (2.0 / 9)
-    if 0 < u - t0 < 0.5:
-        pul = (u - t0) / 0.5
-    draw_skeleton(cv, j, 1.0, min(9, k), pul)
-    sa = seg(u, 3.0, 3.6)
+    for k, ((cx, cy), tgt) in enumerate(zip(cams, tgts)):
+        cv.dashed((cx, cy), tgt, RULE, 2, ca)
+        camera(cv, cx, cy, tgt, ca, 0.5 + 0.5 * math.sin(u * 6 + k))
+    cv.text(530, 118, 'Vicon cameras', size=26, col=MUTED, a=ca, anchor='mb')
+    # skeleton appears smoothly one joint at a time (0.4 s apart)
+    draw_skeleton(cv, j, 1.0, reveal_u=u)
     # right panel: Vicon -> UDP -> ROS 2 -> shield
     px, pw = 850, 380
-    box(cv, px, 130, pw, 100, 'Vicon', '9 markers · 100 Hz', seg(u, 2.6, 3.3))
+    box(cv, px, 130, pw, 100, 'Vicon', '9 body points · 100 Hz', seg(u, 2.6, 3.3))
+    wa = ca * seg(u, 2.8, 3.6)
+    cv.line([(cams[0][0], 130), (822, 130), (822, 180), (px - 4, 180)], RULE, 2, wa)
     for cx, cy in cams:
-        cv.line([(cx + 44, cy), (822, cy), (822, 180), (px - 4, 180)], RULE, 2, ca * seg(u, 2.8, 3.6))
+        cv.line([(cx, cy - 14), (cx, 130)], RULE, 2, wa)
     ax = px + 120
     fa = seg(u, 3.6, 4.2)
     cv.arrow(ax, 234, ax, 368, MUTED, fa)
@@ -533,12 +541,12 @@ def scene2(cv, u):
     cv.arrow(ax, 530, ax, 600, MUTED, ha)
     box(cv, px, 608, pw, 100, 'safety_shield_node', 'C++ · SaRA · 1 kHz', ha, tsize=26)
     cv.caption('Vicon tracks 9 body points and streams them over UDP into ROS 2.', seg(u, 0.6, 1.4))
-    cv.note('real mocap data')
+    cv.note('illustrative')
 
 
 def scene3(cv, u):
     cv.tag('3 · reachable sets')
-    j = real_j(B[2] + u)
+    j = human(0.06 * (seg(u, 2.5, 4.5) - seg(u, 6.0, 8.0)), T1 + T2 + u)
     phi = 6.0 + u
     ea = tuple(seg(u, 0.8 + 0.6 * i, 2.2 + 0.6 * i) for i in range(3))
     # sets first (opaque painter), body and robot on top
@@ -582,19 +590,24 @@ def scene4(cv, u):
     cv.tag('4 · verify @ 1 kHz')
     phi, w, flag = at4(u)
     j = human(reach4(u), u)
-    ee = lerp(nominal(phi)[0], RET, ease(w))
-    fl = seg(u, 0.0, 0.01) * (1.0 if flag else 0.0)
+    ew = ease(w)
+    ee = lerp(nominal(phi)[0], RET, ew)
     ia = seg(u, 0.3, 0.9)
-    ghost = 1.0
-    draw_reach_robot(cv, phi, ia * ghost)
+    # While retreating, fade the rejected nominal reach set and show the safe retreating robot capsule
+    if ew > 0.05:
+        draw_reach_robot(cv, phi, ia * max(0.22, 1.0 - 0.78 * ew))
+        draw_reach_robot(cv, phi, ia * min(1.0, ew * 1.4), ee_override=ee)
+    else:
+        draw_reach_robot(cv, phi, ia)
     draw_reach_human(cv, j, (1, 1, 1), ia)
     pt = None
     if flag:
-        pt = draw_overlap(cv, j, phi, 0.55)
+        ov_a = 0.55 * max(0.35, 1.0 - 0.65 * ew)
+        pt = draw_overlap(cv, j, phi, ov_a)
     draw_cell(cv, phi, ee=ee, human_j=j)
     draw_skeleton(cv, j, 0.85)
-    if flag and pt:
-        cv.text(pt[0], pt[2] - 22, 'overlap', size=28, col=RED, anchor='ms')
+    if flag and pt and ew < 0.75:
+        cv.text(pt[0], pt[2] - 22, 'overlap', size=28, col=RED, a=1.0 - max(0.0, (ew - 0.4) / 0.35), anchor='ms')
     # --- shield loop panel
     x, pw = 850, 380
     fa = seg(u, 0.4, 1.0)
@@ -602,19 +615,27 @@ def scene4(cv, u):
     cv.arrow(x + pw / 2, 208, x + pw / 2, 262, MUTED, fa)
     cv.text(x + pw / 2 + 20, 235, 'every 1 ms', size=26, col=MUTED, a=fa, anchor='lm')
     box(cv, x, 268, pw, 110, 'reach sets overlap?', None, fa)
-    cv.line([(x + 95, 380), (x + 95, 400)], MUTED, 3, fa)
-    cv.line([(x + pw - 95, 380), (x + pw - 95, 400)], MUTED, 3, fa)
-    cv.arrow(x + 95, 398, x + 95, 438, MUTED, fa)
-    cv.arrow(x + pw - 95, 398, x + pw - 95, 438, MUTED, fa)
-    ok = 1.0 - (1.0 if flag else 0.0)
-    for bxx, lab, sub, col, on, ic in ((x, 'safe', 'execute', GREEN, ok, tick_icon), (x + pw - 190, 'unsafe', 'failsafe', RED, 1 - ok, cross_icon)):
+    gap = 14
+    bw = (pw - gap) / 2
+    cxL, cxR = x + bw / 2, x + bw + gap + bw / 2
+    cv.line([(cxL, 380), (cxL, 400)], MUTED, 3, fa)
+    cv.line([(cxR, 380), (cxR, 400)], MUTED, 3, fa)
+    cv.arrow(cxL, 398, cxL, 438, MUTED, fa)
+    cv.arrow(cxR, 398, cxR, 438, MUTED, fa)
+    ok = 0.0 if flag else 1.0
+    for bxx, lab, sub, col, on, ic in ((x, 'safe', 'execute', GREEN, ok, tick_icon), (x + bw + gap, 'unsafe', 'failsafe', RED, 1 - ok, cross_icon)):
         c = col if on > 0.5 else RULE
-        box(cv, bxx, 444, 190, 150, '', None, fa, col=c, fill=mix(col, 0.12) if on > 0.5 else None, lw=4 if on > 0.5 else 3)
-        ic(cv, bxx + 95, 488, c if on > 0.5 else RULE, fa)
-        cv.text(bxx + 95, 535, lab, size=28, col=c if on > 0.5 else MUTED, a=fa, anchor='mm')
-        cv.text(bxx + 95, 568, sub, size=26, col=MUTED if on > 0.5 else RULE, a=fa, anchor='mm')
-    s1 = 'intended motion runs' if not flag and w < 0.2 else ('rejected: brake, move away' if flag or w > 0.5 else 'resuming the task')
-    cv.text(x + pw / 2, 636, s1, 'sans', 30, RED if (flag or w > 0.5) else (GREEN if w < 0.2 else INK), fa, anchor='mm')
+        box(cv, bxx, 444, bw, 150, '', None, fa, col=c, fill=mix(col, 0.12) if on > 0.5 else None, lw=4 if on > 0.5 else 3)
+        ic(cv, bxx + bw / 2, 488, c if on > 0.5 else RULE, fa)
+        cv.text(bxx + bw / 2, 535, lab, size=28, col=c if on > 0.5 else MUTED, a=fa, anchor='mm')
+        cv.text(bxx + bw / 2, 568, sub, size=26, col=MUTED if on > 0.5 else RULE, a=fa, anchor='mm')
+    if flag:
+        s1, sc = 'rejected: brake, move away', RED
+    elif w > 0.12:
+        s1, sc = 'clear: resuming the task', GREEN
+    else:
+        s1, sc = 'intended motion runs', GREEN
+    cv.text(x + pw / 2, 636, s1, 'sans', 30, sc, fa, anchor='mm')
     # --- 1 kHz tick strip (scrolling log of verify cycles, slowed down)
     sa = seg(u, 0.8, 1.6)
     x0, x1 = 60, 1220
@@ -627,21 +648,21 @@ def scene4(cv, u):
         xx = x1 - (nnow - n) * dx
         if xx < x0 - 1 or xx > x1 + 1:
             continue
-        fa_ = min(1, (xx - x0) / 40, (x1 - xx) / 10 + 0.0)
+        edge_a = sa * max(0.0, min(1.0, (xx - x0) / 30))
         tu = max(0.0, n / rate)
         fg = at4(tu)[2]
         col = RED if fg else GREEN
         if n % 10 == 0:
-            cv.line([(xx, 752), (xx, 776)], INK, 3, sa * max(0, min(1, (xx - x0) / 30)))
-        cv.line([(xx, 812), (xx, 842)], col, 4, sa * max(0, min(1, (xx - x0) / 30)))
+            cv.line([(xx, 752), (xx, 776)], INK, 3, edge_a)
+        cv.line([(xx, 812), (xx, 842)], col, 4, edge_a)
     cv.text(x0, 800, 'shield · 1 kHz', size=26, col=MUTED, a=sa, anchor='ls')
-    cv.caption('Every millisecond: do the two reach sets overlap?', None if False else seg(u, 0.5, 1.2))
+    cv.caption('Every millisecond: do the two reach sets overlap?', seg(u, 0.5, 1.2))
     cv.note('illustrative')
 
 
 def scene5(cv, u):
     cv.tag('5 · latency')
-    X0, PX = 110, 88.0                          # 1 ms = 88 px
+    X0, PX = 150, 94.0                          # 1 ms = 94 px (150..1090, balanced margins)
     xm = lambda ms: X0 + ms * PX
     sweep = seg(u, 1.0, 5.2) * 10
     # event flags
@@ -653,7 +674,7 @@ def scene5(cv, u):
     cv.line([(xm(0), 255), (xm(10), 255)], ACC, 3, ab)
     cv.line([(xm(0), 245), (xm(0), 265)], ACC, 3, ab)
     cv.line([(xm(10), 245), (xm(10), 265)], ACC, 3, ab)
-    cv.text(xm(5), 222, 'human detected  to  shield active:  < 10 ms', size=30, col=ACC, a=ab, anchor='mm')
+    cv.text(xm(5), 222, 'human detected to shield active: < 10 ms', size=30, col=ACC, a=ab, anchor='mm')
     # bar: UDP block + rest
     by, bh = 300, 90
     cv.rect(xm(0), by, xm(10) - xm(0), bh, outline=RULE, lw=2)
@@ -662,17 +683,20 @@ def scene5(cv, u):
     s_r = max(0, min(1, (sweep - 1) / 9))
     cv.rect(xm(1), by, (xm(10) - xm(1)) * s_r, bh, outline=None, fill=mix(ACC, .14))
     cv.rect(xm(0), by, xm(10) - xm(0), bh, outline=RULE, lw=2)
-    ua = seg(u, 2.0, 2.8)
+    ua = seg(u, 1.5, 2.3)
     cv.line([(xm(.5), by + bh), (xm(.5), by + bh + 38)], MUTED, 2, ua)
     cv.text(xm(0) + 4, by + bh + 60, 'UDP bridge  < 1 ms', size=28, col=ACC, a=ua, anchor='lm')
-    cv.text((xm(1) + xm(10)) / 2 + 20, by + bh / 2, 'ROS 2 · shield verify · command', size=28, col=INK, a=seg(u, 3.4, 4.2), anchor='mm')
-    # tick rows
-    cv.text(xm(0), 506, 'shield verify ticks · 1 kHz  (every 1 ms)', size=28, col=MUTED, a=seg(u, 2.8, 3.6), anchor='lm')
+    cv.text((xm(1) + xm(10)) / 2, by + bh / 2, 'ROS 2 · shield verify · command', size=28, col=INK, a=seg(u, 3.0, 3.8), anchor='mm')
+    # tick rows (synchronized with sweep)
+    la = seg(u, 0.5, 1.1)
+    cv.text(xm(0), 506, 'shield verify ticks · 1 kHz  (every 1 ms)', size=28, col=MUTED, a=la, anchor='lm')
     for i in range(11):
-        cv.line([(xm(i), 524), (xm(i), 556)], GREEN, 4, seg(u, 3.0 + i * 0.1, 3.4 + i * 0.1))
-    cv.text(xm(0), 610, 'mocap frames · 100 Hz  (every 10 ms)', size=28, col=MUTED, a=seg(u, 3.2, 4.0), anchor='lm')
+        ta = ease((sweep - i + 0.35) / 0.7) if u > 0.9 else 0.0
+        cv.line([(xm(i), 524), (xm(i), 556)], GREEN, 4, ta)
+    cv.text(xm(0), 610, 'mocap frames · 100 Hz  (every 10 ms)', size=28, col=MUTED, a=la, anchor='lm')
     for i in (0, 10):
-        cv.line([(xm(i), 628), (xm(i), 660)], INK, 4, seg(u, 3.4, 4.0))
+        ta = ease((sweep - i + 0.35) / 0.7) if u > 0.9 else 0.0
+        cv.line([(xm(i), 628), (xm(i), 660)], INK, 4, ta)
     # axis
     ay = 710
     cv.line([(xm(0), ay), (xm(10), ay)], MUTED, 2)
@@ -680,11 +704,13 @@ def scene5(cv, u):
         cv.line([(xm(i), ay), (xm(i), ay + 10)], MUTED, 2)
         cv.text(xm(i), ay + 16, str(i), size=26, col=MUTED, anchor='ma')
     cv.text(xm(10) + 22, ay, 'ms', size=26, col=MUTED, anchor='lm')
-    # sweeping cursor
+    # sweeping playhead (confined to bar and axis so it never cuts across text labels)
     if u > 1.0:
         cx = xm(min(sweep, 10))
-        cv.line([(cx, 285), (cx, ay)], INK, 2, 0.6 * (1 - seg(u, 5.2, 5.8)))
-    fin = seg(u, 5.4, 6.2)
+        ca_ = 0.7 * (1 - seg(u, 5.2, 5.8))
+        cv.line([(cx, by - 12), (cx, by + bh + 12)], INK, 2.5, ca_)
+        cv.line([(cx, ay - 16), (cx, ay)], INK, 2.5, ca_)
+    fin = seg(u, 5.2, 6.0)
     cv.text(xm(10), ay + 62, 'shield active', size=28, col=GREEN, a=fin, anchor='rm')
     cv.caption('From the hand entering to the shield reacting: under 10 ms.', seg(u, 0.4, 1.0))
     cv.note('illustrative split · measured bounds')
@@ -695,11 +721,15 @@ RV = []
 
 
 def load_rviz():
+    if not os.path.exists(SCREEN):
+        raise FileNotFoundError(f'Missing RViz screencast at {SCREEN}. Clone https://github.com/fyassine/Human-Robot-Interaction to {REPO} (or set HRI_REPO).')
     import imageio_ffmpeg, subprocess
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-ss', str(RV0), '-i', SCREEN, '-t', str(T3), '-vf',
            'fps=%d,crop=1000:650:880:420,scale=780:506' % FPS, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
     raw = subprocess.run(cmd, capture_output=True).stdout
     n = len(raw) // (780 * 506 * 3)
+    if n == 0:
+        raise RuntimeError(f'Failed to decode frames from {SCREEN}')
     for i in range(n):
         RV.append(Image.fromarray(np.frombuffer(raw, np.uint8, 780 * 506 * 3, i * 780 * 506 * 3).reshape(506, 780, 3)))
 
@@ -739,11 +769,12 @@ SCENES = (scene1, scene2, scene3, scene4, scene5, scene6)
 
 
 def frame(t):
-    t = (t * SPEED) % TOTAL
+    t = t % TOTAL
     for i, fn in enumerate(SCENES):
         if B[i] <= t < B[i + 1]:
-            u, dur = t - B[i], B[i + 1] - B[i]
-            a = min(ease(u / FADE), ease((dur - u) / FADE))
+            ds, dur = t - B[i], B[i + 1] - B[i]
+            u = ds * SPEED * RATE[i]
+            a = min(ease(ds / FADE), ease((dur - ds) / FADE))
             cv = Cv(1.0)
             fn(cv, u)
             im = cv.out()
@@ -760,29 +791,34 @@ def main():
     args = ap.parse_args()
     outdir = '/tmp/hri-viz/out'
     os.makedirs(outdir, exist_ok=True)
+    sc = lambda i, u: B[i] + u / (SPEED * RATE[i])
     if args.test_frames:
-        tests = [('s1a', 2.5), ('s1b', 5.5), ('s2a', B[1] + 2.5), ('s2b', B[1] + 4.6), ('s2c', B[1] + 7.5), ('s3a', B[2] + 2.5), ('s3b', B[2] + 5.0),
-                 ('s3c', B[2] + 8.0), ('s4a', B[3] + 1.0), ('s4b', B[3] + 3.8), ('s4c', B[3] + 6.0), ('s4d', B[3] + 9.0), ('s4e', B[3] + 12.0),
-                 ('s5a', B[4] + 3.0), ('s5b', B[4] + 6.8), ('s6a', B[5] + 1.0), ('s6b', B[5] + 4.0)]
-        load_video([t - B[5] for _, t in tests if t >= B[5]])
+        tests = [('s1a', sc(0, 2.5)), ('s1b', sc(0, 5.5)),
+                 ('s2a', sc(1, 2.5)), ('s2b', sc(1, 4.6)), ('s2c', sc(1, 7.5)),
+                 ('s3a', sc(2, 2.5)), ('s3b', sc(2, 5.0)), ('s3c', sc(2, 8.0)),
+                 ('s4a', sc(3, 1.0)), ('s4b', sc(3, 4.4)), ('s4c', sc(3, 6.0)), ('s4d', sc(3, 8.5)), ('s4e', sc(3, 12.0)),
+                 ('s5a', sc(4, 3.0)), ('s5b', sc(4, 6.8)),
+                 ('s6a', sc(5, 1.0)), ('s6b', sc(5, 4.0)),
+                 ('fade', B[1] - 0.22), ('loop', TOTAL - 0.15)]
+        load_video([(t - B[5]) * SPEED * RATE[5] for _, t in tests if t >= B[5] and t < B[6]])
         load_rviz()
         for name, t in tests:
             frame(t).save(f'{outdir}/{name}.png')
         return
     import imageio_ffmpeg, subprocess
     from multiprocessing import Pool
-    n = int(round(TOTAL / SPEED * FPS))
+    n = int(round(TOTAL * FPS))
     load_rviz()
-    load_video([(k / FPS * SPEED) - B[5] for k in range(n) if B[5] <= (k / FPS * SPEED) < B[6]])
+    load_video([(k / FPS - B[5]) * SPEED * RATE[5] for k in range(n) if B[5] <= (k / FPS) < B[6]])
     mp4 = os.path.join(ROOT, 'media', 'hri-explainer.mp4')
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-           '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '25'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]
+           '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '26'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool() as pool:
         for b in pool.imap(_worker, range(n), chunksize=4):
             p.stdin.write(b)
     p.stdin.close(); p.wait()
-    frame((B[3] + 6.0) / SPEED).save(os.path.join(ROOT, 'media', 'hri-explainer-poster.webp'), quality=80, method=6)
+    frame(POSTER_T).save(os.path.join(ROOT, 'media', 'hri-explainer-poster.webp'), quality=80, method=6)
     print('wrote', mp4, os.path.getsize(mp4) / 1e6, 'MB', n / FPS, 's')
 
 
