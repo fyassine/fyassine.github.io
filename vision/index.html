@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer vision · Fraj Yassine Lakhal</title>
+<meta name="description" content="Computer vision work by Fraj Yassine Lakhal: 3D face reconstruction from RGB-D video.">
+<link rel="canonical" href="https://yassinelakhal.tech/vision/">
+<meta name="theme-color" content="#f4f3ef">
+<link rel="preload" href="../fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/work.css">
+</head>
+<body class="vision">
+
+<header class="top">
+  <a class="home" href="../">Fraj Yassine Lakhal</a>
+  <nav>
+    <a href="https://github.com/fyassine">GitHub</a>
+    <a href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn</a>
+    <a href="../#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker mono">Computer vision · selected work 2024 – 2025</p>
+    <h1>3D faces, <em>from noisy depth.</em></h1>
+    <p class="meta">M.Sc. Robotics, Cognition, Intelligence at TUM. RGB-D perception and geometric optimization in C++.</p>
+    <div class="links">
+      <a class="btn" href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn ↗</a>
+      <a class="btn ghost" href="https://github.com/fyassine">GitHub ↗</a>
+    </div>
+  </section>
+
+  <section class="work vision" aria-label="Projects">
+    <a class="tile wide" href="#face">
+      <div class="media">
+        <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
+        <span class="tag">coarse-to-fine fit · schematic</span>
+      </div>
+      <div class="info">
+        <p class="where mono"><span class="n">01</span><span>Visual Computing, TUM · 2024 – 25</span></p>
+        <h2><span>3D face reconstruction</span></h2>
+        <p class="hook">Noisy RealSense depth to a clean, textured face mesh.</p>
+        <div class="stat"><b>3</b><span>optimization stages</span></div>
+        <span class="open">Open project <i>→</i></span>
+      </div>
+    </a>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span>Open to robotics and ML roles · Munich</span>
+  <span><a href="../">All work</a> · <a href="../robotics/">Robotics work</a> · <a href="../ml/">ML work</a></span>
+</footer>
+
+<!-- ================= DETAIL: FACE ================= -->
+<dialog class="sheet" id="d-face" aria-labelledby="t-face">
+  <div class="bar"><span class="mono">01 / 3D vision</span><button class="close" type="button">Close<span class="k"> · Esc</span></button></div>
+  <div class="head">
+    <p class="where mono">Visual Computing Group, TUM · team of 3 · 2024 – 2025</p>
+    <h2 id="t-face">3D faces from a depth camera</h2>
+    <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>3</b><span>optimization stages, coarse → fine</span></div>
+    <div class="kpi"><b>RGB-D</b><span>Intel RealSense video input</span></div>
+    <div class="kpi"><b>C++</b><span>Eigen · Ceres · OpenCV</span></div>
+  </div>
+  <div class="body">
+    <div>
+      <dl class="steps">
+        <div><dt>Problem</dt><dd>Consumer RGB-D sensors return noisy, partial geometry: not usable as a face model directly.</dd></div>
+        <div><dt>Approach</dt><dd>Facial landmarks, then <strong>Procrustes</strong> rigid alignment, then <strong>sparse</strong> landmark fitting, then <strong>dense</strong> geometric optimization in Ceres, with texture projected from RGB.</dd></div>
+        <div><dt>Outcome</dt><dd>Per-frame reconstructions from RealSense video, with geometric error measured after every stage.</dd></div>
+      </dl>
+      <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
+      <div class="actions"><a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a></div>
+    </div>
+    <div class="figs">
+      <figure class="fig">
+        <canvas data-schematic="face" data-h="440" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
+        <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
+        <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</dialog>
+
+<script src="../assets/work.js"></script>
+</body>
+</html>

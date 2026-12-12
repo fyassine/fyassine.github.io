@@ -220,6 +220,48 @@
     }, { threshold: 0.4 }).observe(vid);
   });
 
+  /* ---------- Tabs: one project area at a time, routed by URL hash ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  if (tabs.length) {
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    var select = function (i) {
+      tabs.forEach(function (t, k) {
+        t.setAttribute("aria-selected", k === i);
+        t.tabIndex = k === i ? 0 : -1;
+        panels[k].hidden = k !== i;
+      });
+    };
+    // A hash may name a tab (#ml) or anything inside one (#recurrsens).
+    var follow = function () {
+      var el = document.getElementById(location.hash.slice(1));
+      var i = panels.findIndex(function (p) { return p.contains(el); });
+      if (i < 0) return;
+      select(i);
+      if (el !== panels[i]) el.scrollIntoView();
+    };
+    tabs.forEach(function (t, i) {
+      var open = function () {
+        var bar = t.parentElement;
+        select(i);
+        history.replaceState(null, "", "#" + panels[i].id);
+        // If the bar is stuck, start the new tab from its first project.
+        var first = panels[i].getBoundingClientRect().top + scrollY - bar.offsetHeight;
+        if (scrollY > first) scrollTo(0, first);
+      };
+      t.addEventListener("click", function (e) { e.preventDefault(); open(); });
+      t.addEventListener("keydown", function (e) {
+        var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        var n = (i + step + tabs.length) % tabs.length;
+        tabs[n].focus(); tabs[n].click();
+      });
+    });
+    select(0);
+    addEventListener("hashchange", follow);
+    follow();
+  }
+
   /* ---------- Detail sheets, routed by URL hash ---------- */
   var sheets = {}, openedByClick = false;
   document.querySelectorAll("dialog.sheet").forEach(function (d) {

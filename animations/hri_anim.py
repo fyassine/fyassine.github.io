@@ -8,7 +8,7 @@ Reproduce (from the repo root)
     (--test-frames writes one or two PNG stills per scene to /tmp/hri-viz/out instead)
 
 ffmpeg comes bundled with imageio-ffmpeg. Fonts are read from fonts/*.woff2.
-Scene 6 reads media/hri.mp4 (the real lab footage), which must stay in place.
+Scene 6 reads animations/assets/hri-footage.mp4 (the real lab footage), which must stay in place.
 Scenes 2 and 3 read real assets from a clone of the project repo (default /tmp/hri-viz/repo, override
 with env HRI_REPO):  git clone --depth 1 https://github.com/fyassine/Human-Robot-Interaction /tmp/hri-viz/repo
 
@@ -21,7 +21,7 @@ REAL DATA
            run), shown side-on, scaled to the drawing; head point pulled 35 % toward the collar.
   scene 3: right-hand inset = cropped real RViz screencast (Screencasts/cubes.webm from the repo:
            red = human reach capsules, green = robot reach capsules, brown = table).
-  scene 6: an unedited 7-second segment of media/hri.mp4 (lab camera on the left, RViz on the right).
+  scene 6: an unedited 7-second segment of animations/assets/hri-footage.mp4 (lab camera on the left, RViz on the right).
 Numbers taken from the project repo (github.com/fyassine/Human-Robot-Interaction) and
 poster: Vicon 9-point skeleton (head, collar, torso, L/R shoulder, elbow, hand) at 100 Hz
 (`human_motion_tracker` timer; the poster says 50 Hz), UDP latency < 1 ms, topic
@@ -52,7 +52,7 @@ SPEED = 1.0
 B = [0, T1, T1 + T2, T1 + T2 + T3, T1 + T2 + T3 + T4, T1 + T2 + T3 + T4 + T5, T1 + T2 + T3 + T4 + T5 + T6]
 TOTAL = B[-1]
 FADE = 0.45
-VID0, VIDFPS = 0.7, 29.97                # real footage: start (s) in hri.mp4
+VID0, VIDFPS = 0.7, 29.97                # real footage: start (s) in hri-footage.mp4
 REPO = os.environ.get('HRI_REPO', '/tmp/hri-viz/repo')
 CSV = os.path.join(REPO, 'human-robot-gym-deployment/transformation_pipeline/motion_capture/dataset/motions/22072022/22072022_julian_montieren_1.csv')
 SCREEN = os.path.join(REPO, 'safety_demo/src/human_motion_tracker/human_motion_tracker/Screencasts/cubes.webm')
@@ -705,10 +705,10 @@ def load_rviz():
 
 
 def load_video(times):
-    """decode media/hri.mp4 once, keep only the source frames we need (resized to 1200x675)."""
+    """decode animations/assets/hri-footage.mp4 once, keep only the source frames we need (resized to 1200x675)."""
     import imageio_ffmpeg
     need = sorted({vidx(u) for u in times})
-    g = imageio_ffmpeg.read_frames(os.path.join(ROOT, 'media', 'hri.mp4'))
+    g = imageio_ffmpeg.read_frames(os.path.join(ROOT, 'animations', 'assets', 'hri-footage.mp4'))
     next(g)
     want = set(need)
     for i, b in enumerate(g):

@@ -27,7 +27,7 @@ nilearn for ad_thesis]). System python has none of these. ffmpeg/ffprobe come fr
   (hard ceiling ~2.8 MB); raise CRF rather than cut content.
 - Poster: `media/<name>-poster.webp`, quality 80, the most informative frame
   (`POSTER_T`); check it still points at the intended scene after timing changes.
-- Never overwrite source photos (`liver-lab.webp`, `liver.webp`) or `hri.mp4`.
+- Never overwrite source photos (`liver-lab-photo.webp`) or other files in `animations/assets/`.
 
 ## Visual language
 - White/paper background (PAPER 251,250,247 or white) — like RecurrSens. INK 17,17,17;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robotics · Fraj Yassine Lakhal</title>
-<meta name="description" content="Robotics work by Fraj Yassine Lakhal: robotic liver ultrasound with a KUKA iiwa, a real-time safety shield for human-robot collaboration, and 3D face reconstruction from RGB-D.">
+<meta name="description" content="Robotics work by Fraj Yassine Lakhal: robotic liver ultrasound with a KUKA iiwa and a real-time safety shield for human-robot collaboration.">
 <link rel="canonical" href="https://yassinelakhal.tech/robotics/">
 <meta name="theme-color" content="#f4f3ef">
 <link rel="preload" href="../fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,18 +36,18 @@
   <section class="work robotics" aria-label="Projects">
     <a class="tile wide" href="#ultrasound">
       <div class="media white">
-        <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; the four sensor streams are hand-eye calibrated into one frame, matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset"></video>
+        <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; two RGB-D cameras, the ultrasound probe, the robot's joint states and the doctor's voice are brought together: the robot and cameras are hand-eye calibrated into one frame, every stream is matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset; a closing sketch shows why: a model trained on expert scans either guides a trainee or lets the robot scan on its own"></video>
       </div>
       <div class="info">
         <p class="where mono"><span class="n">01</span><span>CAMP, TUM · 2025 – 26</span></p>
         <h2><span>Robotic liver ultrasound</span></h2>
         <p class="hook">Robot pose, two RGB-D cameras and the ultrasound image, captured as one synchronized dataset.</p>
-        <div class="stat"><b>5</b><span>sensor streams → one replayable file</span></div>
+        <div class="stat"><b>4</b><span>sensors + robot → one replayable file</span></div>
         <span class="open">Open project <i>→</i></span>
       </div>
     </a>
 
-    <a class="tile" href="#safety">
+    <a class="tile wide" href="#safety">
       <div class="media white">
         <video src="../media/hri-explainer.mp4" poster="../media/hri-explainer-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in"></video>
       </div>
@@ -59,26 +59,12 @@
         <span class="open">Open project <i>→</i></span>
       </div>
     </a>
-
-    <a class="tile" href="#face">
-      <div class="media">
-        <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
-        <span class="tag">coarse-to-fine fit · schematic</span>
-      </div>
-      <div class="info">
-        <p class="where mono"><span class="n">03</span><span>Visual Computing, TUM · 2024 – 25</span></p>
-        <h2><span>3D face reconstruction</span></h2>
-        <p class="hook">Noisy RealSense depth to a clean, textured face mesh.</p>
-        <div class="stat"><b>3</b><span>optimization stages</span></div>
-        <span class="open">Open project <i>→</i></span>
-      </div>
-    </a>
   </section>
 </main>
 
 <footer class="foot mono">
   <span>Open to robotics roles · Munich</span>
-  <span><a href="../">All work</a> · <a href="../ml/">ML work</a></span>
+  <span><a href="../">All work</a> · <a href="../ml/">ML work</a> · <a href="../vision/">Vision work</a></span>
 </footer>
 
 <!-- ================= DETAIL: ULTRASOUND ================= -->
@@ -87,33 +73,33 @@
   <div class="head">
     <p class="where mono">Chair for Computer Aided Medical Procedures, TUM · practical course · 2025 – 2026</p>
     <h2 id="t-ultrasound">Robotic liver ultrasound</h2>
-    <p class="lede">A robot-held ultrasound scan, captured as <em>one time-synchronized dataset</em>: what the robot did, what the cameras saw and what the probe imaged.</p>
+    <p class="lede">Ultrasound is only as good as the person holding the probe. This system records expert scans as <em>one time-synchronized dataset</em> (robot pose, two camera views and the B-mode image) so models can learn to guide trainees and robots can take on routine scans.</p>
   </div>
   <div class="kpis">
-    <div class="kpi"><b>5</b><span>synchronized sensor streams</span></div>
+    <div class="kpi"><b>4</b><span>sensors + 7 robot joints, in sync</span></div>
     <div class="kpi"><b>2×</b><span>RGB-D views, hand-eye calibrated</span></div>
     <div class="kpi"><b>10<small> fps</small></b><span>B-mode ultrasound</span></div>
   </div>
   <div class="body">
     <div>
       <dl class="steps">
-        <div><dt>Problem</dt><dd>Learning autonomous ultrasound needs robot pose, scene and B-mode images recorded together, and no off-the-shelf stack does that.</dd></div>
-        <div><dt>Approach</dt><dd>KUKA iiwa driven through MoveIt, <strong>two hand-eye-calibrated Azure Kinects</strong> (eye-in-hand and eye-on-base), a wireless Clarius probe with a probe-tip TF, all recorded into indexed MCAP.</dd></div>
-        <div><dt>Outcome</dt><dd>Each scan becomes <strong>one self-describing, replayable file</strong> that can be converted to any training format later.</dd></div>
+        <div><dt>Problem</dt><dd>Image quality depends heavily on operator skill; trainees take years to get there, and qualified sonographers are scarce and stretched thin. Learning from experts needs probe pose, scene and image recorded together, and no off-the-shelf stack does that.</dd></div>
+        <div><dt>Approach</dt><dd>KUKA iiwa driven through MoveIt, <strong>two hand-eye-calibrated Azure Kinects</strong> (eye-in-hand and eye-on-base, ArUco + easy_handeye), an external USB controller after one Kinect alone used ~90% of the onboard bandwidth, a wireless Clarius probe with a probe-tip TF and a microphone, all recorded into indexed MCAP.</dd></div>
+        <div><dt>Outcome</dt><dd>Each scan becomes <strong>one replayable, synchronized file</strong>, convertible to LeRobot for training: a basis for models that guide novice scanners, wider access to ultrasound and less routine load on clinical staff.</dd></div>
       </dl>
       <div class="stack"><span>ROS Noetic</span><span>MoveIt</span><span>C++</span><span>Python</span><span>MCAP</span></div>
       <div class="actions"><a class="btn" href="https://github.com/fyassine/liver_ultrasound_ros">Code ↗</a></div>
     </div>
     <div class="figs">
       <figure class="fig white">
-        <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; the four sensor streams are hand-eye calibrated into one frame, matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset"></video>
-        <figcaption><span>From the lab to a dataset: four sensors on their own clocks are calibrated into one frame, matched in time and recorded as one replayable MCAP file per scan. The photo, topic and frame names are real; the camera views, B-mode image and timings are illustrative.</span></figcaption>
+        <video src="../media/liver.mp4" poster="../media/liver-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; two RGB-D cameras, the ultrasound probe, the robot's joint states and the doctor's voice are brought together: the robot and cameras are hand-eye calibrated into one frame, every stream is matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset; a closing sketch shows why: a model trained on expert scans either guides a trainee or lets the robot scan on its own"></video>
+        <figcaption><span>From the lab to a dataset: two cameras, a probe and the robot, each on its own clock, are calibrated into one frame, matched in time and recorded as one replayable MCAP file per scan. The photo, topic and frame names are real; the camera views, B-mode image, timings and the closing scene are schematic.</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">
           <h4>Recording, live</h4>
           <p class="sub">Every stream is timestamped and written to a single MCAP file per scan.</p>
-          <canvas data-schematic="sync" data-h="210" aria-label="Animated schematic: five sensor streams flowing into one MCAP file"></canvas>
+          <canvas data-schematic="sync" data-h="210" aria-label="Animated schematic: four sensors and the robot's joint states flowing into one MCAP file"></canvas>
         </div>
         <figcaption><span>schematic, not to scale</span></figcaption>
       </figure>
@@ -169,39 +155,7 @@
   </div>
 </dialog>
 
-<!-- ================= DETAIL: FACE ================= -->
-<dialog class="sheet" id="d-face" aria-labelledby="t-face">
-  <div class="bar"><span class="mono">03 / 3D vision</span><button class="close" type="button">Close<span class="k"> · Esc</span></button></div>
-  <div class="head">
-    <p class="where mono">Visual Computing Group, TUM · team of 3 · 2024 – 2025</p>
-    <h2 id="t-face">3D faces from a depth camera</h2>
-    <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><b>3</b><span>optimization stages, coarse → fine</span></div>
-    <div class="kpi"><b>RGB-D</b><span>Intel RealSense video input</span></div>
-    <div class="kpi"><b>C++</b><span>Eigen · Ceres · OpenCV</span></div>
-  </div>
-  <div class="body">
-    <div>
-      <dl class="steps">
-        <div><dt>Problem</dt><dd>Consumer RGB-D sensors return noisy, partial geometry: not usable as a face model directly.</dd></div>
-        <div><dt>Approach</dt><dd>Facial landmarks, then <strong>Procrustes</strong> rigid alignment, then <strong>sparse</strong> landmark fitting, then <strong>dense</strong> geometric optimization in Ceres, with texture projected from RGB.</dd></div>
-        <div><dt>Outcome</dt><dd>Per-frame reconstructions from RealSense video, with geometric error measured after every stage.</dd></div>
-      </dl>
-      <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
-      <div class="actions"><a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a></div>
-    </div>
-    <div class="figs">
-      <figure class="fig">
-        <canvas data-schematic="face" data-h="440" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
-        <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
-        <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
-      </figure>
-    </div>
-  </div>
-</dialog>
-
+<script>if (location.hash === "#face") location.replace("../vision/#face");</script>
 <script src="../assets/work.js"></script>
 </body>
 </html>

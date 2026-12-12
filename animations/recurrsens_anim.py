@@ -21,7 +21,7 @@ mel filterbank, dB) is real librosa code, but the analysis parameters (16 kHz,
 RecurrSens repo does not publish its preprocessing parameters. No patient
 audio is used.
 
-REAL (scene 4): panels are crops of media/recurrsens.webp, a figure of actual
+REAL (scene 4): panels are crops of animations/assets/recurrsens-gradcam.webp, a figure of actual
 model output (row 1: pre-op P = 0.92, day 2 P = 0.99; the numbers are drawn
 inside those cropped panels). The network block is only a schematic.
 """
@@ -172,7 +172,7 @@ def freq_y(f):
 
 
 # real figure panels ----------------------------------------------------------
-_fig = Image.open(os.path.join(ROOT, 'media', 'recurrsens.webp')).convert('RGB')
+_fig = Image.open(os.path.join(ROOT, 'animations', 'assets', 'recurrsens-gradcam.webp')).convert('RGB')
 _cols = {'pre_lm': (3, 230), 'pre_gc': (243, 471), 'd2_lm': (485, 712), 'd2_gc': (726, 953)}
 PANEL = {}
 for k, (x0, x1) in _cols.items():
@@ -534,9 +534,9 @@ def scene4(cv, u):
     cap('spectrogram, showing which regions pushed the score up', c3, 775)
     # --- final 2x2 comparison: columns = before / after surgery, rows = input / Grad-CAM
     if tA > 0:
-        gw = 420
+        gw = 400
         gh = int(gw * 169 / 228)
-        cx = (160, 700)
+        cx = (170, 710)
         ry = (205, 205 + gh + 40)
         cv.text(cx[0] + gw / 2, 162, 'BEFORE surgery (pre-op)', size=30, a=tA, anchor='ms')
         cv.text(cx[1] + gw / 2, 162, 'AFTER surgery (day 2)', size=30, a=tA, anchor='ms')
@@ -552,7 +552,7 @@ def scene4(cv, u):
         cv.vtext(80, ry[1] + gh / 2, 'Grad-CAM: model focus', size=28, col=INK, a=tA)
         cv.arrow(cx[0] + gw + 14, ry[0] + gh / 2, cx[1] - 14, ry[0] + gh / 2, MUTED, tA)
         cv.text((cx[0] + gw + cx[1]) / 2, ry[0] + gh / 2 - 20, 'surgery', size=24, col=MUTED, a=tA, anchor='ms')
-    cv.text(60, 905, 'Same patient, before and after surgery: the model still flags paresis.', 'sans', 34, INK, c4)
+    cv.text(W / 2, 900, 'Same patient, before and after surgery: the model still flags paresis.', 'sans', 34, INK, c4, anchor='mm')
     cv.note('real model outputs · schematic network')
 
 
@@ -617,9 +617,9 @@ def scene5_main(cv, u):
     c1 = seg(u, 1.0, 1.5) * (1 - seg(u, 2.2, 2.6))
     c2 = seg(u, 2.8, 3.3) * (1 - seg(u, 4.2, 4.6))
     c3 = seg(u, 4.6, 5.2)
-    cv.text(60, 905, 'A patient with no paresis before the operation...', 'sans', 36, INK, c1)
-    cv.text(60, 905, 'Grad-CAM stays quiet before, and lights up after.', 'sans', 36, INK, c2)
-    cv.text(60, 905, 'A weak upper harmonics · B breathy noise · C irregular cycles', 'sans', 34, INK, c3)
+    cv.text(W / 2, 895, 'A patient with no paresis before the operation...', 'sans', 36, INK, c1, anchor='mm')
+    cv.text(W / 2, 895, 'Grad-CAM stays quiet before, and lights up after.', 'sans', 36, INK, c2, anchor='mm')
+    cv.text(W / 2, 895, 'A weak upper harmonics · B breathy noise · C irregular cycles', 'sans', 34, INK, c3, anchor='mm')
     cv.note('illustrative · synthesized')
 
 

@@ -29,17 +29,18 @@ index.html            HOME = all 5 projects as a zigzag of <article class="row">
 robotics/index.html   role page: hero + tiles + <dialog class="sheet" id="d-…"> details
 ml/index.html         role page (body.ml, blue accent), same pattern. Tile href="#x"
                       opens dialog #d-x; hash is deep-linkable, Esc/Back closes.
+vision/index.html     role page (computer vision), same pattern
 work/index.html       meta-refresh redirect to / (keeps old links alive)
-projects.html         LEGACY dark page (~47 KB), linked from nowhere. Never read it whole:
-                      grep. Only touch it to keep a shared text change in sync.
+projects.html         meta-refresh redirect to / (keeps old links alive)
 assets/work.css       design tokens + all layout (tiles, rows, dialog, KPIs, bars)
 assets/work.js        stage() canvas helper, schematics (sync / face / brain via
                       canvas[data-schematic]), bar grow-in, video[data-inview] autoplay,
                       dialogs + hash routing; respects prefers-reduced-motion
 animations/*.py       renderers → media/*.mp4 + *-poster.webp (liver, hri, ad_thesis,
                       recurrsens). Docstring = setup + "real vs illustrative".
-media/                videos, posters, photos (liver-lab.webp = real lab photo, shown
-                      unretouched; hri.mp4 = real demo footage used inside hri-explainer)
+animations/assets/    source material: liver-lab-photo.webp (real lab photo, shown
+                      unretouched), hri-footage.mp4 (real demo), recurrsens-gradcam.webp
+media/                rendered videos + posters only
 fonts/                self-hosted DM Sans (variable) + DM Mono 400/500 woff2
 CNAME .nojekyll       custom domain; do not touch
 ```
@@ -51,10 +52,10 @@ Relative paths: root pages use `media/…`, `assets/…`; subfolder pages use `.
 ## Token discipline (follow always)
 - Never open binaries (`.mp4`, `.webp`, `.woff2`). Size/duration: `ls -l`, or
   `ffprobe` from imageio-ffmpeg (see animation rules).
-- Big files: `animations/*.py` are 700–1100 lines, `projects.html` 47 KB. `grep -n` for
+- Big files: `animations/*.py` are 700–1100 lines. `grep -n` for
   `def sceneN`, `T = `, `RATE = `, an id or a phrase, then read only that range.
-- Copy is duplicated across `index.html`, `robotics|ml/index.html` (tile + dialog) and
-  `projects.html`. `grep -rn "<phrase>" --include=*.html .` once, then change every hit in
+- Copy is duplicated across `index.html` and `robotics|ml|vision/index.html` (tile + dialog).
+  `grep -rn "<phrase>" --include=*.html .` once, then change every hit in
   one pass (sed or a short script), instead of reading each page.
 - To check an animation, render `--test-frames` stills and view only the scenes you
   changed, downscaled (e.g. 640 px wide). Full renders take minutes: run them in the

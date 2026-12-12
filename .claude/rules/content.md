@@ -33,7 +33,7 @@ Repos: github.com/fyassine/<repo>. Use them for real data, figures, topic names.
    final presentation (user-provided PDFs, not in the repo).
 2. **Safety shield for human-robot collaboration** — `Human-Robot-Interaction`, TUM CPS
    practical 2025. Vicon 9-point human skeleton → ROS 2 → 1 kHz safety shield checks
-   predicted human/robot reach sets → failsafe in < 10 ms. Real demo footage `hri.mp4`.
+   predicted human/robot reach sets → failsafe in < 10 ms. Real demo footage `animations/assets/hri-footage.mp4`.
 3. **Early Alzheimer's prediction** (M.Sc. thesis) — `ad-early-detection`. fMRI voxel →
    BOLD → Schaefer-200 regions → connectome graphs per visit → GNN autoencoder +
    time-conditioned LSTM → conversion risk. Test AUC 0.878, +0.21 over Brain-TokenGT
