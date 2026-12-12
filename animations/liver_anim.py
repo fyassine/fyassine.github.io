@@ -27,7 +27,7 @@ MCAP channels, the Clarius 10 fps request rate and the recorder's behaviour
 github.com/fyassine/liver_ultrasound_ros (README, TECHNICAL.md, record_mcap.py,
 publish_dual_inside_moveit.launch, publish_probe_tip_tf.launch).
 
-ILLUSTRATIVE: the doctor's voice is drawn as an 8th MCAP channel (/audio/audio) next to the
+ILLUSTRATIVE: the doctor's voice is drawn as an 8th MCAP channel (/audio) next to the
 others. The repo records it as a separate WAV (rear_mic_recorder runs arecord: 44.1 kHz,
 stereo, rear_mic_<time>.wav), not inside the MCAP. The waveform, chunk rate and spoken words are
 synthesized. Scene 6 plays at rate 0.75 and scene 5 at 0.5 so the text can be read.
@@ -417,17 +417,6 @@ def waveform(cv, x, y, w, h, t0, t1, col=AUDIO, a=1.0, hl=None, reveal=None):
         cv.line([(x + i * 4, y - hh), (x + i * 4, y + hh)], ACC if inside else col, 2.2, a)
 
 
-def mic(cv, x, y, s=1.0, col=AUDIO, a=1.0, arcs=1):
-    """microphone glyph centred on the capsule; arcs = +1 right, -1 left, 0 none"""
-    cv.rect(x - 8 * s, y - 16 * s, 16 * s, 28 * s, outline=col, fill=mix(col, .35), lw=2.5, a=a, r=8 * s)
-    cv.line([(x + 15 * s * np.cos(t), y + 4 * s + 15 * s * np.sin(t)) for t in np.linspace(0, np.pi, 16)], col, 2.5, a)
-    cv.line([(x, y + 19 * s), (x, y + 29 * s)], col, 2.5, a)
-    cv.line([(x - 10 * s, y + 29 * s), (x + 10 * s, y + 29 * s)], col, 2.5, a)
-    if arcs:
-        for rr in (25, 35):
-            cv.line([(x + arcs * rr * s * np.cos(t), y - 2 * s + rr * s * np.sin(t)) for t in np.linspace(-.6, .6, 10)], col, 2, a * .8)
-
-
 def chip(cv, x, y, s, a=1.0, col=AUDIO):
     """speech bubble with a spoken word, centred on (x, y)"""
     w = font('sans', 26).getlength(s) / S + 32
@@ -497,9 +486,8 @@ def callouts(cv, u0, a=1.0, t=None):
         cv.line([(tx_, ty_), end], ACC, 2.5, a)
         cv.dot(tx_, ty_, 7, ACC, a)
         lt = seg(u0, 3.7, 4.2) * a
-        mic(cv, 940, 646, 1.0, AUDIO, lt, arcs=0)
-        cv.text(976, 636, 'microphone', size=26, a=lt, anchor='lm')
-        cv.text(976, 668, "the doctor's voice", 'sans', 26, MUTED, lt, anchor='lm')
+        cv.text(930, 636, 'microphone', size=26, a=lt, anchor='lm')
+        cv.text(930, 668, "the doctor's voice", 'sans', 26, MUTED, lt, anchor='lm')
 
 
 def person(cv, x, y, s=1.0, col=INK, fill=PAPER, a=1.0):
@@ -521,7 +509,7 @@ LANES = [  # key, topic, rate label, real rate Hz, phase, jitter
     ('base', '/base_camera/rgb/image_raw', '5 fps', 5, 0.071, 0.004),
     ('hand', '/hand_camera/rgb/image_raw', '5 fps', 5, 0.10, 0.004),
     ('bmode', '/clarius/bmode', '10 fps, Wi-Fi', 10, 0.021, 0.012),
-    ('audio', '/audio/audio', '44.1 kHz', 20, 0.013, 0.001),      # 20 chunks/s, illustrative
+    ('audio', '/audio', '44.1 kHz', 20, 0.013, 0.001),      # 20 chunks/s, illustrative
 ]
 
 
@@ -554,9 +542,8 @@ def scene2(cv, u):
     r = rig(cv, 46, 300, 0.84, tx, ra)
     cv.text(46, 230, 'the same setup, as a sketch', 'sans', 28, MUTED, ra)
     person(cv, 150, 750, 0.7, INK, PAPER, ra)
-    mic(cv, 232, 700, 1.0, AUDIO, ra, arcs=-1)
-    cv.text(272, 712, "the doctor's voice", 'sans', 26, MUTED, ra, anchor='lm')
-    srcs = {'joint': r['P'](SHOULDER), 'base': r['camx'], 'hand': r['hand'], 'bmode': r['tip'], 'audio': (232, 696)}
+    cv.text(216, 700, "the doctor's voice", 'sans', 26, MUTED, ra, anchor='lm')
+    srcs = {'joint': r['P'](SHOULDER), 'base': r['camx'], 'hand': r['hand'], 'bmode': r['tip'], 'audio': (198, 700)}
     laneY = [130, 262, 394, 526, 658]
     LX = 640
     for i, (key, topic, rate, hz, ph, jit) in enumerate(LANES):
@@ -668,7 +655,6 @@ def scene3(cv, u):
         if ind:
             cv.line([(tx0 + 28 * (ind - 1) + 15, y - 40), (tx0 + 28 * (ind - 1) + 15, y), (x, y)], RULE, 2, a)
     ma = seg(u, 3.4, 3.9)
-    mic(cv, tx0 + 15, ty0 + 22 + 6 * 66, 0.75, AUDIO, ma, arcs=0)
     cv.text(tx0 + 40, ty0 + 20 + 6 * 66, 'microphone', size=26, col=MUTED, a=ma, anchor='lm')
     cv.text(tx0 + 40, ty0 + 50 + 6 * 66, 'no pose, time stamps only', 'sans', 26, MUTED, ma, anchor='lm')
     # steps
@@ -706,7 +692,6 @@ def scene4(cv, u):
     cv.text(jx + 550, jy + 318, 'joint angle (rad)', size=26, col=MUTED, anchor='rm')
     # the doctor dictates while scanning
     person(cv, 606, P((0, TABLE_Y))[1], 0.85, INK, PAPER)
-    mic(cv, 660, 292, 0.9, AUDIO, seg(u, 0.4, 0.9), arcs=-1)
     # views
     pw, ph = 280, 210
     labs = [('eye-on-base', 'base', BASE), ('eye-in-hand', 'hand', HAND), ('B-mode · 10 fps', 'bmode', BMODE),
@@ -878,7 +863,7 @@ def scene5(cv, u):
 CH = [('/iiwa/state/JointPosition', 'joint'), ('/iiwa/state/JointPosition_standard', 'joint'),
       ('/base_camera/rgb/image_raw', 'base'), ('/base_camera/depth_to_rgb/image_raw', 'base'),
       ('/hand_camera/rgb/image_raw', 'hand'), ('/hand_camera/depth_to_rgb/image_raw', 'hand'),
-      ('/clarius/bmode', 'bmode'), ('/audio/audio', 'audio')]
+      ('/clarius/bmode', 'bmode'), ('/audio', 'audio')]
 RATES = {'joint': 100, 'base': 5, 'hand': 5, 'bmode': 10}
 
 

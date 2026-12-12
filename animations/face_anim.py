@@ -428,8 +428,8 @@ def scene3(cv, u):
         cv.text(x + 26, yl, s, size=26, col=INK, a=a * dim, anchor='lm')
         if g == 'jaw':
             cv.line([(x - 4, yl + 2), (x + 34 + cv.tlen(s, size=26), yl + 2)], RED, 3, drop)
-    cv.text(620, 735, '68 found', size=30, a=appear(u, 3.4) * (1 - drop))
-    cv.text(620, 735, '50 used', size=30, col=ACC, a=drop)
+    cv.text(620, 735, '68 found', size=30, a=appear(u, 3.4) * (1 - seg(u, 4.2, 4.55)))
+    cv.text(620, 735, '50 used', size=30, col=ACC, a=seg(u, 4.55, 4.9))
     cv.text(620, 780, '17 jaw + 1 brow point dropped', size=26, col=MUTED, a=drop)
     cv.caption('dlib finds 68 landmarks; the unreliable jaw is dropped, 50 are kept.', appear(u, 0.4))
 
