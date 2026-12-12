@@ -30,8 +30,7 @@ publish_dual_inside_moveit.launch, publish_probe_tip_tf.launch).
 ILLUSTRATIVE: the doctor's voice is drawn as an 8th MCAP channel (/audio/audio) next to the
 others. The repo records it as a separate WAV (rear_mic_recorder runs arecord: 44.1 kHz,
 stereo, rear_mic_<time>.wav), not inside the MCAP. The waveform, chunk rate and spoken words are
-synthesized. Scene 8 (why) is fully schematic, in two rows fed by the same model: a guided
-trainee, and an autonomous scan started by voice. Scene 6 plays at rate 0.75 and scene 5 at 0.5 so the text can be read.
+synthesized. Scene 6 plays at rate 0.75 and scene 5 at 0.5 so the text can be read.
 Also illustrative: the schematic robot/camera drawings, every camera view and the
 B-mode image (procedural speckle with dark vessel shapes, no patient data), the
 joint-angle bars, all message timestamps and jitter in scene 5, the camera frame
@@ -57,9 +56,9 @@ JOINT, BASE, HAND, BMODE = (72, 118, 108), (178, 124, 62), (130, 96, 152), (160,
 AUDIO = (52, 128, 168)
 SKIN = (238, 218, 202)
 
-T = [5.6, 6.2, 5.6, 6.6, 10.8, 5.4, 6.4, 8.0]       # scene durations (s)
+T = [5.6, 6.2, 5.6, 6.6, 10.8, 5.4, 6.4]       # scene durations (s)
 SPEED = 0.8                                          # playback speed (0.8 = 25% slower)
-RATE = [1, 1, 1, 1, 0.5, 0.75, 1, 1]                # extra per-scene playback rate  # scenes 5/6 slowed, to read
+RATE = [1, 1, 1, 1, 0.5, 0.75, 1]                # extra per-scene playback rate  # scenes 5/6 slowed, to read
 B = [0.0]
 for d_ in T:
     B.append(B[-1] + d_)
@@ -501,6 +500,12 @@ def callouts(cv, u0, a=1.0, t=None):
         mic(cv, 940, 646, 1.0, AUDIO, lt, arcs=0)
         cv.text(976, 636, 'microphone', size=26, a=lt, anchor='lm')
         cv.text(976, 668, "the doctor's voice", 'sans', 26, MUTED, lt, anchor='lm')
+
+
+def person(cv, x, y, s=1.0, col=INK, fill=PAPER, a=1.0):
+    """standing person (circle head + rounded torso); (x, y) = bottom centre"""
+    cv.rect(x - 27 * s, y - 76 * s, 54 * s, 76 * s, outline=col, fill=fill, lw=3, a=a, r=20 * s)
+    cv.ell(x, y - 98 * s, 19 * s, 19 * s, outline=col, fill=fill, lw=3, a=a)
 
 
 def scene1(cv, u):
@@ -975,148 +980,8 @@ def scene7(cv, u):
     cv.note('real pipeline · illustrative frames', ra)
 
 
-def person(cv, x, y, s=1.0, col=INK, fill=PAPER, a=1.0):
-    """standing person (circle head + rounded torso); (x, y) = bottom centre"""
-    cv.rect(x - 27 * s, y - 76 * s, 54 * s, 76 * s, outline=col, fill=fill, lw=3, a=a, r=20 * s)
-    cv.ell(x, y - 98 * s, 19 * s, 19 * s, outline=col, fill=fill, lw=3, a=a)
-
-
-# scene 8 geometry (motivation, fully schematic)
-S8_RX, S8_RY = 150, 80
-
-
-def s8_dome_y(cx, ty, x):
-    return ty - S8_RY * np.sqrt(max(1 - ((x - cx) / S8_RX) ** 2, 0))
-
-
-def s8_jit(tx):
-    return 0.5 * np.sin(29 * tx + 2), 0.6 * np.sin(37 * tx) + 0.4 * np.sin(83 * tx + 1) - 1.0
-
-
-def s8_pos(cx, ty, tx, amp=0.0):
-    x = cx - 115 + 230 * tx
-    dx, dy = s8_jit(tx)
-    return np.array([x + amp * dx, s8_dome_y(cx, ty, x) + amp * dy])
-
-
-def s8_probe(cv, tip, col=INK, a=1.0, body=WHITE):
-    top = (tip[0], tip[1] - 95)
-    cv.line([(tip[0], tip[1] - 12), top], col, 16, a)
-    cv.line([(tip[0], tip[1] - 12), (top[0], top[1] + 3)], body, 11, a)
-    cv.poly([(tip[0] - 9, tip[1] - 12), (tip[0] + 9, tip[1] - 12), (tip[0] + 5, tip[1]), (tip[0] - 5, tip[1])], col, MUTED, 2, a)
-    return top
-
-
-def s8_station(cv, cx, ty, pcol, a):
-    """trainee standing behind the table and phantom; returns their shoulder point"""
-    px = cx - 95
-    person(cv, px, ty, 1.5, pcol, PAPER, a)
-    cv.line([(cx - 190, ty), (cx + 190, ty)], INK, 3, a)
-    for x in (cx - 170, cx + 170):
-        cv.line([(x, ty), (x, ty + 34)], RULE, 3, a)
-    ph = [(cx + S8_RX * np.cos(t), ty - S8_RY * np.sin(t)) for t in np.linspace(0, np.pi, 50)]
-    cv.poly(ph, INK, SKIN, 2, a)
-    return np.array([px + 36, ty - 100])
-
-
-def s8_panel(cv, x, y, w, h, tx, fr, sharp, a):
-    """B-mode panel: blurry/low contrast (sharp=0) -> crisp (sharp=1)"""
-    if a <= 0:
-        return
-    crisp = bmode(w, h, tx, fr)
-    if sharp < 1:
-        arr = gaussian_filter(crisp.astype(float), (4, 4, 0))
-        m = arr.mean()
-        arr = np.clip(m + (arr - m) * 0.5, 0, 255).astype(np.uint8)
-        cv.image(arr, x, y, w, h, a)
-    if sharp > 0:
-        cv.image(crisp, x, y, w, h, a * sharp)
-    cv.rect(x, y, w, h, outline=RULE, lw=2, a=a)
-
-
-def check(cv, x, y, g, a=1.0):
-    """tick mark drawn in two strokes"""
-    if g <= 0:
-        return
-    cv.line([(x - 14, y), (x - 4, y + 11)], ACC, 5, a * min(1, g * 2))
-    cv.line([(x - 4, y + 11), (x + 16, y - 12)], ACC, 5, a * max(0, g * 2 - 1))
-
-
-def s8_net(cv, cx0, cy0, a, pulse):
-    cols = [(-56, 3), (0, 4), (56, 3)]
-    nodes = [[(cx0 + dx, cy0 + (j - (n - 1) / 2) * 28) for j in range(n)] for dx, n in cols]
-    cv.rect(cx0 - 90, cy0 - 66, 180, 132, outline=RULE, fill=PAPER, lw=2, a=a, r=12)
-    for c in range(2):
-        for p in nodes[c]:
-            for q in nodes[c + 1]:
-                cv.line([p, q], RULE, 1.5, a)
-    for c, col_ in enumerate(nodes):
-        g = min(1.0, max(0.0, pulse * 3 - c))
-        for p in col_:
-            cv.ell(p[0], p[1], 7, 7, outline=MUTED if g < .5 else ACC, fill=ACC if g > .5 else PAPER, lw=2, a=a)
-
-
-def s8_mcap(cv, x, y, a):
-    cv.rect(x - 28, y - 36, 56, 72, outline=INK, fill=PAPER, lw=2.5, a=a, r=5)
-    for i, key in enumerate(('joint', 'base', 'hand', 'bmode', 'audio')):
-        cv.rect(x - 18, y - 28 + i * 12, 36, 7, outline=None, fill=COL[key], a=a)
-
-
-def scene8(cv, u):
-    cv.tag('8 · why')
-    fr = int(RT(u) * 10)
-    NX, NY, BY = 150, 480, 780                      # model centre; table height of the autonomous row
-    # expert recordings -> model
-    mv = seg(u, 0.3, 1.0)
-    s8_mcap(cv, NX, 260 + 170 * mv, seg(u, 0.0, 0.3) * (1 - seg(u, 0.85, 1.1)))
-    s8_net(cv, NX, NY, seg(u, 0.1, 0.6), seg(u, 0.9, 1.7))
-
-    # ---- top: the model guides a trainee
-    ra = seg(u, 1.1, 1.6)
-    cx, ty = 560, 400
-    if ra > 0:
-        cv.text(300, 140, 'guided trainee', size=28, a=ra, anchor='lm')
-        cv.arrow(NX, NY - 70, 268, 330, ACC, seg(u, 1.5, 2.0), 3, 14)
-        trail = seg(u, 1.4, 2.9)
-        e = seg(u, 3.2, 4.3)                        # trainee eases onto the target pose
-        txn = trail if u < 3.2 else 1.0 + (0.55 - 1.0) * e
-        sh = s8_station(cv, cx, ty, MUTED, ra)
-        if trail > 0.01:
-            cv.line([tuple(s8_pos(cx, ty, x, 14)) for x in np.linspace(0, trail, 90)], MUTED, 3, ra * (1 - 0.7 * e))
-        ga = seg(u, 2.8, 3.2) * (1 - e * 0.6)
-        if ga > 0:
-            top = s8_probe(cv, s8_pos(cx, ty, 0.55), ACC, ga * 0.4)
-            cv.dline((272, 322), (top[0] - 14, top[1]), ACC, 3, ga, 12, 9)
-            cv.head(272, 322, top[0] - 14, top[1], ACC, ga, 14)
-        topn = s8_probe(cv, s8_pos(cx, ty, txn, 14 * (1 - e)), INK, ra)
-        elbow = ((sh[0] + topn[0]) / 2, max(sh[1], topn[1]) + 22)
-        cv.line([tuple(sh), elbow, (topn[0], topn[1] + 24)], MUTED, 7, ra)
-        s8_panel(cv, 880, 230, 340, 190, txn, fr, seg(u, 3.5, 4.3), ra)
-        if e > 0:
-            cv.rect(880, 230, 340, 190, outline=ACC, lw=3, a=e)
-        check(cv, 1190, 195, seg(u, 4.3, 4.7))
-
-    # ---- bottom: the robot scans on its own, started by voice
-    rb = seg(u, 3.0, 3.5)
-    if rb > 0:
-        cv.line([(300, 480), (1240, 480)], RULE, 2, rb)
-        cv.text(300, 520, 'autonomous scan', size=28, a=rb, anchor='lm')
-        cv.arrow(NX, NY + 70, 268, 640, ACC, seg(u, 3.3, 3.8), 3, 14)
-        tx = seg(u, 4.4, 6.5)
-        k = 0.7
-        r = rig(cv, 290, BY - TABLE_Y * k, k, tx, rb, fov=False, hl=('arm',) if u > 4.3 else ())
-        if tx > 0.02:
-            cv.line([r['P'](tip_at(x)) for x in np.linspace(0, tx, 30)], ACC, 4, rb)
-        person(cv, 806, BY, 1.0, INK, PAPER, rb)
-        mic(cv, 756, 700, 0.8, AUDIO, seg(u, 3.6, 4.0), arcs=0)
-        chip(cv, 790, 622, 'start scan', seg(u, 3.8, 4.2))
-        s8_panel(cv, 880, BY - 190, 340, 190, tx, fr, 1.0, rb)
-        check(cv, 1190, 555, seg(u, 6.5, 6.9))
-    cv.caption('Expert scans train a model that guides a trainee, or scans on its own.', seg(u, 5.4, 6.1))
-
-
-SCENES = (scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8)
-FADES = [(True, False), (False, True)] + [(True, True)] * 6
+SCENES = (scene1, scene2, scene3, scene4, scene5, scene6, scene7)
+FADES = [(True, False), (False, True)] + [(True, True)] * 5
 
 
 REAL = [T[i] / (SPEED * RATE[i]) for i in range(len(T))]   # real seconds per scene
