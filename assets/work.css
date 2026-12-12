@@ -122,11 +122,22 @@ dialog.sheet[open] { animation: up .45s cubic-bezier(.2,.75,.2,1); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .figs { display: grid; gap: 20px; }
-.fig { margin: 0; background: var(--paper); border: 1px solid var(--rule); }
+.fig { position: relative; margin: 0; background: var(--paper); border: 1px solid var(--rule); }
 .fig > img, .fig > video { width: 100%; height: auto; }
 .fig > canvas { width: 100%; }
 .fig.white { background: #fff; }
 .fig figcaption, .fig .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--rule); font: 12px var(--mono); color: var(--muted); }
+.mode-bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.mode-bar .mode-lbl { appearance: none; border: 0; background: transparent; padding: 2px 0; font: 500 12px var(--mono); color: var(--muted); cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; transition: color .15s; white-space: nowrap; }
+.mode-bar .mode-lbl:hover { color: var(--ink); }
+.mode-bar .mode-lbl[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.mode-bar .mode-slider { appearance: none; -webkit-appearance: none; flex: 1; min-width: 48px; max-width: 120px; height: 22px; margin: 0; background: transparent; cursor: pointer; }
+.mode-bar .mode-slider::-webkit-slider-runnable-track { height: 2px; background: var(--rule); }
+.mode-bar .mode-slider::-moz-range-track { height: 2px; background: var(--rule); border: 0; }
+.mode-bar .mode-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 12px; margin-top: -5px; background: var(--accent); border: 0; border-radius: 0; transition: background .15s; }
+.mode-bar .mode-slider::-moz-range-thumb { width: 16px; height: 12px; background: var(--accent); border: 0; border-radius: 0; transition: background .15s; }
+.mode-bar .mode-slider:hover::-webkit-slider-thumb, .mode-bar .mode-slider:hover::-moz-range-thumb { background: var(--ink); }
+.mode-bar .vid-toggle { position: static; margin-left: auto; flex: none; }
 .fig .pad { padding: 18px; }
 .fig h4 { margin: 0 0 2px; color: var(--ink); font-size: 15px; font-weight: 600; }
 .fig .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
@@ -222,12 +233,28 @@ body.all .hero-body { flex: 1; display: grid; grid-template-columns: repeat(12, 
 
 @media (max-width: 900px) {
   .row, .row.flip { grid-template-columns: 1fr; }
+  .row > * { min-width: 0; }
   .row.flip .fig { order: 0; }
 }
+.vid-toggle { position: absolute; bottom: 10px; right: 10px; z-index: 2; appearance: none; padding: 4px 8px; border: 1px solid var(--rule); background: rgba(251, 250, 247, 0.92); color: var(--ink); font: 500 11px var(--mono); line-height: 1.2; cursor: pointer; }
+.fig figcaption .vid-toggle { position: static; flex: none; align-self: center; background: var(--bg); }
+.vid-toggle:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.visitor-bar { border-top: 1px solid var(--rule); padding: 16px var(--pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); background: var(--paper); }
+.visitor-bar[hidden] { display: none; }
+.visitor-bar .v-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.visitor-bar .v-opts button { appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); padding: 6px 12px; font: 500 12px var(--mono); cursor: pointer; }
+.visitor-bar .v-opts button:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+
 @media (max-width: 560px) {
+  .top { flex-wrap: wrap; gap: 8px 16px; }
+  .top nav { flex-wrap: wrap; gap: 8px 14px; }
   body.all .hero { min-height: calc(100svh - 77px); }
   .tabs a { justify-content: center; text-align: center; padding: 13px 8px; font-size: 11px; letter-spacing: 0.02em; }
   .tabs a span { display: none; }
   .nums b { font-size: 22px; }
   .nums span { font-size: 10.5px; }
+  .mode-bar { gap: 8px; padding: 8px 10px; }
+  .mode-bar .mode-lbl { font-size: 11px; letter-spacing: 0.03em; }
+  .mode-bar .mode-slider { min-width: 28px; }
 }

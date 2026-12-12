@@ -43,7 +43,7 @@ RED, GREEN = (178, 84, 72), (78, 140, 98)  # unsafe / intersection ; verified sa
 WHITE = (255, 255, 255)
 
 # scene durations (scene-time s) and pacing
-T1, T2, T3, T4, T5, T6 = 6.5, 9.0, 9.0, 14.5, 8.0, 7.8
+T1, T2, T3, T4, T5, T6 = 6.5, 9.0, 9.0, 19.2, 8.0, 7.8
 TS = (T1, T2, T3, T4, T5, T6)
 SPEED = 0.85
 RATE = (1.0, 0.9, 1.0, 1.0, 0.88, 1.0 / SPEED)   # scene 6 real footage stays 1.0x
@@ -256,10 +256,10 @@ def robot_set(phi, taus=(0, 0.25, 0.5, 0.75, 1.0)):
     return cl
 
 
-def human(r, t=0.0):
+def human(r, t=0.0, target=(602, 558), max_lean=72.0):
     """9 Vicon joints (world px). Steady legs/hip; gentle upper-body/arm motion; r = right-hand reach (0..1)."""
     r = max(0.0, min(1.0, r))
-    lean = 72 * r
+    lean = max_lean * r
     breath = 2.0 * math.sin(1.2 * t)
     cx = 942 - lean
     j = dict(
@@ -271,7 +271,7 @@ def human(r, t=0.0):
     hip = (945 - lean * 0.16, 572)
     idle = 1.0 - r
     # Resting right hand stays relaxed near the table edge; left hand hangs calmly at the side
-    rh = lerp((892, 608), (602, 558), r)
+    rh = lerp((892, 608), target, r)
     j['Rh'] = (rh[0] + 4.0 * math.sin(1.1 * t) * idle, rh[1] + 3.0 * math.sin(1.5 * t + 0.8) * idle)
     j['Lh'] = (944 - lean * 0.35 + 2.5 * math.sin(0.9 * t + 1.8), 626 + 2.0 * math.sin(1.3 * t))
     j['Re'] = ik(j['Rs'], j['Rh'], 138, 138, sgn=-1)[0]
@@ -313,8 +313,13 @@ def overlap(j, phi, sc=0.25):
 PHI4 = 1.7
 
 
-def reach4(u):
-    return 1.0 * seg(u, 1.5, 4.6) - 1.0 * seg(u, 7.2, 9.8)
+def human4(u):
+    """Scene 4 human motion: (1) unsafe reach into robot's stack B, then (2) safe reach & grab on person's side."""
+    if u < 10.8:
+        r = seg(u, 1.5, 4.6) - seg(u, 7.2, 9.8)
+        return human(r, u, target=(602, 558), max_lean=72.0)
+    r_safe = seg(u, 11.8, 13.8) - seg(u, 14.4, 16.8)
+    return human(r_safe, u, target=(680, 582), max_lean=42.0)
 
 
 def sim4():
@@ -325,7 +330,7 @@ def sim4():
     for i in range(n):
         u = i * dt
         phi[i], w[i] = p, ww
-        f = bool(overlap(human(reach4(u), u), p).sum() > 6)
+        f = bool(overlap(human4(u), p).sum() > 6)
         flag[i] = f
         hold = 0.5 if f else max(0.0, hold - dt)
         tgt = 1.0 if (f or hold > 0) else 0.0
@@ -589,7 +594,7 @@ def cross_icon(cv, cx, cy, col, a=1.0, w=5):
 def scene4(cv, u):
     cv.tag('4 · verify @ 1 kHz')
     phi, w, flag = at4(u)
-    j = human(reach4(u), u)
+    j = human4(u)
     ew = ease(w)
     ee = lerp(nominal(phi)[0], RET, ew)
     ia = seg(u, 0.3, 0.9)
@@ -605,6 +610,10 @@ def scene4(cv, u):
         ov_a = 0.55 * max(0.35, 1.0 - 0.65 * ew)
         pt = draw_overlap(cv, j, phi, ov_a)
     draw_cell(cv, phi, ee=ee, human_j=j)
+    # Object on the person's side of the table: grabbed safely once the robot is on the left
+    obj_pos = (680, 590) if u < 14.0 else (j['Rh'][0] - 6, j['Rh'][1] + 4)
+    ox, oy = T((obj_pos[0] - 18, obj_pos[1] - 18))
+    cv.rect(ox, oy, 36 * SC, 36 * SC, outline=INK, fill=PAPER, lw=2.5)
     draw_skeleton(cv, j, 0.85)
     if flag and pt and ew < 0.75:
         cv.text(pt[0], pt[2] - 22, 'overlap', size=28, col=RED, a=1.0 - max(0.0, (ew - 0.4) / 0.35), anchor='ms')
@@ -633,6 +642,8 @@ def scene4(cv, u):
         s1, sc = 'rejected: brake, move away', RED
     elif w > 0.12:
         s1, sc = 'clear: resuming the task', GREEN
+    elif 12.2 <= u <= 16.8:
+        s1, sc = 'no overlap: safe to grab', GREEN
     else:
         s1, sc = 'intended motion runs', GREEN
     cv.text(x + pw / 2, 636, s1, 'sans', 30, sc, fa, anchor='mm')

@@ -16,8 +16,9 @@
 <header class="top">
   <a class="home" href="../">Fraj Yassine Lakhal</a>
   <nav>
-    <a href="https://github.com/fyassine">GitHub</a>
-    <a href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn</a>
+    <a href="../media/Fraj_Yassine_Lakhal_CV_ML.pdf" download data-track="cv_download:ml">CV</a>
+    <a href="https://github.com/fyassine" data-track="github">GitHub</a>
+    <a href="https://www.linkedin.com/in/fraj-yassine-lakhal" data-track="linkedin">LinkedIn</a>
     <a href="../#contact">Contact</a>
   </nav>
 </header>
@@ -28,15 +29,16 @@
     <h1>Models that hold up <em>in the clinic.</em></h1>
     <p class="meta"><b>ML engineer</b>, M.Sc. Robotics, Cognition, Intelligence at TUM. Audio and graph models on real patient data, evaluated on unseen subjects and shipped as tools clinicians use.</p>
     <div class="links">
-      <a class="btn" href="https://www.linkedin.com/in/fraj-yassine-lakhal">LinkedIn ↗</a>
-      <a class="btn ghost" href="https://github.com/fyassine">GitHub ↗</a>
+      <a class="btn" href="https://www.linkedin.com/in/fraj-yassine-lakhal" data-track="linkedin">LinkedIn ↗</a>
+      <a class="btn ghost" href="https://github.com/fyassine" data-track="github">GitHub ↗</a>
+      <a class="btn ghost" href="../media/Fraj_Yassine_Lakhal_CV_ML.pdf" download data-track="cv_download:ml">CV ↓</a>
     </div>
   </section>
 
   <section class="work" aria-label="Projects">
     <a class="tile" href="#recurrsens">
       <div class="media white">
-        <video src="../media/recurrsens.mp4" poster="../media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
+        <video src="../media/recurrsens.mp4" poster="../media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="recurrsens" aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
       </div>
       <div class="info">
         <p class="where mono"><span class="n">01</span><span>Klinikum rechts der Isar, TUM · 2026</span></p>
@@ -49,7 +51,7 @@
 
     <a class="tile" href="#thesis">
       <div class="media white">
-        <video src="../media/ad-thesis.mp4" poster="../media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a real MRI slice zooms into voxels, a voxel's BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
+        <video src="../media/ad-thesis.mp4" poster="../media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="alzheimers" aria-label="Animation: a real MRI slice zooms into voxels, a voxel's BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
       </div>
       <div class="info">
         <p class="where mono"><span class="n">02</span><span>M.Sc. thesis · LMU Klinikum · 2025 – 26</span></p>
@@ -61,6 +63,15 @@
     </a>
   </section>
 </main>
+
+<aside class="visitor-bar" aria-label="Visitor context">
+  <span>What brought you here?</span>
+  <div class="v-opts">
+    <button type="button" data-role="recruiting">Recruiting</button>
+    <button type="button" data-role="engineering">Engineering</button>
+    <button type="button" data-role="curious">Curious</button>
+  </div>
+</aside>
 
 <footer class="foot mono">
   <span>Open to ML and medical-AI roles · Munich</span>
@@ -84,16 +95,21 @@
     <div>
       <dl class="steps">
         <div><dt>Problem</dt><dd>Diagnosing vocal-cord paralysis from voice needs paired pre- and post-op recordings from many patients, under strict data protection.</dd></div>
-        <div><dt>Approach</dt><dd>QR-code recording flow with an in-browser quality gate, async inference with <strong>Grad-CAM explanations</strong>, role-based multi-center access and research export.</dd></div>
-        <div><dt>Outcome</dt><dd>The primary model (HuBERT + eGeMAPS, conditioned on age and sex) generalizes to <strong>unseen speakers</strong>; models ship as ONNX for CPU inference.</dd></div>
+        <div><dt>Approach</dt><dd>QR-code phone recording with an in-browser quality gate, async Celery inference with <strong>Grad-CAM explanations</strong> on log-mel spectrograms, and role-based multi-center access.</dd></div>
+        <div><dt>Outcome</dt><dd>The primary model (HuBERT + eGeMAPS, conditioned on age and sex) reaches 0.938 ROC-AUC across <strong>836 speakers with speaker-grouped splits</strong>; models ship as ONNX for CPU inference.</dd></div>
       </dl>
       <div class="stack"><span>PyTorch</span><span>HuBERT</span><span>Django</span><span>React</span><span>Celery</span><span>ONNX</span></div>
-      <div class="actions"><a class="btn" href="https://github.com/fyassine/RecurrSens">Code ↗</a></div>
+      <div class="actions"><a class="btn" href="https://github.com/fyassine/RecurrSens" data-track="code:recurrsens">Code ↗</a></div>
     </div>
     <div class="figs">
-      <figure class="fig white">
-        <video src="../media/recurrsens.mp4" poster="../media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
-        <figcaption><span>A recorded vowel becomes a log-mel spectrogram, a ResNet-50 scores it for paresis, and Grad-CAM overlays where the model looked. The last scenes compare a patient before and after surgery (real outputs, then an illustrative healthy-to-paresis case).</span></figcaption>
+      <figure class="fig white" data-modes data-simple-src="../media/recurrsens-simple.mp4" data-simple-poster="../media/recurrsens-simple-poster.webp" data-simple-aria="Simplified explainer of RecurrSens: a patient holds a steady &#x27;ahhh&#x27; sound into a phone, comparing a steady typical voice against breathy vocal-cord paresis, followed by real model highlight maps (pre-op P = 0.92, day 2 P = 0.99) and 0.938 ROC-AUC on 836 unseen speakers." data-simple-cap="A simplified walkthrough: a patient holds a steady &#x27;ahhh&#x27; into their phone, comparing typical and paretic voices, followed by real model highlight maps and 0.938 ROC-AUC on unseen speakers." data-detailed-src="../media/recurrsens.mp4" data-detailed-poster="../media/recurrsens-poster.webp" data-detailed-aria="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score" data-detailed-cap="A recorded vowel becomes a log-mel spectrogram, a ResNet-50 scores it for paresis, and Grad-CAM overlays where the model looked. The last scenes compare a patient before and after surgery (real outputs, then an illustrative healthy-to-paresis case).">
+        <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
+        <button type="button" class="mode-lbl" data-val="0" aria-pressed="true">Simplified</button>
+        <input type="range" class="mode-slider" min="0" max="1" step="1" value="0" aria-label="Switch between simplified and detailed animation">
+        <button type="button" class="mode-lbl" data-val="1" aria-pressed="false">Detailed</button>
+        </div>
+        <video src="../media/recurrsens-simple.mp4" poster="../media/recurrsens-simple-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="recurrsens" aria-label="Simplified explainer of RecurrSens: a patient holds a steady &#x27;ahhh&#x27; sound into a phone, comparing a steady typical voice against breathy vocal-cord paresis, followed by real model highlight maps (pre-op P = 0.92, day 2 P = 0.99) and 0.938 ROC-AUC on 836 unseen speakers."></video>
+        <figcaption><span>A simplified walkthrough: a patient holds a steady &#x27;ahhh&#x27; into their phone, comparing typical and paretic voices, followed by real model highlight maps and 0.938 ROC-AUC on unseen speakers.</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">
@@ -129,16 +145,21 @@
     <div>
       <dl class="steps">
         <div><dt>Problem</dt><dd>Some patients with mild cognitive impairment progress to Alzheimer's, others stay stable. Knowing early changes care.</dd></div>
-        <div><dt>Approach</dt><dd>Resting-state fMRI → <strong>200-region connectome per visit</strong> → graph-autoencoder embedding → time-conditioned LSTM. A temporal-first variant models each region's trajectory before pooling.</dd></div>
-        <div><dt>Outcome</dt><dd>Beats the published Brain-TokenGT on held-out subjects, with a survival-analysis extension and a clinician dashboard.</dd></div>
+        <div><dt>Approach</dt><dd>Resting-state fMRI BOLD → <strong>Schaefer-200 connectome per visit</strong> → graph-autoencoder embedding → time-conditioned LSTM, with a temporal-first variant using 14× fewer parameters.</dd></div>
+        <div><dt>Outcome</dt><dd>Reaches 0.878 test AUC (+0.21 over Brain-TokenGT at 0.667) on held-out subjects, with a survival-analysis extension and a FastAPI clinician dashboard.</dd></div>
       </dl>
       <div class="stack"><span>PyTorch</span><span>graph ML</span><span>LSTM</span><span>survival analysis</span><span>FastAPI</span></div>
-      <div class="actions"><a class="btn" href="https://github.com/fyassine/ad-early-detection">Code ↗</a></div>
+      <div class="actions"><a class="btn" href="https://github.com/fyassine/ad-early-detection" data-track="code:alzheimers">Code ↗</a></div>
     </div>
     <div class="figs">
-      <figure class="fig white">
-        <video src="../media/ad-thesis.mp4" poster="../media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a real MRI slice zooms into voxels, a voxel's BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
-        <figcaption><span>real: public MRI/fMRI sample, 200-region graph</span><span>illustrative: visit-to-visit decline, model boxes</span></figcaption>
+      <figure class="fig white" data-modes data-simple-src="../media/ad-thesis-simple.mp4" data-simple-poster="../media/ad-thesis-simple-poster.webp" data-simple-aria="Four-step explainer: brain scan activity over time, synchronized brain network map, weakening connections across three visits, and a bar chart comparing 0.878 AUC for the change-over-time model against 0.667 AUC for Brain-TokenGT." data-simple-cap="scan → network → visits → prediction" data-simple-note="real public MRI · illustrative decline" data-detailed-src="../media/ad-thesis.mp4" data-detailed-poster="../media/ad-thesis-poster.webp" data-detailed-aria="Animation: a real MRI slice zooms into voxels, a voxel&#x27;s BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk" data-detailed-cap="real: public MRI/fMRI sample, 200-region graph" data-detailed-note="illustrative: visit-to-visit decline, model boxes">
+        <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
+        <button type="button" class="mode-lbl" data-val="0" aria-pressed="true">Simplified</button>
+        <input type="range" class="mode-slider" min="0" max="1" step="1" value="0" aria-label="Switch between simplified and detailed animation">
+        <button type="button" class="mode-lbl" data-val="1" aria-pressed="false">Detailed</button>
+        </div>
+        <video src="../media/ad-thesis-simple.mp4" poster="../media/ad-thesis-simple-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="alzheimers" aria-label="Four-step explainer: brain scan activity over time, synchronized brain network map, weakening connections across three visits, and a bar chart comparing 0.878 AUC for the change-over-time model against 0.667 AUC for Brain-TokenGT."></video>
+        <figcaption><span>scan → network → visits → prediction</span><span>real public MRI · illustrative decline</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">
