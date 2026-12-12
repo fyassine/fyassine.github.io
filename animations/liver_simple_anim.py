@@ -8,12 +8,11 @@ Reproduce (from the repo root)
 
 What is real vs. illustrative
 -----------------------------
-REAL: Scene 1 shows the unretouched lab photo animations/assets/liver-lab-photo.webp
-(KUKA LBR iiwa 7 arm, wireless Clarius ultrasound probe, 2x Azure Kinect RGB-D cameras,
-and microphone from rear_mic_recorder).
-ILLUSTRATIVE: Scenes 2-4 use schematic drawings, procedural B-mode ultrasound speckle
-(no patient data), and synthesized voice waveforms to explain the synchronized recording,
-multi-sensor replay, and clinical goal (training AI to guide trainees and automate routine scans).
+REAL: Scene 2 shows the unretouched lab photo animations/assets/liver-lab-photo.webp
+(robot arm, ultrasound probe, two cameras, and doctor's microphone).
+ILLUSTRATIVE: Scenes 1 and 3 use schematic drawings and procedural ultrasound speckle
+(no patient data) to explain the problem (ultrasound quality depends on rare experts)
+and the impact (training AI to guide new doctors and automate routine exams).
 """
 import os
 import tempfile
@@ -30,17 +29,17 @@ MUTED = (116, 114, 108)
 RULE = (217, 214, 206)
 PAPER = (251, 250, 247)
 ACC = (43, 75, 255)
+WARN = (255, 79, 26)
 WHITE = (255, 255, 255)
 
 # Desaturated stream colours (consistent across scenes)
 JOINT = (72, 118, 108)
 CAM = (178, 124, 62)
-HAND = (130, 96, 152)
 BMODE = (160, 76, 88)
 AUDIO = (52, 128, 168)
 SKIN = (238, 218, 202)
 
-T = [3.6, 3.8, 4.0, 3.8]          # scene durations (s), total 15.2 s
+T = [3.5, 4.5, 4.2]               # scene durations (s), total 12.2 s
 B = [0.0]
 for _d in T:
     B.append(B[-1] + _d)
@@ -177,7 +176,8 @@ class Cv:
         self.text(W - 40, 60, s, kind='mono', size=28, col=MUTED, a=a, anchor='rm')
 
     def caption(self, s, a=1.0):
-        self.text(W / 2, 886, s, kind='sans', size=32, col=INK, a=a, anchor='mm')
+        size = 30
+        self.text(W / 2, 886, s, kind='sans', size=size, col=INK, a=a, anchor='mm')
 
     def arrow(self, x0, y0, x1, y1, col=MUTED, a=1.0, w=3, head=15):
         if self.c(col, a)[3] < 3:
@@ -307,7 +307,7 @@ def draw_rig(cv, ox, oy, k, tx=0.5, a=1.0, show_cams=True, show_mic=True, arm_co
     return dict(P=P, tip=P(tip), flange=P(Wp))
 
 
-# ---- procedural B-mode ultrasound speckle (illustrative, deterministic)
+# ---- procedural ultrasound speckle (illustrative, deterministic)
 BW_, BH_, BWIN = 1000, 270, 380
 _rng = np.random.default_rng(7)
 _SP = gaussian_filter(_rng.normal(size=(BH_, BW_)), (1.5, 2.4))
@@ -325,8 +325,8 @@ _GAIN = np.exp(-_yy / BH_ * 0.9)
 _bc = {}
 
 
-def bmode(w, h, tx, fr):
-    key = (round(tx, 3), fr)
+def ultrasound_img(w, h, tx, fr, blurry=False):
+    key = (round(tx, 3), fr, blurry)
     if key not in _bc:
         off = int(np.clip(tx, 0.0, 1.0) * (BW_ - BWIN))
         r = np.random.default_rng(fr)
@@ -335,34 +335,17 @@ def bmode(w, h, tx, fr):
         env = (_SPK[:, sl] + tmp).clip(0.02) * _TISS[:, sl].clip(0.4) * _MASK[:, sl] * _GAIN[:, sl]
         img = np.clip((20.0 * np.log10(env + 1e-3) + 34.0) / 40.0, 0.0, 1.0)
         img[:8] = np.maximum(img[:8], np.linspace(0.95, 0.4, 8)[:, None])
+        if blurry:
+            # Simulate poor probe angle/contact: heavy blur, washed-out contrast, dark shadow band
+            img = gaussian_filter(img, (8.0, 10.0))
+            xs = np.linspace(0.0, 1.0, BWIN)[None, :]
+            shadow = 1.0 - 0.72 * np.exp(-((xs - 0.68) / 0.24) ** 2)
+            noise = gaussian_filter(r.normal(size=(BH_, BWIN)), (2.0, 3.0)) * 0.14
+            img = np.clip(img * shadow * 0.75 + 0.12 + noise, 0.04, 0.72)
         if len(_bc) > 64:
             _bc.clear()
         _bc[key] = Image.fromarray((img ** 1.5 * 215).astype(np.uint8)).convert('RGB')
     return np.asarray(_bc[key].resize((w, h), Image.LANCZOS))
-
-
-def speech_env(t):
-    phrase = np.clip(
-        (np.sin(2 * np.pi * 0.85 * t + 0.9) + 0.55 * np.sin(2 * np.pi * 2.1 * t + 2.0) + 0.45) * 1.6,
-        0.0, 1.0,
-    )
-    syl = 0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 3.7 * t + 1.3 * np.sin(5.1 * t)))
-    return 0.05 + 0.95 * phrase * syl
-
-
-def waveform(cv, x, y, w, h, t0, t1, col=AUDIO, a=1.0, play_t=None):
-    cv.line([(x, y), (x + w, y)], RULE, 2, a)
-    steps = int(w // 5) + 1
-    for i in range(steps):
-        px = x + i * 5
-        t = t0 + (t1 - t0) * (px - x) / w
-        amp = speech_env(t) * (0.55 + 0.45 * abs(np.sin(231 * t + 1.7 * np.sin(97 * t))))
-        hh = max(2.0, amp * h * 0.46)
-        if play_t is not None and t > play_t:
-            c_bar = RULE
-        else:
-            c_bar = col
-        cv.line([(px, y - hh), (px, y + hh)], c_bar, 2.5, a)
 
 
 def draw_person(cv, x, y, s=1.0, col=INK, fill=PAPER, a=1.0):
@@ -373,9 +356,94 @@ def draw_person(cv, x, y, s=1.0, col=INK, fill=PAPER, a=1.0):
 
 # ------------------------------------------------------------------ scenes
 
-# Scene 1: real lab photo + 3 clean hardware callouts
+# Scene 1: The problem — trainee (unclear) vs expert (clear) ultrasound
 def scene1(cv, u):
-    cv.tag('1 · the setup')
+    cv.tag('1 · the problem')
+    cv.note('illustrative')
+
+    fr = int(u * 8)
+
+    def draw_card(cx0, a, title, badge, badge_col, is_expert):
+        cw, ch = 564, 668
+        cy0 = 136
+        cv.rect(cx0, cy0, cw, ch, outline=RULE, fill=PAPER, lw=2, a=a, r=10)
+
+        # Card header: role on left, status badge on right
+        cv.text(cx0 + 32, cy0 + 46, title, kind='sans', size=34, col=INK, a=a, anchor='lm')
+        bw = font('mono', 28).getlength(badge) / S + 28
+        cv.rect(cx0 + cw - 32 - bw, cy0 + 24, bw, 44, outline=badge_col, fill=WHITE, lw=2, a=a, r=8)
+        cv.text(cx0 + cw - 32 - bw / 2, cy0 + 46, badge, kind='mono', size=28, col=badge_col, a=a, anchor='mm')
+        cv.line([(cx0 + 28, cy0 + 84), (cx0 + cw - 28, cy0 + 84)], RULE, 2, a)
+
+        # Top half: person holding ultrasound probe over patient/phantom
+        ty = cy0 + 286
+        cv.line([(cx0 + 48, ty), (cx0 + cw - 48, ty)], INK, 3, a)
+        ph_cx = cx0 + 356
+        ph_pts = [(ph_cx + 82 * np.cos(t), ty - 48 * np.sin(t)) for t in np.linspace(0, np.pi, 36)]
+        cv.poly(ph_pts, INK, SKIN, 2, a)
+
+        draw_person(cv, cx0 + 188, ty, s=0.95, col=INK, fill=WHITE, a=a)
+
+        if is_expert:
+            # Steady, well-aligned probe gently gliding over the surface
+            sweep = 0.25 + 0.35 * seg(u, 1.0, 3.1)
+            dx = (sweep - 0.42) * 56.0
+            tilt = 0.04 * np.sin(u * 1.6)
+            tip = np.array([ph_cx + dx, ty - 48.0 * np.sqrt(max(1.0 - (dx / 82.0) ** 2, 0.2))])
+        else:
+            # Unsteady, tilted probe hunting for the right angle
+            tilt = 0.42 + 0.14 * np.sin(u * 5.2)
+            tip = np.array([ph_cx - 10.0 + 14.0 * np.sin(u * 3.1), ty - 46.5])
+
+        top = tip + np.array([-np.sin(tilt) * 58.0, -np.cos(tilt) * 58.0])
+        grip = tip + np.array([-np.sin(tilt) * 34.0, -np.cos(tilt) * 34.0])
+
+        # Arm reaching naturally to probe grip
+        shoulder = (cx0 + 210, ty - 54)
+        elbow = (cx0 + 260, ty - 46)
+        cv.line([shoulder, elbow, (grip[0] - 6, grip[1])], INK, 5.5, a)
+        cv.ell(grip[0] - 5, grip[1], 6, 6, outline=INK, fill=WHITE, lw=2, a=a)
+
+        # Probe body + transducer tip
+        cv.line([tuple(top), tuple(tip)], INK, 14, a)
+        cv.line([tuple(top), tuple(tip)], WHITE, 8, a)
+        cv.ell(*top, 7, 7, outline=INK, fill=PAPER, lw=2, a=a)
+        cv.dot(*tip, 5, badge_col, a)
+
+        if not is_expert:
+            # Subtle wobble arc showing probe angle uncertainty
+            arc_pts = [
+                (tip[0] + 74 * np.cos(th), tip[1] - 74 * np.sin(th))
+                for th in np.linspace(np.pi * 0.72, np.pi * 0.48, 14)
+            ]
+            cv.line(arc_pts, WARN, 2.5, a * 0.85)
+            cv.head(*arc_pts[-2], *arc_pts[-1], WARN, a * 0.85, 10)
+            cv.head(*arc_pts[1], *arc_pts[0], WARN, a * 0.85, 10)
+
+        # Arrow down to ultrasound screen
+        cv.arrow(cx0 + cw / 2, ty + 20, cx0 + cw / 2, cy0 + 356, MUTED, a, 3, 13)
+
+        # Bottom half: ultrasound screen
+        ux, uy, uw, uh = cx0 + 40, cy0 + 372, cw - 80, 256
+        tx_us = 0.25 + 0.35 * seg(u, 1.0, 3.1) if is_expert else 0.12 + 0.06 * np.sin(u * 2.5)
+        img = ultrasound_img(uw, uh, tx_us, fr, blurry=(not is_expert))
+        cv.image(img, ux, uy, uw, uh, a=a)
+        cv.rect(ux, uy, uw, uh, outline=badge_col, lw=3, a=a)
+
+    # Left card: Trainee (appears first)
+    a1 = seg(u, 0.15, 0.65)
+    draw_card(56, a1, 'Trainee', 'unclear', WARN, is_expert=False)
+
+    # Right card: Expert (appears next)
+    a2 = seg(u, 0.85, 1.40)
+    draw_card(660, a2, 'Expert', 'clear', ACC, is_expert=True)
+
+    cv.caption('Ultrasound quality depends heavily on having a rare expert hold the probe.', seg(u, 0.2, 0.7))
+
+
+# Scene 2: The solution — real lab photo + 3 plain-English callouts
+def scene2(cv, u):
+    cv.tag('2 · the solution')
     cv.note('real photo')
 
     # Unretouched lab photo on the left
@@ -384,23 +452,22 @@ def scene1(cv, u):
     cv.image(PHOTO, phx, phy, pw, ph, resample=Image.LANCZOS)
     cv.rect(phx, phy, pw, ph, outline=RULE, lw=2)
 
-    # 3 clean callouts on the right (x = 910), ordered top-to-bottom
+    # 3 clean plain-English callouts on the right (x = 910), ordered top-to-bottom
     # Photo pixel coordinates (in 960x770 space):
-    #   base Kinect: (888, 221), hand Kinect: (413, 456)
-    #   KUKA arm: (154, 216), Clarius probe: (323, 566)
-    #   Microphone: (357, 610)
+    #   base camera: (888, 221), hand camera: (413, 456)
+    #   robot arm: (154, 216), ultrasound probe: (323, 566)
+    #   doctor's mic: (357, 610)
     ex = 910
     items = [
         # (t0, label, color, [(px, py), ...], ly)
-        (0.45, '2 depth cameras', CAM, [(888, 221), (413, 456)], 235),
-        (1.05, 'Robot arm + probe', JOINT, [(154, 216), (323, 566)], 440),
-        (1.65, 'Microphone', AUDIO, [(357, 610)], 640),
+        (0.45, 'Cameras', CAM, [(888, 221), (413, 456)], 225),
+        (1.15, 'Robot arm + probe', JOINT, [(154, 216), (323, 566)], 420),
+        (1.85, "Doctor's mic", AUDIO, [(357, 610)], 605),
     ]
     for t0, label, col, pts, ly in items:
         g = seg(u, t0, t0 + 0.42)
         if g <= 0:
             continue
-        # elbow anchor just left of label
         ax, ay = ex - 16, ly
         for px, py in pts:
             tx_, ty_ = phx + px * phs, phy + py * phs
@@ -413,189 +480,17 @@ def scene1(cv, u):
         cv.ell(ex + 8, ly, 6, 6, outline=None, fill=col, a=lt)
         cv.text(ex + 24, ly, label, kind='mono', size=28, col=INK, a=lt, anchor='lm')
 
-    cv.caption('A robot arm, ultrasound probe, two cameras and a mic watch an expert scan.', seg(u, 0.2, 0.7))
+    # Clean summary pill reinforcing "everything in one go"
+    pa = seg(u, 2.55, 3.05)
+    cv.rect(ex, 696, 330, 56, outline=ACC, fill=PAPER, lw=2, a=pa, r=8)
+    cv.text(ex + 165, 724, 'recorded together', kind='mono', size=28, col=ACC, a=pa, anchor='mm')
+
+    cv.caption('We built a setup that records every move, image, and spoken cue from expert scans.', seg(u, 0.2, 0.7))
 
 
-# Scene 2: 4 horizontal lanes converging into 1 synchronized scan file
-def scene2(cv, u):
-    cv.tag('2 · one timeline')
-    cv.note('illustrative')
-
-    lx0, lx1 = 360, 880
-    bx, by, bw, bh = 975, 195, 255, 535
-
-    # Shared time axis header
-    ha = seg(u, 0.1, 0.5)
-    cv.text(lx0, 148, '0 s', kind='mono', size=28, col=MUTED, a=ha, anchor='lm')
-    cv.arrow(lx0 + 68, 148, lx1 - 88, 148, RULE, ha, 2.5, 12)
-    cv.text(lx1, 148, 'time', kind='mono', size=28, col=MUTED, a=ha, anchor='rm')
-
-    lanes = [
-        ('Robot motion', JOINT, 255, 'joints'),
-        ('2 depth cameras', CAM, 390, 'cams'),
-        ('Ultrasound image', BMODE, 525, 'us'),
-        ("Doctor's voice", AUDIO, 660, 'voice'),
-    ]
-
-    # Sweep progress along timeline
-    sweep = seg(u, 0.45, 2.85)
-    sx = lx0 + (lx1 - lx0) * sweep
-
-    # Funnel connectors into the sync block
-    fa = seg(u, 0.55, 1.05)
-    for idx, (label, col, cy, kind) in enumerate(lanes):
-        la = seg(u, 0.12 + 0.1 * idx, 0.52 + 0.1 * idx)
-        # Lane label on left
-        cv.ell(58, cy, 7, 7, outline=None, fill=col, a=la)
-        cv.text(80, cy, label, kind='sans', size=29, col=INK, a=la, anchor='lm')
-
-        # Lane track background
-        cv.rect(lx0, cy - 34, lx1 - lx0, 68, outline=RULE, fill=PAPER, lw=2, a=la, r=6)
-
-        # Animated pulses up to sx
-        if kind == 'joints':
-            n_ticks = 32
-            for k in range(n_ticks):
-                px = lx0 + 14 + k * (lx1 - lx0 - 28) / (n_ticks - 1)
-                if px <= sx:
-                    h_bar = 14 + 10 * abs(np.sin(k * 0.55 + u * 2.0))
-                    cv.line([(px, cy - h_bar), (px, cy + h_bar)], col, 3, la)
-        elif kind == 'cams':
-            n_frames = 10
-            for k in range(n_frames):
-                px = lx0 + 26 + k * (lx1 - lx0 - 52) / (n_frames - 1)
-                if px <= sx:
-                    cv.rect(px - 11, cy - 18, 22, 15, outline=col, fill=mix(col, 0.35), lw=2, a=la, r=3)
-                    cv.rect(px - 11, cy + 3, 22, 15, outline=col, fill=mix(col, 0.35), lw=2, a=la, r=3)
-        elif kind == 'us':
-            n_frames = 14
-            for k in range(n_frames):
-                px = lx0 + 22 + k * (lx1 - lx0 - 44) / (n_frames - 1)
-                if px <= sx:
-                    cv.rect(px - 9, cy - 16, 18, 32, outline=col, fill=mix(col, 0.3), lw=2, a=la, r=3)
-        elif kind == 'voice':
-            play_t = 0.2 + 4.8 * sweep
-            waveform(cv, lx0 + 12, cy, lx1 - lx0 - 24, 52, 0.2, 5.0, col, la, play_t=play_t)
-
-        # Converging connector line from lane end to sync block
-        target_y = by + 150 + idx * 72
-        cv.line([(lx1, cy), (lx1 + 42, cy), (bx - 24, target_y), (bx, target_y)], col, 2.5, fa * 0.85)
-        cv.head(bx - 24, target_y, bx, target_y, col, fa * 0.85, head=11)
-
-        # Travelling pulse dot along connector once sweep is active
-        if sweep > 0.15:
-            p_prog = ((u * 0.9 + idx * 0.18) % 1.0)
-            if p_prog < 0.4:
-                t_loc = p_prog / 0.4
-                dx = lx1 + 42 * t_loc
-                dy = cy
-            elif p_prog < 0.8:
-                t_loc = (p_prog - 0.4) / 0.4
-                dx = lx1 + 42 + (bx - 24 - (lx1 + 42)) * t_loc
-                dy = cy + (target_y - cy) * t_loc
-            else:
-                t_loc = (p_prog - 0.8) / 0.2
-                dx = bx - 24 + 24 * t_loc
-                dy = target_y
-            cv.dot(dx, dy, 5, col, fa)
-
-    # Vertical shared sync playhead across all 4 lanes
-    if sweep > 0.01:
-        cv.line([(sx, 200), (sx, 715)], ACC, 3, 0.9)
-        cv.dot(sx, 200, 6, ACC, 0.9)
-
-    # Synchronized recording block on the right
-    ba = seg(u, 0.75, 1.35)
-    hi = seg(u, 2.4, 2.95)
-    border_col = ACC if hi > 0.2 else INK
-    cv.rect(bx, by, bw, bh, outline=border_col, fill=PAPER, lw=3, a=ba, r=10)
-    cv.text(bx + bw / 2, by + 56, '1 scan file', kind='mono', size=30, col=INK, a=ba, anchor='mm')
-    cv.line([(bx + 24, by + 94), (bx + bw - 24, by + 94)], RULE, 2, ba)
-
-    # 4 aligned bars inside the block filling in lockstep
-    fill_w = (bw - 56) * max(0.08, sweep)
-    for idx, (_, col, _, _) in enumerate(lanes):
-        ry = by + 132 + idx * 72
-        cv.rect(bx + 28, ry, bw - 56, 36, outline=RULE, fill=WHITE, lw=2, a=ba, r=5)
-        cv.rect(bx + 28, ry, fill_w, 36, outline=None, fill=mix(col, 0.65), a=ba, r=5)
-        # Vertical alignment tick inside block
-        if sweep > 0.1:
-            cv.line([(bx + 28 + fill_w, ry - 4), (bx + 28 + fill_w, ry + 40)], ACC, 2.5, ba)
-
-    cv.text(bx + bw / 2, by + bh - 56, '4 sensors +', kind='sans', size=28, col=MUTED, a=ba, anchor='mm')
-    cv.text(bx + bw / 2, by + bh - 24, '7 joints in sync', kind='sans', size=28, col=ACC, a=ba, anchor='mm')
-
-    cv.caption('Every sensor is recorded together on one shared timeline.', seg(u, 0.2, 0.7))
-
-
-# Scene 3: synchronized 3-panel replay (robot + B-mode + voice)
+# Scene 3: The impact — two clean stacked scenarios (guide trainees / automate routine scans)
 def scene3(cv, u):
-    cv.tag('3 · replay')
-    cv.note('illustrative')
-
-    # Smooth sweep progress across the liver phantom
-    prog = seg(u, 0.35, 3.35)
-    tx = 0.14 + 0.72 * prog
-    fr = int(u * 10)  # ~10 fps ultrasound update rate
-
-    # Shared playback scrubber bar across top
-    bar_x0, bar_x1, bar_y = 48, 1045, 124
-    cv.line([(bar_x0, bar_y), (bar_x1, bar_y)], RULE, 4)
-    px = bar_x0 + (bar_x1 - bar_x0) * prog
-    cv.line([(bar_x0, bar_y), (px, bar_y)], ACC, 4)
-    cv.dot(px, bar_y, 7, ACC)
-    cv.text(1232, bar_y, f't = {1.2 + 3.6 * prog:.1f} s', kind='mono', size=28, col=ACC, anchor='rm')
-
-    # Left panel: schematic robot sweeping probe over liver phantom
-    lx, ly, lw, lh = 48, 162, 628, 630
-    cv.rect(lx, ly, lw, lh, outline=RULE, fill=PAPER, lw=2, r=8)
-    cv.ell(lx + 26, ly + 34, 6, 6, outline=None, fill=JOINT)
-    cv.text(lx + 44, ly + 34, 'Robot + cameras', kind='mono', size=28, col=INK, anchor='lm')
-
-    # Draw rig scaled inside left panel
-    rig_k = 0.88
-    rig_ox = lx + 30
-    rig_oy = ly + 178
-    pts = draw_rig(cv, rig_ox, rig_oy, rig_k, tx=tx, show_cams=True, show_mic=True)
-
-    # Subtle sweep path arc along phantom surface
-    arc = [pts['P']((255 + 150 * s, surf_y(255 + 150 * s) - 3)) for s in np.linspace(0.14, tx, 24)]
-    if len(arc) > 1:
-        cv.line(arc, BMODE, 4, 0.85)
-    cv.dot(*pts['tip'], 6, BMODE)
-
-    # Subtle phantom label below table
-    cv.text(lx + lw * 0.52, ly + lh - 46, 'liver phantom', kind='sans', size=28, col=MUTED, anchor='mm')
-
-    # Top-right panel: live procedural B-mode ultrasound
-    rx, ry1, rw, rh1 = 704, 162, 528, 354
-    cv.rect(rx, ry1, rw, rh1, outline=RULE, fill=PAPER, lw=2, r=8)
-    cv.ell(rx + 26, ry1 + 34, 6, 6, outline=None, fill=BMODE)
-    cv.text(rx + 44, ry1 + 34, 'Ultrasound image', kind='mono', size=28, col=INK, anchor='lm')
-
-    us_x, us_y, us_w, us_h = rx + 20, ry1 + 66, rw - 40, rh1 - 86
-    cv.image(bmode(us_w, us_h, tx, fr), us_x, us_y, us_w, us_h)
-    cv.rect(us_x, us_y, us_w, us_h, outline=BMODE, lw=2.5)
-
-    # Bottom-right panel: doctor's voice waveform playing in sync
-    ry2, rh2 = 540, 252
-    cv.rect(rx, ry2, rw, rh2, outline=RULE, fill=PAPER, lw=2, r=8)
-    cv.ell(rx + 26, ry2 + 34, 6, 6, outline=None, fill=AUDIO)
-    cv.text(rx + 44, ry2 + 34, "Doctor's voice", kind='mono', size=28, col=INK, anchor='lm')
-
-    wx, wy, ww, wh = rx + 24, ry2 + 148, rw - 48, 124
-    play_t = 0.6 + 4.4 * prog
-    waveform(cv, wx, wy, ww, wh, 0.6, 5.0, AUDIO, 1.0, play_t=play_t)
-    wpx = wx + ww * prog
-    cv.line([(wpx, wy - wh * 0.48), (wpx, wy + wh * 0.48)], ACC, 3)
-    cv.dot(wpx, wy - wh * 0.48, 5, ACC)
-
-    cv.caption('One scan replays the full picture: motion, vision, ultrasound and voice.', seg(u, 0.2, 0.7))
-
-
-# Scene 4: Why — two clean stacked scenarios (guide trainees / automate routine scans)
-def scene4(cv, u):
-    cv.tag('4 · why')
+    cv.tag('3 · the impact')
     cv.note('illustrative')
 
     # --- Top card: Guide trainees ---
@@ -606,24 +501,20 @@ def scene4(cv, u):
 
     # Sketch inside left half of top card (x = 80..620)
     ty = y1 + 238
-    # Table + liver phantom
     cv.line([(120, ty), (560, ty)], INK, 3, a1)
     ph1 = [(380 + 82 * np.cos(t), ty - 48 * np.sin(t)) for t in np.linspace(0, np.pi, 36)]
     cv.poly(ph1, INK, SKIN, 2, a1)
 
     # Trainee standing left of phantom, holding probe naturally
     draw_person(cv, 258, ty, s=0.95, col=INK, fill=WHITE, a=a1)
-    # Animated probe tilt guided toward ideal angle
-    tilt = 0.35 * (1.0 - seg(u, 0.7, 2.2))
+    tilt = 0.35 * (1.0 - seg(u, 0.7, 2.35))
     tip1 = np.array([380.0, ty - 48.0])
     top1 = tip1 + np.array([-np.sin(tilt) * 56.0, -np.cos(tilt) * 56.0])
     grip1 = tip1 + np.array([-np.sin(tilt) * 34.0, -np.cos(tilt) * 34.0])
-    # Trainee arm with natural bent elbow reaching to probe grip
     shoulder1 = (280, ty - 54)
     elbow1 = (324, ty - 46)
     cv.line([shoulder1, elbow1, (grip1[0] - 6, grip1[1])], INK, 5.5, a1)
     cv.ell(grip1[0] - 5, grip1[1], 6, 6, outline=INK, fill=WHITE, lw=2, a=a1)
-    # Handheld probe body + transducer tip
     cv.line([tuple(top1), tuple(tip1)], INK, 14, a1)
     cv.line([tuple(top1), tuple(tip1)], WHITE, 8, a1)
     cv.ell(*top1, 7, 7, outline=INK, fill=PAPER, lw=2, a=a1)
@@ -645,16 +536,16 @@ def scene4(cv, u):
 
     # Right text for top card
     cv.text(660, y1 + 122, 'Guide trainees', kind='sans', size=36, col=INK, a=a1, anchor='lm')
-    cv.text(660, y1 + 174, 'Real-time probe feedback', kind='sans', size=28, col=MUTED, a=a1, anchor='lm')
+    cv.text(660, y1 + 174, 'Live probe guidance', kind='sans', size=28, col=MUTED, a=a1, anchor='lm')
     cv.text(660, y1 + 212, 'learned from expert scans', kind='sans', size=28, col=MUTED, a=a1, anchor='lm')
 
     # --- Bottom card: Automate routine scans ---
-    a2 = seg(u, 0.95, 1.55)
+    a2 = seg(u, 1.0, 1.6)
     y2 = 482
     cv.rect(x0, y2, w0, h0, outline=RULE, fill=PAPER, lw=2, a=a2, r=10)
 
-    # Sketch inside left half of bottom card: robot smoothly sweeping phantom
-    sweep2 = 0.2 + 0.6 * seg(u, 1.35, 3.25)
+    # Sketch inside left half of bottom card: robot arm smoothly sweeping
+    sweep2 = 0.2 + 0.6 * seg(u, 1.45, 3.45)
     rig_k2 = 0.68
     pts2 = draw_rig(cv, 118, y2 + 24, rig_k2, tx=sweep2, a=a2, show_cams=False, show_mic=False, arm_col=ACC)
     arc2 = [pts2['P']((255 + 150 * s, surf_y(255 + 150 * s) - 3)) for s in np.linspace(0.2, sweep2, 20)]
@@ -664,13 +555,13 @@ def scene4(cv, u):
 
     # Right text for bottom card
     cv.text(660, y2 + 122, 'Automate routine scans', kind='sans', size=36, col=INK, a=a2, anchor='lm')
-    cv.text(660, y2 + 174, 'Consistent coverage with', kind='sans', size=28, col=MUTED, a=a2, anchor='lm')
+    cv.text(660, y2 + 174, 'Consistent results with', kind='sans', size=28, col=MUTED, a=a2, anchor='lm')
     cv.text(660, y2 + 212, 'less burden on medical staff', kind='sans', size=28, col=MUTED, a=a2, anchor='lm')
 
-    cv.caption('Expert scans train AI to guide trainees and automate routine exams.', seg(u, 0.25, 0.75))
+    cv.caption('Those recordings train AI to guide new doctors and automate routine exams.', seg(u, 0.25, 0.75))
 
 
-SCENES = (scene1, scene2, scene3, scene4)
+SCENES = (scene1, scene2, scene3)
 
 
 def frame(t):
@@ -691,7 +582,7 @@ def _worker(i):
     return frame(i / FPS).tobytes()
 
 
-POSTER_T = B[2] + 2.35  # Scene 3 mid-sweep: robot + B-mode + voice in sync
+POSTER_T = B[1] + 3.4  # Scene 2: real lab photo with 3 plain-English callouts
 
 
 def main():

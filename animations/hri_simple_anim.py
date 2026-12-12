@@ -13,15 +13,15 @@ Scene 3 reads animations/assets/hri-footage.mp4 (the real lab footage), which mu
 What is real vs. illustrative
 -----------------------------
 REAL DATA
-  scene 3: an unedited 5.5-second segment of animations/assets/hri-footage.mp4
-           (lab camera on the left, live 3D safety zones on the right).
-  Numbers from github.com/fyassine/Human-Robot-Interaction:
-  1 kHz (1,000 checks/sec) safety shield, < 10 ms safety response.
+  scene 3: an unedited 5.0-second segment of animations/assets/hri-footage.mp4
+           (lab camera on the left, live 3D safety shield on the right).
+  Measured safety response from github.com/fyassine/Human-Robot-Interaction:
+  < 10 ms (over 10x faster than a ~100-150 ms human eye blink).
 
 ILLUSTRATIVE (scenes 1-2)
-  The 2D side-view drawing of the robot arm, table, person, predicted green/red
-  reach zones, overlap highlight, and smooth pull-back retreat are a simplified
-  schematic to explain the concept without jargon.
+  The 2D side-view drawing of the robot arm, table, dashed safety cage, person,
+  green/red safety bubbles, overlap highlight, and smooth pull-back retreat are a
+  simplified schematic for a non-technical audience.
 """
 import os
 import math
@@ -41,17 +41,17 @@ RED = (178, 84, 72)      # person / unsafe overlap
 GREEN = (78, 140, 98)    # verified safe robot zone
 WHITE = (255, 255, 255)
 
-# Scene durations in seconds (~14.1 s total)
-T1, T2, T3 = 3.6, 5.0, 5.5
+# Scene durations in seconds (13.0 s total)
+T1, T2, T3 = 3.2, 4.8, 5.0
 TS = (T1, T2, T3)
 B = [0.0]
 for _d in TS:
     B.append(B[-1] + _d)
 TOTAL = B[-1]
 FADE = 0.42
-POSTER_T = B[1] + 2.25   # scene 2: zones overlap, < 10 ms badge active, robot pulling back
+POSTER_T = B[1] + 2.35   # scene 2: safety bubbles touch, < 10 ms badge active, robot backing away
 
-VID0, VIDFPS = 3.8, 29.97   # unedited 5.5 s clip in animations/assets/hri-footage.mp4
+VID0, VIDFPS = 3.8, 29.97   # unedited 5.0 s clip in animations/assets/hri-footage.mp4
 FRAMES = {}
 
 
@@ -110,6 +110,23 @@ class Cv:
         if self.c(col, a)[3] < 3:
             return
         self.d.line([(x * S, y * S) for x, y in pts], fill=self.c(col, a), width=int(w * S), joint='curve')
+
+    def dashed_line(self, p0, p1, col=INK, w=2.5, dash=14, gap=10, a=1.0):
+        if self.c(col, a)[3] < 3:
+            return
+        dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+        L = math.hypot(dx, dy)
+        if L < 1e-3:
+            return
+        ux, uy = dx / L, dy / L
+        pos = 0.0
+        c = self.c(col, a)
+        while pos < L:
+            e = min(L, pos + dash)
+            q0 = ((p0[0] + ux * pos) * S, (p0[1] + uy * pos) * S)
+            q1 = ((p0[0] + ux * e) * S, (p0[1] + uy * e) * S)
+            self.d.line([q0, q1], fill=c, width=int(w * S))
+            pos += dash + gap
 
     def rect(self, x, y, w, h, outline=INK, fill=None, lw=2, a=1.0, r=0):
         if self.c(INK, a)[3] < 3:
@@ -299,12 +316,12 @@ def overlap_mask(j, phi, sc=0.25):
     return mask(human_caps(j, 3 * GROW), sc) & mask(robot_set(phi), sc)
 
 
-# ---- scene 2 closed-loop simulation: person reaches in -> zones touch -> < 10 ms retreat & safe stop
+# ---- scene 2 closed-loop simulation: person reaches in -> bubbles touch -> < 10 ms retreat & safe stop
 PHI2_0 = 2.0
 
 
 def reach2(u):
-    return 0.20 + 0.80 * seg(u, 0.7, 2.35)
+    return 0.18 + 0.82 * seg(u, 0.75, 2.35)
 
 
 def sim2():
@@ -408,41 +425,62 @@ def draw_overlap(cv, j, phi, a=1.0):
     return xs.mean() / S, ys.mean() / S, ys.min() / S
 
 
+def draw_cage(cv, a=1.0, show_label=True):
+    """Dashed industrial safety cage enclosing the robot workspace."""
+    if a < 0.01:
+        return
+    x0, y0 = T((150, 248))
+    x1, y1 = T((740, FLOOR))
+    # Subtle warm-paper tint inside the fenced area
+    cv.rect(x0, y0, x1 - x0, y1 - y0, outline=None, fill=mix(RULE, 0.22), lw=0, a=a)
+    # Subtle vertical fence posts inside the cage
+    for wx in (298, 446, 594):
+        px = T((wx, 248))[0]
+        cv.dashed_line((px, y0 + 6), (px, y1 - 4), col=RULE, w=2, dash=10, gap=14, a=0.85 * a)
+    # Crisp dashed outer cage walls (left, top, right barrier)
+    cv.dashed_line((x0, y1), (x0, y0), col=MUTED, w=3.5, dash=14, gap=10, a=a)
+    cv.dashed_line((x0, y0), (x1, y0), col=MUTED, w=3.5, dash=14, gap=10, a=a)
+    cv.dashed_line((x1, y0), (x1, y1), col=RED, w=4.0, dash=14, gap=10, a=a)
+    if show_label:
+        cv.text((x0 + x1) / 2, y0 - 16, 'safety cage', kind='mono', size=28, col=RED, a=a, anchor='ms')
+
+
 # ------------------------------------------------------------------ scenes
 def scene1(cv, u):
-    cv.tag('1 · shared space')
+    cv.tag('1 · the problem')
     cv.note('illustrative')
 
-    phi = 0.5 + 1.05 * u
-    step_dx = 48.0 * (1.0 - seg(u, 0.5, 1.9))
-    r1 = 0.42 * seg(u, 1.4, 3.1)
-    j = human(r1, u, step_dx=step_dx)
+    phi = 0.5 + 1.10 * u
+    j = human(0.0, u, step_dx=22.0)
+
+    draw_cage(cv, a=1.0, show_label=True)
     draw_cell(cv, phi, human_j=j, cube_col=MUTED)
 
     # Subtle scene labels
-    cv.text(T((275, 290))[0], T((275, 290))[1], 'robot', kind='mono', size=28, col=MUTED, anchor='ms')
+    cv.text(T((275, 322))[0], T((275, 322))[1], 'robot', kind='mono', size=28, col=MUTED, anchor='ms')
     cv.text(T((j['head'][0], 248))[0], T((j['head'][0], 248))[1], 'person', kind='mono', size=28, col=MUTED, anchor='ms')
 
-    # Clean right-hand editorial summary (no jargon)
-    x = 895
+    # Clean right-hand editorial summary (plain English, no jargon)
+    x = 890
     y = 265
-    cv.line([(x, y - 14), (x, y + 92)], RULE, 3, seg(u, 0.3, 0.8))
-    a0 = seg(u, 0.3, 0.8)
-    cv.text(x + 24, y, 'robot', kind='mono', size=28, col=INK, a=a0)
-    cv.text(x + 24, y + 48, 'works on the table', kind='sans', size=30, col=MUTED, a=a0)
+    a0 = seg(u, 0.25, 0.75)
+    cv.line([(x, y - 14), (x, y + 132)], RULE, 3, a0)
+    cv.text(x + 24, y, 'physical barrier', kind='mono', size=28, col=INK, a=a0)
+    cv.text(x + 24, y + 48, 'keeps people out', kind='sans', size=30, col=MUTED, a=a0)
+    cv.text(x + 24, y + 88, 'of the robot area', kind='sans', size=30, col=MUTED, a=a0)
 
-    y2 = 455
-    a1 = seg(u, 1.2, 1.8)
-    cv.line([(x, y2 - 14), (x, y2 + 132)], RULE, 3, a1)
-    cv.text(x + 24, y2, 'person', kind='mono', size=28, col=INK, a=a1)
-    cv.text(x + 24, y2 + 48, 'steps closer,', kind='sans', size=30, col=MUTED, a=a1)
-    cv.text(x + 24, y2 + 88, 'reaches in', kind='sans', size=30, col=MUTED, a=a1)
+    y2 = 475
+    a1 = seg(u, 1.0, 1.55)
+    cv.line([(x, y2 - 14), (x, y2 + 132)], RED, 3, a1)
+    cv.text(x + 24, y2, 'no teamwork', kind='mono', size=28, col=RED, a=a1)
+    cv.text(x + 24, y2 + 48, 'robots and people', kind='sans', size=30, col=MUTED, a=a1)
+    cv.text(x + 24, y2 + 88, "can't work side by side", kind='sans', size=30, col=MUTED, a=a1)
 
-    cv.caption("A person reaches into a working robot's space.", size=32)
+    cv.caption('Industrial robots usually need cages to keep people safely away.', size=31)
 
 
 def scene2(cv, u):
-    cv.tag('2 · predict & protect')
+    cv.tag('2 · the solution')
     cv.note('illustrative')
 
     phi, w, flag = at2(u)
@@ -450,7 +488,12 @@ def scene2(cv, u):
     j = human(reach2(u), u)
     ee = lerp(nominal(phi)[0], RET, ew)
 
-    za = seg(u, 0.15, 0.65)
+    # Physical cage fades away as virtual safety bubbles appear
+    cage_a = 1.0 - seg(u, 0.10, 0.60)
+    if cage_a > 0.01:
+        draw_cage(cv, a=cage_a, show_label=False)
+
+    za = seg(u, 0.30, 0.85)
     if ew > 0.05:
         draw_reach_robot(cv, phi, za * max(0.22, 1.0 - 0.78 * ew))
         draw_reach_robot(cv, phi, za * min(1.0, ew * 1.4), ee_override=ee)
@@ -469,35 +512,36 @@ def scene2(cv, u):
         lbl_a = 1.0 - max(0.0, (ew - 0.45) / 0.35)
         ly_lbl = 312
         cv.line([(pt[0], ly_lbl + 8), (pt[0], pt[2] - 8)], RED, 2, lbl_a)
-        cv.text(pt[0], ly_lbl, 'zones touch', kind='mono', size=28, col=RED, a=lbl_a, anchor='ms')
+        cv.text(pt[0], ly_lbl, 'too close', kind='mono', size=28, col=RED, a=lbl_a, anchor='ms')
 
-    # Right-hand clean shield card (no jargon)
-    px, pw = 876, 364
+    # Right-hand clean shield card (plain English, no jargon)
+    px, pw = 870, 370
 
-    # Zone legend (top)
+    # Safety bubble legend (top)
     ly = 215
     cv.rect(px, ly - 12, 24, 24, outline=GREEN, fill=mix(GREEN, 0.18), lw=2.5, a=za)
-    cv.text(px + 38, ly, 'robot zone', kind='mono', size=28, col=INK, a=za, anchor='lm')
+    cv.text(px + 38, ly, 'robot bubble', kind='mono', size=28, col=INK, a=za, anchor='lm')
     cv.rect(px, ly + 46 - 12, 24, 24, outline=RED, fill=mix(RED, 0.18), lw=2.5, a=za)
-    cv.text(px + 38, ly + 46, 'person zone', kind='mono', size=28, col=INK, a=za, anchor='lm')
+    cv.text(px + 38, ly + 46, 'person bubble', kind='mono', size=28, col=INK, a=za, anchor='lm')
 
     # Shield status / < 10 ms alert badge
-    by, bh = 330, 236
+    by, bh = 322, 268
     if not flag:
         cv.rect(px, by, pw, bh, outline=GREEN, fill=mix(GREEN, 0.09), lw=3, r=8)
-        cv.text(px + pw / 2, by + 62, 'safe · clear', kind='mono', size=30, col=GREEN, anchor='mm')
-        cv.line([(px + 28, by + 108), (px + pw - 28, by + 108)], mix(GREEN, 0.35), 2)
-        cv.text(px + pw / 2, by + 152, '1,000 checks / sec', kind='mono', size=28, col=INK, anchor='mm')
-        cv.text(px + pw / 2, by + 196, 'robot keeps working', kind='sans', size=28, col=MUTED, anchor='mm')
+        cv.text(px + pw / 2, by + 68, 'safe · clear', kind='mono', size=30, col=GREEN, anchor='mm')
+        cv.line([(px + 28, by + 124), (px + pw - 28, by + 124)], mix(GREEN, 0.35), 2)
+        cv.text(px + pw / 2, by + 172, 'virtual shield on', kind='mono', size=28, col=INK, anchor='mm')
+        cv.text(px + pw / 2, by + 220, 'robot keeps working', kind='sans', size=28, col=MUTED, anchor='mm')
     else:
         cv.rect(px, by, pw, bh, outline=RED, fill=mix(RED, 0.10), lw=3.5, r=8)
-        cv.text(px + pw / 2, by + 62, '< 10 ms', kind='mono', size=44, col=RED, anchor='mm')
-        cv.line([(px + 28, by + 112), (px + pw - 28, by + 112)], mix(RED, 0.35), 2)
-        cv.text(px + pw / 2, by + 154, '1,000 checks / sec', kind='mono', size=28, col=INK, anchor='mm')
-        sub = 'robot pulls back' if ew < 0.85 else 'safe stop held'
-        cv.text(px + pw / 2, by + 198, sub, kind='sans', size=28, col=RED, anchor='mm')
+        cv.text(px + pw / 2, by + 50, '< 10 ms', kind='mono', size=44, col=RED, anchor='mm')
+        cv.text(px + pw / 2, by + 104, 'over 10× faster', kind='sans', size=28, col=INK, anchor='mm')
+        cv.text(px + pw / 2, by + 138, 'than a blink', kind='sans', size=28, col=INK, anchor='mm')
+        cv.line([(px + 28, by + 176), (px + pw - 28, by + 176)], mix(RED, 0.35), 2)
+        sub = 'robot backs away' if ew < 0.85 else 'safe stop held'
+        cv.text(px + pw / 2, by + 220, sub, kind='sans', size=28, col=RED, anchor='mm')
 
-    cv.caption('A safety shield checks both paths 1,000 times a second and reacts in < 10 ms.', size=30)
+    cv.caption('Our virtual safety shield spots a person reaching in and backs off in under 10 ms.', size=29)
 
 
 def vidx(u):
@@ -521,7 +565,7 @@ def load_video(times):
 
 
 def scene3(cv, u):
-    cv.tag('3 · real robot')
+    cv.tag('3 · real proof')
     cv.note('real footage')
 
     idx = vidx(u)
@@ -531,8 +575,8 @@ def scene3(cv, u):
     cv.image(FRAMES[idx], vx, vy, vw, vh)
     cv.rect(vx, vy, vw, vh, outline=RULE, lw=2)
     cv.text(vx + vw * 0.25, vy + vh + 32, 'lab camera', kind='mono', size=28, col=MUTED, anchor='mm')
-    cv.text(vx + vw * 0.75, vy + vh + 32, 'live safety zones', kind='mono', size=28, col=MUTED, anchor='mm')
-    cv.caption('Real lab demo: the robot yields as soon as a person reaches in.', size=32)
+    cv.text(vx + vw * 0.75, vy + vh + 32, 'live safety shield', kind='mono', size=28, col=MUTED, anchor='mm')
+    cv.caption('Real lab demo: the robot yields smoothly the moment a person reaches in.', size=30)
 
 
 SCENES = (scene1, scene2, scene3)
@@ -564,13 +608,13 @@ def main():
 
     if args.test_frames:
         tests = [
-            ('s1a', B[0] + 1.0),
-            ('s1b', B[0] + 2.8),
+            ('s1a', B[0] + 0.9),
+            ('s1b', B[0] + 2.4),
             ('s2a', B[1] + 1.0),
             ('s2b', POSTER_T),
-            ('s2c', B[1] + 4.2),
+            ('s2c', B[1] + 4.0),
             ('s3a', B[2] + 1.2),
-            ('s3b', B[2] + 3.8),
+            ('s3b', B[2] + 3.6),
             ('fade', B[1] - 0.20),
             ('loop', TOTAL - 0.15),
         ]

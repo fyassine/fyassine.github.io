@@ -45,12 +45,12 @@ RULE = (217, 214, 206)
 ACC = (43, 75, 255)
 
 # ------------------------------------------------------------------ timing
-#       1: raw scan   2: 3D model fit   3: result
-T = [4.0, 5.2, 4.8]
+#       1: the problem   2: the solution   3: the result
+T = [3.8, 4.6, 4.4]
 B = [0.0]
 for _dur in T:
     B.append(B[-1] + _dur)
-TOTAL = B[-1]      # 14.0 s
+TOTAL = B[-1]      # 12.8 s
 FADE = 0.40        # full-frame fade-to-white at scene start and end
 
 
@@ -229,7 +229,7 @@ def wipe_line(cv, x, y, w, h, p, mask=None):
 
 # ------------------------------------------------------------------ scenes
 def scene1(cv, u):
-    cv.tag('1 · raw scan')
+    cv.tag('1 · the problem')
     cv.note('real outputs')
 
     pw, ph = 464, 580
@@ -238,17 +238,17 @@ def scene1(cv, u):
     x2 = x1 + pw + gap
     y = 198
 
-    # Left: colour photo
-    cv.text(x1 + pw / 2, 160, 'Colour frame', size=28, col=INK, anchor='mm')
+    # Left: camera photo
+    cv.text(x1 + pw / 2, 160, 'Camera photo', size=28, col=INK, anchor='mm')
     cv.image(A['input'], x1, y, pw, ph)
 
-    # Arrow between colour and raw depth
-    cv.arrow(x1 + pw + 22, y + ph / 2, x2 - 22, y + ph / 2, col=MUTED, a=appear(u, 0.55, 0.4))
+    # Arrow between photo and bumpy 3D scan
+    cv.arrow(x1 + pw + 22, y + ph / 2, x2 - 22, y + ph / 2, col=MUTED, a=appear(u, 0.50, 0.35))
 
-    # Right: raw 3D depth scan sweeping top-to-bottom
-    cv.text(x2 + pw / 2, 160, 'Raw 3D depth', size=28, col=INK, anchor='mm')
+    # Right: bumpy, incomplete 3D scan sweeping top-to-bottom
+    cv.text(x2 + pw / 2, 160, 'Bumpy, incomplete 3D scan', size=28, col=INK, anchor='mm')
     cv.rect(x2, y, pw, ph, outline=None, fill=PAPER)
-    p = seg(u, 0.70, 2.05)
+    p = seg(u, 0.65, 1.95)
     if p > 0:
         bp = A['backprojection']
         h_px = int(round(bp.size[1] * p))
@@ -258,21 +258,21 @@ def scene1(cv, u):
             cv.line([(x2 - 6, y + ph * p), (x2 + pw + 6, y + ph * p)], ACC, 3)
     cv.rect(x2 - 1, y - 1, pw + 2, ph + 2, outline=RULE, lw=1.5)
 
-    cv.caption('A depth camera captures a noisy, incomplete 3D face.')
+    cv.caption("Everyday 3D cameras capture bumpy, hole-filled scans of a person's face.", size=30)
 
 
 def scene2(cv, u):
-    cv.tag('2 · 3D model fit')
+    cv.tag('2 · the solution')
     cv.note('real outputs')
 
-    p1 = seg(u, 1.05, 2.25)
-    p2 = seg(u, 2.65, 3.85)
+    p1 = seg(u, 0.90, 2.00)
+    p2 = seg(u, 2.35, 3.45)
     cur = 0 if p1 < 0.35 else (1 if p2 < 0.35 else 2)
 
     # 3-step indicator centered above the face
-    steps = ['Align', 'Shape', 'Colour']
-    pad_x = 22
-    sep_w = 46
+    steps = ['Rough 3D head', 'Clean 3D shape', 'Lifelike 3D face']
+    pad_x = 20
+    sep_w = 40
     widths = [cv.tlen(s, size=28) + 2 * pad_x for s in steps]
     total_w = sum(widths) + 2 * sep_w
     sx = (W - total_w) / 2
@@ -289,7 +289,7 @@ def scene2(cv, u):
             cv.text(sx + sep_w / 2, sy, '·', size=28, col=MUTED, anchor='mm')
             sx += sep_w
 
-    # Centered large 3D face mesh wiping through Align -> Shape -> Colour
+    # Centered large 3D face wiping from rough head to clean shape to lifelike face
     sc = 1.15
     w, h = 410 * sc, 515 * sc
     x = (W - w) / 2
@@ -302,14 +302,14 @@ def scene2(cv, u):
     wipe_line(cv, x, y, w, h, p1, A['mask-dense-geometry'])
     wipe_line(cv, x, y, w, h, p2, A['mask-texture'])
 
-    cv.caption('A 3D face model adapts coarse-to-fine to match shape, expression and colour.', size=31)
+    cv.caption("Our software reshapes a 3D face model to match the person's exact look and expression.", size=28)
 
 
 ROW_CROP = [(110, 110, 470, 560), (130, 150, 450, 550)]
 
 
 def scene3(cv, u):
-    cv.tag('3 · result')
+    cv.tag('3 · the result')
     cv.note('real outputs')
 
     pw, ph = 464, 580
@@ -318,8 +318,8 @@ def scene3(cv, u):
     y = 198
 
     panels = [
-        ('Subject 1', 'input', 'overlay-texture', ROW_CROP[0], seg(u, 0.90, 2.30)),
-        ('Subject 2', 'input-2', 'overlay-texture-2', ROW_CROP[1], seg(u, 1.35, 2.75)),
+        ('Person 1', 'input', 'overlay-texture', ROW_CROP[0], seg(u, 0.80, 2.05)),
+        ('Person 2', 'input-2', 'overlay-texture-2', ROW_CROP[1], seg(u, 1.25, 2.50)),
     ]
     for i, (label, ki, kt, crop, p) in enumerate(panels):
         xx = x0 + i * (pw + gap)
@@ -330,7 +330,7 @@ def scene3(cv, u):
         if 0 < p < 1:
             cv.line([(xx + pw * p, y), (xx + pw * p, y + ph)], ACC, 3)
 
-    cv.caption('Clean, textured 3D face meshes ready for tracking or animation.')
+    cv.caption('Lifelike 3D faces ready for digital avatars, tracking, or animation.', size=31)
 
 
 SCENES = [scene1, scene2, scene3]
@@ -360,8 +360,8 @@ def _worker(i):
     return frame(i / FPS).tobytes()
 
 
-# Poster: Scene 2 mid-second-wipe (half geometry mesh, half textured 3D face)
-POSTER_T = at(1, 3.25)
+# Poster: Scene 2 mid-second-wipe (half clean 3D shape, half lifelike 3D face)
+POSTER_T = at(1, 2.90)
 
 
 def main():

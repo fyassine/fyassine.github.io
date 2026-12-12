@@ -10,14 +10,15 @@ ffmpeg comes bundled with imageio-ffmpeg. Fonts are read from fonts/*.woff2.
 What is real vs. illustrative
 -----------------------------
 ILLUSTRATIVE (scenes 1-2): the sustained /a:/ voices are synthesized with a
-source-filter model (jittered glottal pulse train + /a/ formants; the paresis
+source-filter model (jittered glottal pulse train + /a/ formants; the nerve-damage
 version adds breathy aspiration noise, jitter, shimmer, and pitch instability)
-and converted to log-mel spectrograms via librosa. No patient audio is used.
+and converted to sound maps (log-mel spectrograms) via librosa. No patient audio
+is used.
 
 REAL (scene 3): panels are direct crops of animations/assets/recurrsens-gradcam.webp,
-showing real RecurrSens model inputs and Grad-CAM overlays (pre-op P = 0.92,
-day 2 P = 0.99, both paresis). The headline 0.938 ROC-AUC is the real test
-result on unseen speakers (836 speakers).
+showing real RecurrSens model highlight outputs on a patient with vocal-cord
+nerve damage (before surgery and day 2 after surgery). The model was tested on
+836 unseen people.
 """
 import argparse
 import os
@@ -121,12 +122,12 @@ ACC = (43, 75, 255)
 WARN = (255, 79, 26)
 CMAP = colormaps['magma']
 
-# Scene durations (seconds) — exact 14.0 s loop
-T = [4.0, 5.0, 5.0]
+# Scene durations (seconds) — 12.6 s loop (Problem -> Solution -> Proof)
+T = [3.6, 4.4, 4.6]
 B = [0.0, T[0], T[0] + T[1], sum(T)]
 TOTAL = B[-1]
 FADE = 0.40
-POSTER_T = B[3] - FADE - 0.6
+POSTER_T = B[3] - FADE - 0.8
 
 
 def ease(x):
@@ -192,6 +193,8 @@ def wave_minmax(sig, w):
 
 
 WAVE_LO, WAVE_HI = wave_minmax(YT, 296)
+WAVE_T_LO, WAVE_T_HI = wave_minmax(YT, 460)
+WAVE_P_LO, WAVE_P_HI = wave_minmax(YP, 460)
 
 # Real Grad-CAM crops from animations/assets/recurrsens-gradcam.webp
 _fig = Image.open(os.path.join(ROOT, 'animations', 'assets', 'recurrsens-gradcam.webp')).convert('RGB')
@@ -297,20 +300,114 @@ class Cv:
 
 # ------------------------------------------------------------------ scenes
 def scene1(cv, u):
-    """1 · record — minimalist phone -> sustained 'ahhh' wave -> sound picture."""
-    cv.tag('1 · record')
+    """1 · the problem — nerve damage changes the voice; hospital exam vs phone check."""
+    cv.tag('1 · the problem')
+    cv.note('illustrative')
+
+    # Left card: After throat surgery -> nerve damage changes the voice
+    lx, ly, lw, lh = 60, 156, 536, 590
+    cv.rect(lx, ly, lw, lh, outline=RULE, fill=PAPER, lw=2)
+    cv.text(lx + 36, ly + 36, 'After throat surgery', kind='sans', size=34, col=INK, anchor='la')
+    cv.text(lx + 36, ly + 82, 'nerve damage changes the voice', kind='sans', size=28, col=WARN, anchor='la')
+
+    # Two voice waves inside left card (steady vs shaky)
+    wx = lx + 38
+    ww = 460
+    wh = 136
+    w_prog = seg(u, 0.28, 1.20)
+    n_px = int(w_prog * ww)
+    amp = (wh / 2) * 0.84
+
+    # Steady voice strip
+    y1 = ly + 188
+    cv.text(wx, y1 - 14, 'Steady voice', kind='mono', size=28, col=ACC, anchor='ls')
+    cv.rect(wx, y1, ww, wh, outline=RULE, fill=WHITE, lw=2)
+    ym1 = y1 + wh / 2
+    cv.line([(wx, ym1), (wx + ww, ym1)], RULE, 1.5)
+    for i in range(n_px):
+        cv.line([(wx + i + 0.5, ym1 - WAVE_T_HI[i] * amp), (wx + i + 0.5, ym1 - WAVE_T_LO[i] * amp - 0.8)], ACC, 1.3)
+
+    # Shaky voice strip
+    y2 = ly + 402
+    cv.text(wx, y2 - 14, 'Shaky voice', kind='mono', size=28, col=WARN, anchor='ls')
+    cv.rect(wx, y2, ww, wh, outline=RULE, fill=WHITE, lw=2)
+    ym2 = y2 + wh / 2
+    cv.line([(wx, ym2), (wx + ww, ym2)], RULE, 1.5)
+    for i in range(n_px):
+        cv.line([(wx + i + 0.5, ym2 - WAVE_P_HI[i] * amp), (wx + i + 0.5, ym2 - WAVE_P_LO[i] * amp - 0.8)], WARN, 1.3)
+
+    if 0.01 < w_prog < 0.99:
+        cv.line([(wx + n_px, y1), (wx + n_px, y1 + wh)], ACC, 3)
+        cv.line([(wx + n_px, y2), (wx + n_px, y2 + wh)], WARN, 3)
+
+    # Transition arrow to contrast cards
+    arr_a = seg(u, 1.10, 1.45)
+    cv.arrow(612, ly + lh / 2, 668, ly + lh / 2, col=MUTED, a=arr_a, w=3.5)
+
+    # Right side: Hospital throat exam (Today) vs Quick phone check (Goal)
+    rx, rw = 684, 536
+
+    # Top box: Today — Hospital exam (invasive throat check)
+    a_hosp = seg(u, 1.35, 1.85)
+    if a_hosp > 0:
+        hy, hh = 156, 260
+        cv.rect(rx, hy, rw, hh, outline=WARN, fill=PAPER, lw=2.5, a=a_hosp)
+        cv.rect(rx, hy, 10, hh, outline=None, fill=WARN, a=a_hosp)
+        # Minimalist hospital cross icon
+        ix, iy, isz = rx + 42, hy + 88, 84
+        cv.rect(ix, iy, isz, isz, outline=WARN, fill=WHITE, lw=3, a=a_hosp, r=14)
+        cv.rect(ix + 34, iy + 18, 16, 48, outline=None, fill=WARN, a=a_hosp)
+        cv.rect(ix + 18, iy + 34, 48, 16, outline=None, fill=WARN, a=a_hosp)
+        # Labels
+        tx = rx + 156
+        cv.text(tx, hy + 56, 'TODAY', kind='mono', size=28, col=WARN, a=a_hosp, anchor='lm')
+        cv.text(tx, hy + 124, 'Hospital exam', kind='sans', size=36, col=INK, a=a_hosp, anchor='lm')
+        cv.text(tx, hy + 182, 'invasive throat check', kind='sans', size=28, col=MUTED, a=a_hosp, anchor='lm')
+
+    # Divider 'vs.'
+    a_vs = seg(u, 1.75, 2.15)
+    cv.text(rx + rw / 2, ly + lh / 2, 'vs.', kind='mono', size=28, col=MUTED, a=a_vs, anchor='mm')
+
+    # Bottom box: Goal — Quick phone check
+    a_phone = seg(u, 1.85, 2.35)
+    if a_phone > 0:
+        py, ph = 486, 260
+        cv.rect(rx, py, rw, ph, outline=ACC, fill=PAPER, lw=2.5, a=a_phone)
+        cv.rect(rx, py, 10, ph, outline=None, fill=ACC, a=a_phone)
+        # Minimalist phone icon
+        px, piy, pw, pih = rx + 50, py + 72, 68, 116
+        cv.rect(px, piy, pw, pih, outline=ACC, fill=WHITE, lw=3, a=a_phone, r=12)
+        cv.line([(px + 22, piy + 14), (px + 46, piy + 14)], ACC, 3, a=a_phone)
+        cv.d.ellipse(
+            [(px + 28) * S, (piy + 92) * S, (px + 40) * S, (piy + 104) * S],
+            outline=cv.c(ACC, a_phone),
+            width=2 * S,
+        )
+        # Labels
+        tx = rx + 156
+        cv.text(tx, py + 56, 'OUR GOAL', kind='mono', size=28, col=ACC, a=a_phone, anchor='lm')
+        cv.text(tx, py + 124, 'Quick phone check', kind='sans', size=36, col=INK, a=a_phone, anchor='lm')
+        cv.text(tx, py + 182, 'simple test at home', kind='sans', size=28, col=MUTED, a=a_phone, anchor='lm')
+
+    cv.caption('Checking vocal-cord nerve damage after surgery usually needs a hospital exam.', size=30)
+
+
+def scene2(cv, u):
+    """2 · the solution — phone -> steady 'ahhh' wave -> bright sound map."""
+    cv.tag('2 · the solution')
     cv.note('illustrative')
 
     # Phone outline (left)
-    px, py, pw, ph = 56, 295, 134, 260
+    px, py, pw, ph = 56, 290, 138, 266
     cv.rect(px, py, pw, ph, outline=INK, fill=PAPER, lw=4, r=22)
-    cv.line([(px + 48, py + 24), (px + 86, py + 24)], INK, 4)
+    cv.line([(px + 48, py + 24), (px + 90, py + 24)], INK, 4)
     cv.d.ellipse(
-        [(px + 57) * S, (py + 220) * S, (px + 77) * S, (py + 240) * S],
+        [(px + 59) * S, (py + 226) * S, (px + 79) * S, (py + 246) * S],
         outline=cv.c(INK),
         width=3 * S,
     )
-    cv.text(px + pw / 2, py + 124, '"ahhh"', kind='sans', size=30, col=ACC, anchor='mm')
+    cv.text(px + pw / 2, py + 126, '"ahhh"', kind='sans', size=30, col=ACC, anchor='mm')
+    cv.text(px + pw / 2, py + ph + 32, 'at home', kind='mono', size=28, col=MUTED, anchor='ma')
 
     # Animated sound arcs from right edge of phone
     for i, r in enumerate((24, 42, 60)):
@@ -331,7 +428,7 @@ def scene1(cv, u):
     ym = wy + wh / 2
     cv.line([(wx, ym), (wx + ww, ym)], RULE, 1.5)
 
-    w_prog = seg(u, 0.40, 2.25)
+    w_prog = seg(u, 0.35, 2.15)
     n_px = int(w_prog * ww)
     amp = (wh / 2) * 0.86
     for i in range(n_px):
@@ -339,16 +436,16 @@ def scene1(cv, u):
     if 0.01 < w_prog < 0.99:
         cv.line([(wx + n_px, wy), (wx + n_px, wy + wh)], ACC, 3)
 
-    # Arrow from waveform to spectrogram
+    # Arrow from waveform to sound map
     arr_a = seg(u, 0.65, 1.15)
     cv.arrow(592, ym, 646, ym, col=ACC, a=arr_a, w=3.5)
 
-    # Sound picture (spectrogram, right)
+    # Sound map (right)
     sx, sy, sw, sh = 708, 225, 512, 400
-    cv.text(sx, sy - 16, 'sound picture', kind='mono', size=28, col=INK, anchor='ls')
+    cv.text(sx, sy - 16, 'sound map', kind='mono', size=28, col=INK, anchor='ls')
     cv.rect(sx, sy, sw, sh, outline=RULE, fill=PAPER, lw=2)
 
-    s_prog = seg(u, 0.75, 2.65)
+    s_prog = seg(u, 0.80, 2.75)
     vis_w = int(round(s_prog * sw))
     if vis_w > 2:
         full_spec = Image.fromarray(SPEC_T).resize((sw * S, sh * S), Image.BILINEAR)
@@ -361,68 +458,12 @@ def scene1(cv, u):
     cv.vtext(sx - 28, sy + sh / 2, 'pitch', size=28, col=MUTED)
     cv.text(sx + sw / 2, sy + sh + 28, 'time', kind='mono', size=28, col=MUTED, anchor='ma')
 
-    cv.caption("A patient holds a steady 'ahhh' sound into their own phone.", size=33)
-
-
-def scene2(cv, u):
-    """2 · healthy vs. paresis — side-by-side spectrograms + 2 simple callouts."""
-    cv.tag('2 · healthy vs. paresis')
-    cv.note('illustrative')
-
-    pw, ph = 520, 390
-    y0 = 195
-    x_left, x_right = 84, 676
-
-    cv.text(x_left, y0 - 16, 'Typical voice', kind='sans', size=34, col=INK, anchor='ls')
-    cv.text(x_right, y0 - 16, 'Vocal-cord paresis', kind='sans', size=34, col=WARN, anchor='ls')
-
-    # Sweep both spectrograms in cleanly
-    reveal = seg(u, 0.35, 1.25)
-    vis_w = int(round(reveal * pw))
-    for xx, arr in ((x_left, SPEC_T), (x_right, SPEC_P)):
-        cv.rect(xx, y0, pw, ph, outline=RULE, fill=PAPER, lw=2)
-        if vis_w > 2:
-            im = Image.fromarray(arr).resize((pw * S, ph * S), Image.BILINEAR)
-            cv.im.paste(im.crop((0, 0, vis_w * S, ph * S)), (int(xx * S), int(y0 * S)))
-        cv.rect(xx, y0, pw, ph, outline=RULE, fill=None, lw=2)
-
-    cv.vtext(46, y0 + ph / 2, 'pitch', size=28, col=MUTED)
-    cv.text(x_left + pw, y0 + ph + 16, 'time', kind='mono', size=28, col=MUTED, anchor='ra')
-    cv.text(x_right + pw, y0 + ph + 16, 'time', kind='mono', size=28, col=MUTED, anchor='ra')
-
-    def fy(f):
-        return y0 + ph * (1.0 - freq_y(f))
-
-    # Callout 1: Steady tone (left)
-    a1 = seg(u, 1.35, 1.95)
-    if a1 > 0:
-        bx, by, bw, bh = x_left + 44, fy(2500), pw - 88, fy(450) - fy(2500)
-        cv.rect(bx, by, bw, bh, outline=WHITE, fill=None, lw=3, a=a1)
-        cx = x_left + pw / 2
-        cy_box = 672
-        cv.line([(cx, by + bh), (cx, cy_box)], ACC, w=3, a=a1)
-        cv.rect(x_left + 70, cy_box, pw - 140, 68, outline=ACC, fill=PAPER, lw=2.5, a=a1)
-        cv.rect(x_left + 70, cy_box, 10, 68, outline=None, fill=ACC, a=a1)
-        cv.text(cx + 6, cy_box + 34, 'Steady tone', kind='sans', size=32, col=INK, a=a1, anchor='mm')
-
-    # Callout 2: Breathy noise (right)
-    a2 = seg(u, 2.05, 2.65)
-    if a2 > 0:
-        bx, by, bw, bh = x_right + 44, fy(4600), pw - 88, fy(1200) - fy(4600)
-        cv.rect(bx, by, bw, bh, outline=WHITE, fill=None, lw=3, a=a2)
-        cx = x_right + pw / 2
-        cy_box = 672
-        cv.line([(cx, by + bh), (cx, cy_box)], WARN, w=3, a=a2)
-        cv.rect(x_right + 70, cy_box, pw - 140, 68, outline=WARN, fill=PAPER, lw=2.5, a=a2)
-        cv.rect(x_right + 70, cy_box, 10, 68, outline=None, fill=WARN, a=a2)
-        cv.text(cx + 6, cy_box + 34, 'Breathy noise', kind='sans', size=32, col=INK, a=a2, anchor='mm')
-
-    cv.caption('Healthy vocal cords make steady bands; weakened cords scatter the sound.', size=32)
+    cv.caption("With our app, patients simply record a quick 'ahhh' on their own phone.", size=32)
 
 
 def scene3(cv, u):
-    """3 · explainable AI — real Grad-CAM overlays + 0.938 ROC-AUC metric badge."""
-    cv.tag('3 · explainable AI')
+    """3 · the proof — real model highlight panels + plain-English impact badge."""
+    cv.tag('3 · the proof')
     cv.note('real model output')
 
     y0 = 185
@@ -430,11 +471,12 @@ def scene3(cv, u):
     pw, ph = PW_REAL, PH_REAL  # 530 x 393
 
     specs = [
-        (x_left, 'Pre-op · paresis', 'pre_gc', 0.40, 1.25),
-        (x_right, 'Day 2 · paresis', 'd2_gc', 0.85, 1.70),
+        (x_left, 'Before surgery', 'pre_gc', 0.35, 1.20),
+        (x_right, 'Day 2 after surgery', 'd2_gc', 0.85, 1.70),
     ]
     for xx, title, k_gc, t0, t1 in specs:
         cv.text(xx, y0 - 16, title, kind='mono', size=28, col=INK, anchor='ls')
+        cv.text(xx + pw, y0 - 16, 'flagged', kind='mono', size=28, col=WARN, anchor='rs')
         cv.rect(xx, y0, pw, ph, outline=RULE, fill=PAPER, lw=2)
         prog = seg(u, t0, t1)
         w_px = int(round(prog * pw * S))
@@ -444,22 +486,22 @@ def scene3(cv, u):
                 cv.line([(xx + w_px / S, y0), (xx + w_px / S, y0 + ph)], ACC, 3)
         cv.rect(xx, y0, pw, ph, outline=RULE, fill=None, lw=2)
 
-    # Crisp 0.938 ROC-AUC metric badge aligned with the two panels (x=80..1200)
+    # Plain-English proof badge aligned with the two panels (x=80..1200)
     ba = seg(u, 1.85, 2.45)
     if ba > 0:
         bx, by, bw, bh = 80, 636, 1120, 128
         cv.rect(bx, by, bw, bh, outline=ACC, fill=PAPER, lw=2.5, a=ba)
         cv.rect(bx, by, 10, bh, outline=None, fill=ACC, a=ba)
-        # Left half: metric value + label
-        cv.text(bx + 56, by + 64, '0.938', kind='mono', size=54, col=ACC, a=ba, anchor='lm')
-        cv.text(bx + 272, by + 64, 'ROC-AUC', kind='mono', size=30, col=INK, a=ba, anchor='lm')
+        # Left half: tested on 836 people
+        cv.text(bx + 56, by + 64, '836', kind='mono', size=54, col=ACC, a=ba, anchor='lm')
+        cv.text(bx + 196, by + 64, 'people tested', kind='sans', size=34, col=INK, a=ba, anchor='lm')
         # Vertical rule
-        cv.line([(bx + 472, by + 24), (bx + 472, by + bh - 24)], RULE, w=2, a=ba)
-        # Right half: context
-        cv.text(bx + 516, by + 44, 'unseen speakers (836)', kind='sans', size=32, col=INK, a=ba, anchor='lm')
-        cv.text(bx + 516, by + 88, 'bright zones = model focus', kind='mono', size=28, col=MUTED, a=ba, anchor='lm')
+        cv.line([(bx + 530, by + 24), (bx + 530, by + bh - 24)], RULE, w=2, a=ba)
+        # Right half: explains why to doctors
+        cv.text(bx + 574, by + 44, 'Shows doctors why', kind='sans', size=34, col=INK, a=ba, anchor='lm')
+        cv.text(bx + 574, by + 90, 'bright zones = AI clue', kind='mono', size=28, col=MUTED, a=ba, anchor='lm')
 
-    cv.caption('The model flags paresis (0.938 AUC) and highlights why for clinicians.', size=32)
+    cv.caption('AI flags vocal-cord nerve damage and highlights the exact clue for doctors.', size=31)
 
 
 def frame(t):
@@ -490,14 +532,14 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     if args.test_frames:
         stills = [
-            ('s1_mid', 1.6),
-            ('s1_end', 3.2),
-            ('s1_fade', 3.8),
-            ('s2_mid', 5.8),
-            ('s2_end', 7.8),
-            ('s3_wipe', 10.2),
+            ('s1_mid', B[0] + 1.5),
+            ('s1_end', B[0] + 2.8),
+            ('s1_fade', B[1] - 0.2),
+            ('s2_mid', B[1] + 1.8),
+            ('s2_end', B[1] + 3.4),
+            ('s3_wipe', B[2] + 1.3),
             ('s3_end', POSTER_T),
-            ('loop_seam', 13.95),
+            ('loop_seam', TOTAL - 0.05),
         ]
         for name, t in stills:
             im = frame(t)

@@ -51,7 +51,7 @@
   <div role="tabpanel" id="robotics" aria-labelledby="t-robotics">
 
   <article class="row" id="ultrasound" data-project="ultrasound">
-    <figure class="fig white" data-modes data-simple-src="media/liver-simple.mp4" data-simple-poster="media/liver-simple-poster.webp" data-simple-aria="Simplified explainer of robotic liver ultrasound: lab photo of the robot arm, ultrasound probe, two depth cameras and microphone; four sensor streams aligned on one shared timeline into one scan file; synchronized replay of robot motion, ultrasound image and doctor&#x27;s voice; and the goal of training AI to guide trainees and automate routine exams." data-simple-cap="setup → one timeline → replay → why" data-simple-note="real photo · illustrative views" data-detailed-src="media/liver.mp4" data-detailed-poster="media/liver-poster.webp" data-detailed-aria="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; two RGB-D cameras, the ultrasound probe, the robot&#x27;s joint states and the doctor&#x27;s voice are brought together: the robot and cameras are hand-eye calibrated into one frame, every stream is matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset" data-detailed-cap="lab → calibration → sync → MCAP → why" data-detailed-note="real photo &amp; topics · illustrative views">
+    <figure class="fig white" data-modes data-simple-src="media/liver-simple.mp4" data-simple-poster="media/liver-simple-poster.webp" data-simple-aria="Three-part overview of the robotic liver ultrasound project: why ultrasound quality depends on rare experts, a real lab photo of the robot arm, probe, cameras, and doctor&#x27;s mic recording expert scans together, and how those recordings train AI to guide trainees and automate routine exams." data-simple-cap="problem → solution → impact" data-simple-note="real photo · illustrative views" data-detailed-src="media/liver.mp4" data-detailed-poster="media/liver-poster.webp" data-detailed-aria="Animation: the real lab photo of a KUKA iiwa with a Clarius probe and two Azure Kinects over a liver phantom becomes a schematic; two RGB-D cameras, the ultrasound probe, the robot&#x27;s joint states and the doctor&#x27;s voice are brought together: the robot and cameras are hand-eye calibrated into one frame, every stream is matched in time to a reference camera, and recorded into one indexed MCAP file per scan that replays as a synchronized dataset" data-detailed-cap="lab → calibration → sync → MCAP → why" data-detailed-note="real photo &amp; topics · illustrative views">
       <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
       <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
       <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
@@ -63,7 +63,7 @@
     <div class="txt">
       <p class="where mono"><span class="n">01</span><span>CAMP, TUM · 2025 – 26</span></p>
       <h2>Robotic liver ultrasound</h2>
-      <p class="lede" data-simple="Ultrasound quality depends heavily on operator skill. We record expert scans with &lt;em&gt;4 sensors and 7 robot joints in sync&lt;/em&gt; so AI can learn to guide trainees and take over routine exams." data-detailed="Ultrasound is only as good as the person holding the probe. This system records expert scans as &lt;em&gt;one time-synchronized dataset&lt;/em&gt; (robot pose, two camera views and the B-mode image) so models can learn to guide trainees and robots can take on routine scans.">Ultrasound is only as good as the person holding the probe. This system records expert scans as <em>one time-synchronized dataset</em> (robot pose, two camera views and the B-mode image) so models can learn to guide trainees and robots can take on routine scans.</p>
+      <p class="lede" data-simple="Good liver ultrasounds depend on rare, highly trained doctors. We built a robot-assisted setup that records every move, image, and spoken cue from expert scans, &lt;em&gt;so AI can guide new doctors and automate routine exams&lt;/em&gt;." data-detailed="Ultrasound is only as good as the person holding the probe. This system records expert scans as &lt;em&gt;one time-synchronized dataset&lt;/em&gt; (robot pose, two camera views, the B-mode image and the doctor's voice) so models can learn to guide trainees and robots can take on routine scans.">Ultrasound is only as good as the person holding the probe. This system records expert scans as <em>one time-synchronized dataset</em> (robot pose, two camera views, the B-mode image and the doctor's voice) so models can learn to guide trainees and robots can take on routine scans.</p>
       <div class="nums">
         <div><b>4</b><span>sensors + 7 robot joints, in sync</span></div>
         <div><b>2×</b><span>RGB-D views, hand-eye calibrated</span></div>
@@ -72,13 +72,14 @@
       <div class="stack"><span>ROS Noetic</span><span>MoveIt</span><span>C++</span><span>Python</span><span>MCAP</span></div>
       <div class="actions">
         <a class="btn" href="https://github.com/fyassine/liver_ultrasound_ros" data-track="code:ultrasound">Code ↗</a>
+        <a class="btn ghost" href="docs/liver-report.pdf" data-track="report:ultrasound">Report ↗</a>
         <a class="btn ghost" href="robotics/#ultrasound" data-track="details:ultrasound">Details →</a>
       </div>
     </div>
   </article>
 
   <article class="row flip" id="safety" data-project="safety">
-    <figure class="fig white" data-modes data-simple-src="media/hri-simple.mp4" data-simple-poster="media/hri-simple-poster.webp" data-simple-aria="Simplified explainer of the human-robot safety shield: a person reaches into a working robot&#x27;s space, predicted safety zones are checked 1,000 times per second to pull the robot back in under 10 milliseconds, followed by real lab footage of the robot yielding." data-simple-cap="shared space → safety shield → real robot" data-simple-note="real footage · illustrative cell" data-detailed-src="media/hri-explainer.mp4" data-detailed-poster="media/hri-explainer-poster.webp" data-detailed-aria="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in" data-detailed-cap="mocap → reach sets → 1 kHz shield → real robot" data-detailed-note="real RViz &amp; footage · illustrative cell">
+    <figure class="fig white" data-modes data-simple-src="media/hri-simple.mp4" data-simple-poster="media/hri-simple-poster.webp" data-simple-aria="Three-part safety shield explainer: why factory robots usually need cages, how a virtual safety bubble backs the robot off in under 10 milliseconds (over 10 times faster than a blink), and real lab footage of the robot yielding smoothly as a person reaches in." data-simple-cap="problem → safety shield → real proof" data-simple-note="real footage · illustrative cell" data-detailed-src="media/hri-explainer.mp4" data-detailed-poster="media/hri-explainer-poster.webp" data-detailed-aria="Animation: Vicon motion capture streams a 9-point human skeleton into ROS 2, a 1 kHz safety shield checks predicted human and robot reach sets and triggers a failsafe when they overlap in under 10 ms, then real footage of the robot moving away as a person reaches in" data-detailed-cap="mocap → reach sets → 1 kHz shield → real robot" data-detailed-note="real RViz &amp; footage · illustrative cell">
       <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
       <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
       <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
@@ -90,7 +91,7 @@
     <div class="txt">
       <p class="where mono"><span class="n">02</span><span>Cyber-Physical Systems, TUM · 2025</span></p>
       <h2>Safety shield for human-robot collaboration</h2>
-      <p class="lede" data-simple="A safety shield that lets a robot arm and a person share the same table without cages. It checks both paths 1,000 times a second and &lt;em&gt;pulls the robot back in under 10 ms&lt;/em&gt;." data-detailed="Motion capture in, verified robot motion out: the robot keeps working while a person reaches in, and &lt;em&gt;reacts in under 10 ms&lt;/em&gt;.">Motion capture in, verified robot motion out: the robot keeps working while a person reaches in, and <em>reacts in under 10 ms</em>.</p>
+      <p class="lede" data-simple="Factory robots usually sit behind cages so nobody gets hurt. This virtual safety shield lets people and robots share the same table—&lt;em&gt;backing off in under 10 ms, over 10× faster than a blink&lt;/em&gt;." data-detailed="Motion capture in, verified robot motion out: the robot keeps working while a person reaches in, and &lt;em&gt;reacts in under 10 ms&lt;/em&gt;.">Motion capture in, verified robot motion out: the robot keeps working while a person reaches in, and <em>reacts in under 10 ms</em>.</p>
       <div class="nums">
         <div><b>&lt;10<small> ms</small></b><span>human detected → shield active</span></div>
         <div><b>&lt;1<small> ms</small></b><span>UDP latency into ROS 2</span></div>
@@ -99,7 +100,8 @@
       <div class="stack"><span>ROS 2 Jazzy</span><span>C++</span><span>Docker</span><span>RL</span></div>
       <div class="actions">
         <a class="btn" href="https://github.com/fyassine/Human-Robot-Interaction" data-track="code:safety">Code ↗</a>
-        <a class="btn ghost" href="https://github.com/fyassine/Human-Robot-Interaction/blob/main/docs/poster.pdf" data-track="poster:safety">Poster ↗</a>
+        <a class="btn ghost" href="docs/hri-report.pdf" data-track="report:safety">Report ↗</a>
+        <a class="btn ghost" href="docs/hri-poster.pdf" data-track="poster:safety">Poster ↗</a>
         <a class="btn ghost" href="robotics/#safety" data-track="details:safety">Details →</a>
       </div>
     </div>
@@ -110,7 +112,7 @@
   <div role="tabpanel" id="ml" aria-labelledby="t-ml">
 
   <article class="row ml" id="alzheimers" data-project="alzheimers">
-    <figure class="fig white" data-modes data-simple-src="media/ad-thesis-simple.mp4" data-simple-poster="media/ad-thesis-simple-poster.webp" data-simple-aria="Four-step explainer: brain scan activity over time, synchronized brain network map, weakening connections across three visits, and a bar chart comparing 0.878 AUC for the change-over-time model against 0.667 AUC for Brain-TokenGT." data-simple-cap="scan → network → visits → prediction" data-simple-note="real public MRI · illustrative decline" data-detailed-src="media/ad-thesis.mp4" data-detailed-poster="media/ad-thesis-poster.webp" data-detailed-aria="Animation: a real MRI slice zooms into voxels, a voxel&#x27;s BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk" data-detailed-cap="real: public MRI/fMRI sample, 200-region graph" data-detailed-note="illustrative: visit-to-visit decline, model boxes">
+    <figure class="fig white" data-modes data-simple-src="media/ad-thesis-simple.mp4" data-simple-poster="media/ad-thesis-simple-poster.webp" data-simple-aria="Animated overview of early Alzheimer&#x27;s prediction: silent brain changes years before symptoms, AI tracking how brain connections fade across follow-up visits, and stronger early detection with a 14x smaller model." data-simple-cap="problem → tracking visits → impact" data-simple-note="real public MRI · illustrative decline" data-detailed-src="media/ad-thesis.mp4" data-detailed-poster="media/ad-thesis-poster.webp" data-detailed-aria="Animation: a real MRI slice zooms into voxels, a voxel&#x27;s BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk" data-detailed-cap="real: public MRI/fMRI sample, 200-region graph" data-detailed-note="illustrative: visit-to-visit decline, model boxes">
       <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
       <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
       <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
@@ -122,7 +124,7 @@
     <div class="txt">
       <p class="where mono"><span class="n">03</span><span>M.Sc. thesis · LMU Klinikum · 2025 – 26</span></p>
       <h2>Early Alzheimer's prediction</h2>
-      <p class="lede" data-simple="Predicts early Alzheimer&#x27;s conversion by tracking how &lt;em&gt;brain connections weaken across follow-up scans&lt;/em&gt;, reaching 0.878 AUC with 14× fewer parameters." data-detailed="How a patient&#x27;s brain network &lt;em&gt;changes between visits&lt;/em&gt; predicts conversion to Alzheimer&#x27;s better than a state-of-the-art graph transformer.">How a patient's brain network <em>changes between visits</em> predicts conversion to Alzheimer's better than a state-of-the-art graph transformer.</p>
+      <p class="lede" data-simple="Alzheimer&#x27;s begins quietly in the brain years before memory loss appears. By tracking how brain connections fade across follow-up visits instead of looking at one snapshot, this AI &lt;em&gt;outperforms leading methods with a 14× smaller model&lt;/em&gt;." data-detailed="How a patient&#x27;s brain network &lt;em&gt;changes between visits&lt;/em&gt; predicts conversion to Alzheimer&#x27;s better than a state-of-the-art graph transformer.">How a patient's brain network <em>changes between visits</em> predicts conversion to Alzheimer's better than a state-of-the-art graph transformer.</p>
       <div class="nums">
         <div><b>0.878</b><span>test AUC, 4 seeds (±0.026)</span></div>
         <div><b>+0.21</b><span>AUC over Brain-TokenGT</span></div>
@@ -131,13 +133,14 @@
       <div class="stack"><span>PyTorch</span><span>graph ML</span><span>LSTM</span><span>survival analysis</span><span>FastAPI</span></div>
       <div class="actions">
         <a class="btn" href="https://github.com/fyassine/ad-early-detection" data-track="code:alzheimers">Code ↗</a>
+        <a class="btn ghost" href="docs/ad-thesis.pdf" data-track="thesis:alzheimers">Thesis ↗</a>
         <a class="btn ghost" href="ml/#thesis" data-track="details:alzheimers">Details →</a>
       </div>
     </div>
   </article>
 
   <article class="row flip ml" id="recurrsens" data-project="recurrsens">
-    <figure class="fig white" data-modes data-simple-src="media/recurrsens-simple.mp4" data-simple-poster="media/recurrsens-simple-poster.webp" data-simple-aria="Simplified explainer of RecurrSens: a patient holds a steady &#x27;ahhh&#x27; sound into a phone, comparing a steady typical voice against breathy vocal-cord paresis, followed by real model highlight maps (pre-op P = 0.92, day 2 P = 0.99) and 0.938 ROC-AUC on 836 unseen speakers." data-simple-cap="phone voice → sound picture → AI highlight" data-simple-note="real model outputs · illustrative voice" data-detailed-src="media/recurrsens.mp4" data-detailed-poster="media/recurrsens-poster.webp" data-detailed-aria="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score" data-detailed-cap="voice → spectrogram → score → Grad-CAM" data-detailed-note="real model outputs · illustrative voice">
+    <figure class="fig white" data-modes data-simple-src="media/recurrsens-simple.mp4" data-simple-poster="media/recurrsens-simple-poster.webp" data-simple-aria="Three-part explainer showing how a quick phone recording checks for vocal-cord nerve damage after throat surgery, converts a steady &#x27;ahhh&#x27; into a sound map, and uses real AI model highlights tested on 836 people to show doctors the exact clue." data-simple-cap="problem → phone recording → AI proof" data-simple-note="real model outputs · illustrative voice" data-detailed-src="media/recurrsens.mp4" data-detailed-poster="media/recurrsens-poster.webp" data-detailed-aria="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score" data-detailed-cap="voice → spectrogram → score → Grad-CAM" data-detailed-note="real model outputs · illustrative voice">
       <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
       <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
       <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
@@ -149,7 +152,7 @@
     <div class="txt">
       <p class="where mono"><span class="n">04</span><span>Klinikum rechts der Isar, TUM · 2026</span></p>
       <h2>RecurrSens</h2>
-      <p class="lede" data-simple="Screens for vocal-cord nerve injury from a quick &#x27;ahhh&#x27; on a patient&#x27;s phone, and &lt;em&gt;highlights the exact sound patterns&lt;/em&gt; behind each flag so clinicians can verify it." data-detailed="Patients record from their own phone; a model detects vocal-cord paresis and &lt;em&gt;shows clinicians why&lt;/em&gt;.">Patients record from their own phone; a model detects vocal-cord paresis and <em>shows clinicians why</em>.</p>
+      <p class="lede" data-simple="Checking for vocal-cord nerve damage after throat surgery usually requires a hospital exam. This app lets patients record a quick &#x27;ahhh&#x27; on their phone, &lt;em&gt;flagging nerve damage and showing doctors the exact clue across 836 people tested&lt;/em&gt;." data-detailed="Patients record from their own phone; a model detects vocal-cord paresis and &lt;em&gt;shows clinicians why&lt;/em&gt;.">Patients record from their own phone; a model detects vocal-cord paresis and <em>shows clinicians why</em>.</p>
       <div class="nums">
         <div><b>0.938</b><span>ROC-AUC on held-out speakers</span></div>
         <div><b>0.88</b><span>sensitivity (0.82 specificity)</span></div>
@@ -168,7 +171,7 @@
   <div role="tabpanel" id="vision" aria-labelledby="t-vision">
 
   <article class="row" id="face" data-project="face">
-    <figure class="fig white" data-modes data-simple-src="media/face-simple.mp4" data-simple-poster="media/face-simple-poster.webp" data-simple-aria="Simplified 3D face reconstruction explainer: a noisy depth camera scan is fitted coarse-to-fine with a 3D face model across alignment, shape and colour stages, producing clean textured 3D face meshes overlaid on two subjects&#x27; frames." data-simple-cap="raw scan → 3D model fit → textured mesh" data-simple-note="real pipeline outputs" data-detailed-src="media/face.mp4" data-detailed-poster="media/face-poster.webp" data-detailed-aria="Animation: a RealSense colour frame and its noisy back-projected depth, dlib&#x27;s 68 landmarks with the jaw dropped, the Basel Face Model aligned by Procrustes, then fitted sparse, dense and with texture as the cost falls, geometric and photometric error shrinking at each stage, the model rendered back onto two people&#x27;s video frames, and a closing sketch of expression transfer" data-detailed-cap="frame → depth → landmarks → fit → error → why" data-detailed-note="real outputs · illustrative why">
+    <figure class="fig white" data-modes data-simple-src="media/face-simple.mp4" data-simple-poster="media/face-simple-poster.webp" data-simple-aria="Three-step visual showing how a bumpy 3D camera scan is cleaned up into a lifelike 3D face for two people" data-simple-cap="problem → 3D cleanup → lifelike result" data-simple-note="real pipeline outputs" data-detailed-src="media/face.mp4" data-detailed-poster="media/face-poster.webp" data-detailed-aria="Animation: a RealSense colour frame and its noisy back-projected depth, dlib&#x27;s 68 landmarks with the jaw dropped, the Basel Face Model aligned by Procrustes, then fitted sparse, dense and with texture as the cost falls, geometric and photometric error shrinking at each stage, the model rendered back onto two people&#x27;s video frames, and a closing sketch of expression transfer" data-detailed-cap="frame → depth → landmarks → fit → error → why" data-detailed-note="real outputs · illustrative why">
       <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
       <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
       <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
@@ -180,7 +183,7 @@
     <div class="txt">
       <p class="where mono"><span class="n">05</span><span>3D Scanning &amp; Motion Capture, TUM · 2024 – 25</span></p>
       <h2>3D face reconstruction</h2>
-      <p class="lede" data-simple="Turns noisy depth-camera scans into &lt;em&gt;clean, textured 3D face meshes&lt;/em&gt; by adapting a 3D face model to match shape, expression and colour." data-detailed="Noisy, incomplete RealSense depth turned into &lt;em&gt;clean, textured face meshes&lt;/em&gt; by fitting a parametric model coarse-to-fine.">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
+      <p class="lede" data-simple="Everyday 3D cameras capture bumpy, incomplete scans of a person&#x27;s face. Our software reshapes a 3D face model to match each person&#x27;s exact look and expression, producing &lt;em&gt;lifelike 3D faces ready for digital avatars, tracking, or animation&lt;/em&gt;." data-detailed="Noisy, incomplete RealSense depth turned into &lt;em&gt;clean, textured face meshes&lt;/em&gt; by fitting a parametric model coarse-to-fine.">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
       <div class="nums">
         <div><b>3</b><span>optimization stages, coarse → fine</span></div>
         <div><b>RGB-D</b><span>Intel RealSense video input</span></div>
@@ -189,6 +192,7 @@
       <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
       <div class="actions">
         <a class="btn" href="https://github.com/fyassine/3d-face-reconstruction" data-track="code:face">Code ↗</a>
+        <a class="btn ghost" href="docs/face-paper.pdf" data-track="paper:face">Paper ↗</a>
         <a class="btn ghost" href="vision/#face" data-track="details:face">Details →</a>
       </div>
     </div>

@@ -12,19 +12,17 @@ Data sources & honesty (Real vs. Illustrative)
 REAL (public data, cached in /tmp/ad-viz/cache.npz; no patient / ADNI / DELCODE imaging):
   * MNI152 T1 template axial brain MRI slice & brain mask outline (2 mm, MNI/ICBM license).
   * Schaefer 2018 200-region cortical parcellation centroids & Yeo 7-network labels.
-  * Public nilearn development fMRI sample (OpenNeuro ds000228, CC0) for real parcel coordinates
-    and resting/task correlation structure.
-  * Model-level thesis test metrics: 0.878 ROC-AUC, +0.21 over Brain-TokenGT baseline (0.667),
-    14x fewer parameters. No per-patient risk score is ever shown.
+  * Public nilearn development fMRI sample (OpenNeuro ds000228, CC0) for real parcel coordinates.
+  * Model-level thesis outcomes: outperforms leading AI methods on early conversion prediction
+    while using a 14x smaller model (14x fewer parameters). No per-patient risk score is ever shown.
 
 ILLUSTRATIVE:
-  * Scene 1 activity waves are smooth stylized BOLD-like curves synchronized for two linked
-    regions and out-of-phase for an unlinked region to make temporal synchrony legible at
-    thumbnail size.
-  * Scene 2 subsamples ~20 representative Schaefer centroids and draws a clean sparse network
-    for visual clarity.
-  * Scene 3 progressive visit-to-visit weakening of key connections (warm red #ff4f1a) is
-    illustrative of early default-mode disconnection across visits.
+  * Scene 1 silent-phase timeline and gentle regional change cues on the MNI152 MRI illustrate
+    that Alzheimer's brain changes begin years before memory symptoms appear.
+  * Scene 2 subsamples 20 representative Schaefer centroids and illustrates progressive
+    visit-to-visit fading of key connections (warm red #ff4f1a) across follow-up visits.
+  * Scene 3 summarizes the two thesis outcomes side-by-side with schematic visuals (the 14x
+    area comparison is geometrically proportional to 14x fewer parameters).
 """
 import argparse
 import multiprocessing as mp
@@ -49,17 +47,18 @@ RULE = (217, 214, 206)
 ACC = (43, 75, 255)       # ML blue accent
 ACC_SOFT = (214, 222, 255)
 RED = (255, 79, 26)       # #ff4f1a warm red, ONLY for weakening/declining links
+RED_SOFT = (255, 234, 227)
 
-# 4 scenes, ~15.2 s total
-DUR = [3.6, 3.6, 4.2, 3.8]
+# 3 scenes (Problem -> Solution -> Impact), 12.4 s total
+DUR = [3.6, 4.8, 4.0]
 B = [0.0]
 for _d in DUR:
     B.append(B[-1] + _d)
 TOTAL = B[-1]
 FADE = 0.32               # sequential full-frame fade to/from white
 
-# Most informative frame for poster: Scene 3 full reveal (3 visits side-by-side)
-POSTER_T = B[2] + 3.45
+# Most informative frame for poster: Scene 2 full reveal (3 visits side-by-side)
+POSTER_T = B[1] + 3.95
 
 
 def ease(x):
@@ -434,191 +433,80 @@ def map_nodes(nodes_uv, cx, cy, rx, ry):
 
 
 # ------------------------------------------------------------------ Scene 1
-def _wave_val(kind, s):
-    """Smooth stylized brain activity waves in [-1, 1] over normalized time s in [0, 1]."""
-    if kind == 'A':
-        return (
-            0.55 * np.sin(2 * np.pi * 2.0 * s - 0.4)
-            + 0.30 * np.sin(2 * np.pi * 3.3 * s + 0.5)
-            + 0.15 * np.cos(2 * np.pi * 1.1 * s)
-        )
-    if kind == 'B':
-        # Tightly in sync with A (slight natural variation)
-        return (
-            0.52 * np.sin(2 * np.pi * 2.0 * s - 0.34)
-            + 0.31 * np.sin(2 * np.pi * 3.3 * s + 0.56)
-            + 0.14 * np.cos(2 * np.pi * 1.1 * s + 0.15)
-        )
-    # Region C: independent rhythm
-    return (
-        0.52 * np.cos(2 * np.pi * 1.55 * s + 1.1)
-        - 0.32 * np.sin(2 * np.pi * 2.85 * s - 0.7)
-        + 0.14 * np.sin(2 * np.pi * 0.9 * s + 2.0)
-    )
-
-
 def scene1(cv, t):
     D = get_data()
-    cv.tag('1 · brain scan')
-    cv.note('real public MRI' if D['has_real'] else 'illustrative')
-    cv.caption('Brain scans track which regions work together over time.')
+    cv.tag('1 · the problem')
+    cv.note('real public MRI · illustrative' if D['has_real'] else 'illustrative')
+    cv.caption("Alzheimer's begins quietly in the brain years before symptoms appear.")
 
     # Left: real axial MNI152 MRI slice
     mri = D['mri_img']
     mw_src, mh_src = mri.size
-    box_h = 560.0
+    box_h = 528.0
     box_w = box_h * (mw_src / mh_src)
-    mx0 = 78.0 + (440.0 - box_w) / 2.0
-    my0 = 190.0
+    mx0 = 76.0 + (440.0 - box_w) / 2.0
+    my0 = 194.0
     cv.image(mri, mx0, my0, box_w, box_h)
 
     # Subtle anatomy orientation cues (front / back)
     cv.text(mx0 + box_w / 2, my0 - 24, 'front', kind='mono', size=28, col=MUTED, anchor='mm')
     cv.text(mx0 + box_w / 2, my0 + box_h + 28, 'back', kind='mono', size=28, col=MUTED, anchor='mm')
 
-    # Time sweep along waves
-    sweep = seg(t, 0.25, 2.95)
-    # Instantaneous wave values drive soft pulsing on the MRI
-    s_now = 0.08 + 0.88 * sweep
+    # Subtle quiet-change indicators over vulnerable frontal & posterior midline regions
+    p_quiet = seg(t, 0.45, 2.20)
+    if p_quiet > 0.01:
+        pA = (mx0 + 0.44 * box_w, my0 + 0.25 * box_h)
+        pB = (mx0 + 0.54 * box_w, my0 + 0.70 * box_h)
+        cv.dashed_line(pA, pB, col=RED, w=2.4, dash=9, gap=8, a=0.55 * p_quiet)
+        pulse = 0.5 + 0.5 * np.sin(2 * np.pi * t * 1.05)
+        for px, py in (pA, pB):
+            cv.circle(px, py, 18.0 + 13.0 * pulse, fill=None, outline=RED, lw=2.4, a=(0.25 + 0.45 * pulse) * p_quiet)
+            cv.circle(px, py, 10.0, fill=RED, outline=WHITE, lw=2.2, a=0.90 * p_quiet)
 
-    for name, fx, fy, col in D['mri_markers']:
-        px = mx0 + fx * box_w
-        py = my0 + fy * box_h
-        val = float(_wave_val(name, s_now))
-        pulse = 0.5 + 0.5 * np.clip(val, -1.0, 1.0)
-        # Soft outer pulse ring
-        ring_r = 22.0 + 14.0 * pulse
-        cv.circle(px, py, ring_r, fill=None, outline=col, lw=2.5, a=0.25 + 0.55 * pulse)
-        # Core region dot
-        cv.circle(px, py, 18.0, fill=col, outline=WHITE, lw=2.5, a=0.95)
-        cv.text(px, py + 1, name, kind='mono', size=28, col=WHITE, anchor='mm')
+    # Right: clean silent-phase timeline ("years before symptoms")
+    tx0, tx1 = 590.0, 1190.0
+    tw = tx1 - tx0
+    ty = 382.0
 
-    # Right: synchronized activity waves
-    wx0, wx1 = 595.0, 1175.0
-    ww = wx1 - wx0
-    cv.text(wx0, 146, 'region activity over time', kind='mono', size=28, col=MUTED, anchor='la')
+    # Prominent pill header
+    p_hdr = seg(t, 0.20, 0.75)
+    if p_hdr > 0.01:
+        pill = 'years before symptoms'
+        pw = cv.text_w(pill, 'mono', 28) + 34
+        cv.rect(tx0, 212, pw, 48, outline=RED, fill=RED_SOFT, lw=2.0, a=p_hdr, r=8)
+        cv.text(tx0 + pw / 2, 236, pill, kind='mono', size=28, col=RED, a=p_hdr, anchor='mm')
 
-    tracks = [
-        ('A', 'Region A', ACC, 290.0),
-        ('B', 'Region B', ACC, 472.0),
-        ('C', 'Region C', MUTED, 668.0),
-    ]
-    n_pts = 180
-    xs_grid = np.linspace(0.0, 1.0, n_pts)
-    cur_n = max(2, int(round(s_now * (n_pts - 1))) + 1)
+    # Full timeline track background
+    cv.rect(tx0, ty - 10, tw, 20, outline=RULE, fill=WELL, lw=1.8, r=10)
 
-    for key, label, col, cy in tracks:
-        # Subtle baseline
-        cv.rect(wx0, cy - 54, ww, 108, outline=RULE, fill=PAPER, lw=1.6, r=8)
-        cv.dashed_line((wx0 + 12, cy), (wx1 - 12, cy), col=RULE, w=1.4, dash=6, gap=6)
-        # Track label cleanly above top-left of box
-        cv.text(wx0, cy - 64, label, kind='mono', size=28, col=col, anchor='ls')
+    # Silent brain changes segment sweeping across the left ~68% of the timeline
+    x_sym = tx0 + 0.68 * tw
+    p_bar = seg(t, 0.40, 2.05)
+    bar_w = (x_sym - tx0) * p_bar
+    if bar_w > 4:
+        cv.rect(tx0, ty - 10, bar_w, 20, outline=None, fill=RED, r=10)
 
-        # Wave polyline up to current sweep
-        ys_vals = _wave_val(key, xs_grid[:cur_n])
-        pts = [(wx0 + 18 + (ww - 36) * float(xs_grid[i]), cy - 38.0 * float(ys_vals[i])) for i in range(cur_n)]
-        cv.line(pts, col=col, w=4.0)
-        # Leading dot
-        lx, ly = pts[-1]
-        cv.circle(lx, ly, 7.5, fill=col, outline=WHITE, lw=2.0)
+    p_lbl = seg(t, 0.55, 1.15)
+    if p_lbl > 0.01:
+        cv.text(tx0, ty - 34, 'silent brain changes', kind='mono', size=28, col=RED, a=p_lbl, anchor='ls')
 
-    # Sync bracket connecting Region A and Region B once waves have drawn past halfway
-    sync_a = seg(t, 1.45, 2.05)
-    if sync_a > 0.01:
-        bx = wx1 + 14
-        cv.line([(bx, 290), (bx + 14, 290), (bx + 14, 472), (bx, 472)], col=ACC, w=3.0, a=sync_a)
-        # Crisp pill badge cleanly above Track A box
-        pill_txt = 'in sync'
-        pw = cv.text_w(pill_txt, 'mono', 28) + 26
-        cv.rect(wx1 - pw, 290 - 98, pw, 38, outline=ACC, fill=ACC_SOFT, lw=2.0, a=sync_a, r=6)
-        cv.text(wx1 - pw / 2, 290 - 79, pill_txt, kind='mono', size=28, col=ACC, a=sync_a, anchor='mm')
+    # Symptoms milestone marker
+    p_sym = seg(t, 1.65, 2.25)
+    if p_sym > 0.01:
+        cv.dashed_line((x_sym, ty - 28), (x_sym, ty + 50), col=MUTED, w=2.0, dash=6, gap=6, a=p_sym)
+        cv.circle(x_sym, ty, 12.0, fill=WHITE, outline=INK, lw=3.0, a=p_sym)
+        cv.text(x_sym, ty + 76, 'symptoms', kind='mono', size=28, col=INK, a=p_sym, anchor='mm')
 
-        cv.text(wx1, 668 - 64, 'out of sync', kind='mono', size=28, col=MUTED, a=sync_a, anchor='rs')
-
-    # Time axis arrow below Track C
-    cv.arrow_head(wx0, 756, wx1, 756, col=MUTED, w=2.2, head=12)
-    cv.text(wx1, 782, 'time', kind='mono', size=28, col=MUTED, anchor='ra')
+    # Plain-English editorial callout card
+    p_card = seg(t, 1.15, 1.85)
+    if p_card > 0.01:
+        cv.rect(tx0, 528, tw, 166, outline=RULE, fill=PAPER, lw=2.0, a=p_card, r=10)
+        cv.rect(tx0 + 22, 558, 6, 106, outline=None, fill=RED, a=p_card, r=3)
+        cv.text(tx0 + 50, 586, 'Brain networks start fading early', kind='sans', size=31, col=INK, a=p_card, anchor='lm')
+        cv.text(tx0 + 50, 638, 'Long before memory loss is obvious', kind='sans', size=29, col=MUTED, a=p_card, anchor='lm')
 
 
 # ------------------------------------------------------------------ Scene 2
-def scene2(cv, t):
-    D = get_data()
-    cv.tag('2 · brain network')
-    cv.note('real sample · illustrative')
-    cv.caption("Regions that stay in sync form a map of the brain's network.")
-
-    cx, cy = 505.0, 480.0
-    rx, ry = 315.0, 315.0
-    draw_brain_outline(cv, cx, cy, rx, ry, D['outline'])
-    pts = map_nodes(D['nodes_uv'], cx, cy, rx, ry)
-    is_core = D['is_core']
-
-    # 1. Background edges draw in smoothly
-    bg_prog = seg(t, 0.55, 1.65)
-    if bg_prog > 0.01:
-        for idx, (i, j) in enumerate(D['bg_edges']):
-            e_p = seg(t, 0.55 + 0.05 * idx, 1.15 + 0.05 * idx)
-            if e_p <= 0.01:
-                continue
-            x0, y0 = pts[i]
-            x1, y1 = pts[j]
-            cv.line([(x0, y0), (x0 + (x1 - x0) * e_p, y0 + (y1 - y0) * e_p)], col=RULE, w=2.2)
-
-    # 2. Core synchronized edges draw in smoothly in ML blue
-    for idx, (i, j, wgt) in enumerate(D['core_edges']):
-        e_p = seg(t, 0.95 + 0.08 * idx, 1.65 + 0.08 * idx)
-        if e_p <= 0.01:
-            continue
-        x0, y0 = pts[i]
-        x1, y1 = pts[j]
-        xe = x0 + (x1 - x0) * e_p
-        ye = y0 + (y1 - y0) * e_p
-        # Subtle pulse once full network is formed
-        pulse = 0.0
-        if t > 2.2:
-            pulse = 0.5 + 0.5 * np.sin(2 * np.pi * (t - 2.2) * 1.1 - idx * 0.35)
-        lw = 3.2 + 2.0 * wgt + 0.8 * pulse
-        cv.line([(x0, y0), (xe, ye)], col=ACC, w=lw, a=0.88)
-
-    # 3. Nodes appear cleanly (background first, then core blue nodes)
-    node_p = seg(t, 0.25, 0.85)
-    for i, (x, y) in enumerate(pts):
-        if is_core[i]:
-            continue
-        r = 7.5 * node_p
-        if r > 0.5:
-            cv.circle(x, y, r, fill=LIGHT_MUTED, outline=WHITE, lw=2.0)
-
-    core_p = seg(t, 0.40, 1.00)
-    for i, (x, y) in enumerate(pts):
-        if not is_core[i]:
-            continue
-        r = 12.5 * core_p
-        if r > 0.5:
-            cv.circle(x, y, r, fill=ACC, outline=WHITE, lw=2.5)
-
-    # Right-side clean editorial legend (plenty of whitespace)
-    lx = 875.0
-    leg_a = seg(t, 1.35, 1.95)
-    if leg_a > 0.01:
-        cv.rect(lx, 310, 345, 310, outline=RULE, fill=PAPER, lw=2.0, a=leg_a, r=10)
-        cv.text(lx + 28, 355, 'network map', kind='mono', size=28, col=MUTED, a=leg_a, anchor='lm')
-        cv.line([(lx + 28, 384), (lx + 317, 384)], col=RULE, w=1.6, a=leg_a)
-
-        # Item 1: core region
-        cv.circle(lx + 46, 434, 11, fill=ACC, outline=WHITE, lw=2.0, a=leg_a)
-        cv.text(lx + 78, 434, 'key region', kind='sans', size=29, col=INK, a=leg_a, anchor='lm')
-
-        # Item 2: synced link
-        cv.line([(lx + 30, 500), (lx + 62, 500)], col=ACC, w=4.5, a=leg_a)
-        cv.text(lx + 78, 500, 'in-sync link', kind='sans', size=29, col=INK, a=leg_a, anchor='lm')
-
-        # Item 3: other regions
-        cv.circle(lx + 46, 566, 8, fill=LIGHT_MUTED, outline=WHITE, lw=1.8, a=leg_a)
-        cv.text(lx + 78, 566, 'other region', kind='sans', size=29, col=MUTED, a=leg_a, anchor='lm')
-
-
-# ------------------------------------------------------------------ Scene 3
 def _draw_visit_panel(cv, x0, y0, pw, ph, title, subtitle, sub_col, visit_stage, reveal, D):
     """Draw one visit panel (visit_stage in {0, 1, 2})."""
     if reveal <= 0.01:
@@ -640,8 +528,7 @@ def _draw_visit_panel(cv, x0, y0, pw, ph, title, subtitle, sub_col, visit_stage,
     for i, j in D['bg_edges']:
         cv.line([pts[i], pts[j]], col=RULE, w=1.5)
 
-    # Which core edges weaken at visit 2 and visit 3 (long-range front-back & cross-hemi)
-    # core_edges has 14 edges: indices 2,3,4,5,6,7,12,13 are the long-range / parietal links
+    # Which core edges fade at visit 2 and visit 3 (long-range front-back & cross-hemi)
     weaken_v2 = {2, 3, 4, 5, 12, 13}
     broken_v3 = {2, 3, 4, 5, 6, 7, 12, 13}
 
@@ -651,18 +538,15 @@ def _draw_visit_panel(cv, x0, y0, pw, ph, title, subtitle, sub_col, visit_stage,
             cv.line([p0, p1], col=ACC, w=3.2 + 1.2 * wgt, a=0.90)
         elif visit_stage == 1:
             if idx in weaken_v2:
-                # Morph from blue to warm red and thin slightly as panel reveals
                 c = lerp_col(ACC, RED, reveal)
-                lw = (3.4 - 0.8 * reveal)
+                lw = 3.4 - 0.8 * reveal
                 cv.line([p0, p1], col=c, w=lw, a=0.88)
             else:
                 cv.line([p0, p1], col=ACC, w=3.0 + 1.0 * wgt, a=0.85)
         else:
             if idx in broken_v3:
-                # Dashed warm red weakening/lost links
                 cv.dashed_line(p0, p1, col=RED, w=2.6, dash=8, gap=8, a=0.85 * reveal + 0.15)
             else:
-                # Remaining intact links slightly muted blue
                 cv.line([p0, p1], col=ACC, w=2.8, a=0.65)
 
     # Nodes
@@ -685,118 +569,121 @@ def _draw_visit_panel(cv, x0, y0, pw, ph, title, subtitle, sub_col, visit_stage,
                 cv.circle(x, y, 7.0, fill=ACC, outline=WHITE, lw=1.8)
 
 
-def scene3(cv, t):
+def scene2(cv, t):
     D = get_data()
-    cv.tag('3 · across visits')
+    cv.tag('2 · the solution')
     cv.note('illustrative')
-    cv.caption('Tracking how connections weaken across visits reveals early decline.')
+    cv.caption('Instead of one snapshot, our AI tracks how brain connections fade across visits.')
 
     pw, ph = 354.0, 520.0
     gap = 52.0
     x0 = (W - (3 * pw + 2 * gap)) / 2.0
     y0 = 152.0
 
-    r1 = seg(t, 0.25, 0.85)
-    r2 = seg(t, 1.10, 1.95)
-    r3 = seg(t, 2.05, 2.95)
+    r1 = seg(t, 0.25, 1.00)
+    r2 = seg(t, 1.25, 2.25)
+    r3 = seg(t, 2.45, 3.45)
 
     _draw_visit_panel(cv, x0, y0, pw, ph, 'Visit 1', 'intact', ACC, 0, r1, D)
     if r2 > 0.01:
         ax = x0 + pw + 10
         cv.arrow_head(ax, y0 + ph / 2, ax + gap - 20, y0 + ph / 2, col=MUTED, w=3.2, head=13, a=r2)
-        _draw_visit_panel(cv, x0 + pw + gap, y0, pw, ph, 'Visit 2', 'weakening', RED, 1, r2, D)
+        _draw_visit_panel(cv, x0 + pw + gap, y0, pw, ph, 'Visit 2', 'fading', RED, 1, r2, D)
     if r3 > 0.01:
         ax = x0 + 2 * pw + gap + 10
         cv.arrow_head(ax, y0 + ph / 2, ax + gap - 20, y0 + ph / 2, col=MUTED, w=3.2, head=13, a=r3)
         _draw_visit_panel(cv, x0 + 2 * (pw + gap), y0, pw, ph, 'Visit 3', 'links lost', RED, 2, r3, D)
 
     # Compact bottom legend bar above caption
-    leg_a = seg(t, 1.40, 2.00)
+    leg_a = seg(t, 1.50, 2.15)
     if leg_a > 0.01:
         ly = 744.0
-        # Blue solid line: strong link
-        cv.line([(330, ly), (382, ly)], col=ACC, w=4.5, a=leg_a)
-        cv.text(398, ly, 'strong link', kind='mono', size=28, col=INK, a=leg_a, anchor='lm')
-        # Warm red dashed line: weakening / lost
-        cv.dashed_line((648, ly), (700, ly), col=RED, w=3.5, dash=9, gap=7, a=leg_a)
-        cv.text(716, ly, 'weakening / lost', kind='mono', size=28, col=RED, a=leg_a, anchor='lm')
+        cv.line([(345, ly), (397, ly)], col=ACC, w=4.5, a=leg_a)
+        cv.text(413, ly, 'strong link', kind='mono', size=28, col=INK, a=leg_a, anchor='lm')
+        cv.dashed_line((663, ly), (715, ly), col=RED, w=3.5, dash=9, gap=7, a=leg_a)
+        cv.text(731, ly, 'fading / lost', kind='mono', size=28, col=RED, a=leg_a, anchor='lm')
 
 
-# ------------------------------------------------------------------ Scene 4
-def scene4(cv, t):
-    cv.tag('4 · early prediction')
+# ------------------------------------------------------------------ Scene 3
+def scene3(cv, t):
+    cv.tag('3 · the impact')
     cv.note('illustrative')
-    cv.caption('Modeling change between visits reaches 0.878 AUC (+0.21 over baseline).')
+    cv.caption('Watching change over time spots early decline better—with a 14x smaller model.')
 
-    # Clean horizontal bar comparison on an honest 0.0 .. 1.0 ROC-AUC scale
-    bx0 = 110.0
-    bw = 860.0        # x = 110..970 represents 0.00..1.00
-    y_top = 232.0
-    y_bot = 640.0
+    cw, ch = 540.0, 530.0
+    gap = 48.0
+    y0 = 192.0
+    x_left = (W - (2 * cw + gap)) / 2.0
+    x_right = x_left + cw + gap
 
-    cv.text(bx0, 162, 'early conversion prediction (test ROC-AUC)', kind='mono', size=28, col=MUTED, anchor='la')
+    # ---- Left Card: Stronger early detection ----
+    p1 = seg(t, 0.25, 1.00)
+    v1 = seg(t, 0.45, 1.50)
+    if p1 > 0.01:
+        cx1 = x_left + cw / 2.0
+        cv.rect(x_left, y0, cw, ch, outline=RULE, fill=PAPER, lw=2.2, a=p1, r=12)
+        cv.rect(x_left + 28, y0, cw - 56, 6, outline=None, fill=ACC, a=p1, r=3)
 
-    # Baseline axis & 0.50 chance reference line
-    cv.line([(bx0, y_top - 14), (bx0, y_bot)], col=RULE, w=2.2)
-    cv.line([(bx0, y_bot), (bx0 + bw, y_bot)], col=RULE, w=2.2)
+        # Visual motif: 3 follow-up visits feeding into an early-detection check badge
+        vy = 352.0
+        cv.text(x_left + 190, 276, 'across visits', kind='mono', size=28, col=MUTED, a=p1, anchor='mm')
 
-    x_chance = bx0 + 0.50 * bw
-    cv.dashed_line((x_chance, y_top - 14), (x_chance, y_bot), col=RULE, w=2.0, dash=8, gap=8)
-    cv.text(bx0, y_bot + 26, '0.0', kind='mono', size=28, col=MUTED, anchor='ma')
-    cv.text(x_chance, y_bot + 26, '0.50 chance', kind='mono', size=28, col=MUTED, anchor='ma')
-    cv.text(bx0 + bw, y_bot + 26, '1.0', kind='mono', size=28, col=MUTED, anchor='ma')
+        n_xs = [x_left + 96, x_left + 190, x_left + 284]
+        n_cols = [ACC, lerp_col(ACC, RED, 0.55), RED]
+        for idx, (nx, col) in enumerate(zip(n_xs, n_cols)):
+            np_a = seg(t, 0.45 + 0.18 * idx, 0.85 + 0.18 * idx)
+            if np_a <= 0.01:
+                continue
+            if idx > 0:
+                cv.arrow_head(n_xs[idx - 1] + 24, vy, nx - 24, vy, col=MUTED, w=2.8, head=10, a=np_a)
+            cv.circle(nx, vy, 19.0, fill=col, outline=WHITE, lw=2.5, a=np_a)
 
-    # Bar animations
-    p_base = seg(t, 0.35, 1.35)
-    p_ours = seg(t, 0.65, 1.75)
-    p_diff = seg(t, 1.75, 2.35)
+        # Arrow to check-circle
+        p_chk = seg(t, 1.00, 1.55)
+        if p_chk > 0.01:
+            cv.arrow_head(n_xs[-1] + 26, vy, x_left + 394, vy, col=ACC, w=3.2, head=12, a=p_chk)
+            bx = x_left + 444
+            cv.circle(bx, vy, 38.0, fill=ACC, outline=None, a=p_chk)
+            # Crisp white checkmark
+            cv.line([(bx - 16, vy + 2), (bx - 4, vy + 14), (bx + 18, vy - 12)], col=WHITE, w=5.2, a=p_chk)
 
-    # Bar 1: Change-over-time model (0.878 AUC)
-    y1 = 286.0
-    bh = 72.0
-    cv.text(bx0, y1 - 22, 'Change-over-time model', kind='sans', size=32, col=INK, anchor='ls')
-    w1 = 0.878 * bw * p_ours
-    if w1 > 1:
-        cv.rect(bx0, y1, w1, bh, fill=ACC, outline=None, r=6)
-    if p_ours > 0.15:
-        val1 = 0.878 * p_ours
-        cv.text(bx0 + w1 + 20, y1 + bh / 2, f'{val1:.3f} AUC', kind='mono', size=32, col=ACC, anchor='lm')
+        cv.line([(x_left + 36, 466), (x_left + cw - 36, 466)], col=RULE, w=1.6, a=p1)
 
-    # Bar 2: Brain-TokenGT baseline (0.667 AUC)
-    y2 = 524.0
-    cv.text(bx0, y2 - 22, 'Brain-TokenGT baseline', kind='sans', size=32, col=MUTED, anchor='ls')
-    w2 = 0.667 * bw * p_base
-    if w2 > 1:
-        cv.rect(bx0, y2, w2, bh, fill=LIGHT_MUTED, outline=None, r=6)
-    if p_base > 0.15:
-        val2 = 0.667 * p_base
-        cv.text(bx0 + w2 + 20, y2 + bh / 2, f'{val2:.3f} AUC', kind='mono', size=32, col=MUTED, anchor='lm')
+        cv.text(cx1, 534, 'Stronger early detection', kind='sans', size=38, col=INK, a=p1, anchor='mm')
+        cv.text(cx1, 606, 'Outperforms leading', kind='sans', size=29, col=MUTED, a=p1, anchor='mm')
+        cv.text(cx1, 648, 'AI methods', kind='sans', size=29, col=MUTED, a=p1, anchor='mm')
 
-    # +0.21 AUC callout spanning between 0.667 and 0.878
-    if p_diff > 0.01:
-        xa = bx0 + 0.667 * bw
-        xb = bx0 + 0.878 * bw
-        ym = 446.0
-        # Thin vertical guide lines from bar ends
-        cv.dashed_line((xa, ym - 10), (xa, y2 - 6), col=ACC, w=1.8, dash=6, gap=6, a=0.7 * p_diff)
-        cv.dashed_line((xb, y1 + bh + 6), (xb, ym + 10), col=ACC, w=1.8, dash=6, gap=6, a=0.7 * p_diff)
-        # Arrow from baseline tip to our tip
-        cv.arrow_head(xa + 4, ym, xb - 4, ym, col=ACC, w=3.2, head=13, a=p_diff)
-        # Clean pill label cleanly separated from both the blue bar and the arrow
-        txt = '+0.21 AUC'
-        tw = cv.text_w(txt, 'mono', 30) + 28
-        xm = (xa + xb) / 2.0
-        cv.rect(xm - tw / 2, ym - 58, tw, 42, outline=ACC, fill=ACC_SOFT, lw=2.0, a=p_diff, r=8)
-        cv.text(xm, ym - 37, txt, kind='mono', size=30, col=ACC, a=p_diff, anchor='mm')
+    # ---- Right Card: 14x smaller ----
+    p2 = seg(t, 1.05, 1.80)
+    v2 = seg(t, 1.25, 2.25)
+    if p2 > 0.01:
+        cx2 = x_right + cw / 2.0
+        cv.rect(x_right, y0, cw, ch, outline=RULE, fill=PAPER, lw=2.2, a=p2, r=12)
+        cv.rect(x_right + 28, y0, cw - 56, 6, outline=None, fill=ACC, a=p2, r=3)
 
-        # Secondary efficiency fact (real thesis number)
-        eff = '14× fewer parameters'
-        ew = cv.text_w(eff, 'mono', 28) + 32
-        cv.rect(bx0, 726, ew, 48, outline=RULE, fill=PAPER, lw=2.0, a=p_diff, r=8)
-        cv.text(bx0 + ew / 2, 750, eff, kind='mono', size=28, col=INK, a=p_diff, anchor='mm')
+        # Honest geometric 14x area comparison (196x112 = 21,952 vs 40x40 = 1,600 => 13.7x)
+        big_x, big_y, big_w, big_h = x_right + 62, 294.0, 196.0, 112.0
+        cv.rect(big_x, big_y, big_w, big_h, outline=MUTED, fill=WHITE, lw=2.2, a=p2, r=8)
+        cv.text(big_x + big_w / 2, big_y + big_h / 2, 'typical AI', kind='mono', size=28, col=MUTED, a=p2, anchor='mm')
+
+        if v2 > 0.01:
+            ay = big_y + big_h / 2
+            cv.arrow_head(big_x + big_w + 22, ay, big_x + big_w + 94, ay, col=ACC, w=3.5, head=13, a=v2)
+            # Compact solid blue square (40x40)
+            sq = 40.0
+            sx = big_x + big_w + 136
+            sy = ay - sq / 2
+            cv.rect(sx, sy, sq, sq, outline=None, fill=ACC, a=v2, r=6)
+            cv.text(sx + sq / 2, sy + sq + 32, 'ours', kind='mono', size=28, col=ACC, a=v2, anchor='mm')
+
+        cv.line([(x_right + 36, 466), (x_right + cw - 36, 466)], col=RULE, w=1.6, a=p2)
+
+        cv.text(cx2, 534, '14x smaller', kind='sans', size=44, col=ACC, a=p2, anchor='mm')
+        cv.text(cx2, 606, 'Lightweight, faster', kind='sans', size=29, col=MUTED, a=p2, anchor='mm')
+        cv.text(cx2, 648, 'to run in clinics', kind='sans', size=29, col=MUTED, a=p2, anchor='mm')
 
 
-SCENES = [scene1, scene2, scene3, scene4]
+SCENES = [scene1, scene2, scene3]
 WHITE_IMG = Image.new('RGB', (W, H), WHITE)
 
 
@@ -846,15 +733,13 @@ def main():
         out_dir = '/tmp/ad-simple-viz/out'
         os.makedirs(out_dir, exist_ok=True)
         samples = [
-            ('s1_mid', B[0] + 1.6),
+            ('s1_mid', B[0] + 1.5),
             ('s1_end', B[0] + 3.0),
             ('s1_fade', B[0] + DUR[0] - 0.16),
-            ('s2_mid', B[1] + 1.5),
-            ('s2_end', B[1] + 3.0),
-            ('s3_mid', B[2] + 1.8),
-            ('s3_end', B[2] + 3.45),
-            ('s4_mid', B[3] + 1.4),
-            ('s4_end', B[3] + 3.2),
+            ('s2_mid', B[1] + 2.0),
+            ('s2_end', B[1] + 3.95),
+            ('s3_mid', B[2] + 1.5),
+            ('s3_end', B[2] + 3.2),
             ('loop_seam', TOTAL - 0.02),
         ]
         for name, tg in samples:
