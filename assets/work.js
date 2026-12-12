@@ -201,7 +201,9 @@
   });
 
   /* ---------- Simplified / Detailed animation slider ---------- */
+  var modeToggled = false, modeBars = [];
   document.querySelectorAll("figure[data-modes]").forEach(function (fig) {
+    var bar = fig.querySelector(".mode-bar");
     var slider = fig.querySelector(".mode-slider");
     var btns = fig.querySelectorAll(".mode-lbl");
     var vid = fig.querySelector("video");
@@ -209,12 +211,43 @@
     var scope = fig.closest(".row, dialog.sheet");
     var lede = scope ? scope.querySelector(".lede[data-simple]") : null;
     if (!slider || !vid) return;
+    slider.value = "1";
+
+    if (bar) {
+      modeBars.push(bar);
+      var hint = document.createElement("span");
+      hint.className = "mode-hint";
+      hint.setAttribute("aria-hidden", "true");
+      hint.textContent = "← simpler";
+      hint.addEventListener("click", function () { apply(0, true); });
+      bar.appendChild(hint);
+      bar.classList.toggle("is-simple", +slider.value === 0);
+      var stopHint = function () { bar.classList.remove("hint"); };
+      bar.addEventListener("pointerenter", stopHint);
+      bar.addEventListener("focusin", stopHint);
+      if (!reduce) {
+        new IntersectionObserver(function (es, obs) {
+          if (es[0].isIntersecting) {
+            if (!modeToggled && +slider.value === 1 && !bar.dataset.hinted) {
+              bar.dataset.hinted = "1";
+              bar.classList.add("hint");
+            }
+            obs.disconnect();
+          }
+        }, { threshold: 0.45 }).observe(fig);
+      }
+    }
 
     function apply(mode, userTriggered) {
       var detailed = mode === 1;
       var k = detailed ? "detailed" : "simple";
       slider.value = String(mode);
       btns.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.val === mode)); });
+      if (bar) bar.classList.toggle("is-simple", !detailed);
+      if (userTriggered) {
+        modeToggled = true;
+        modeBars.forEach(function (mb) { mb.classList.remove("hint"); });
+      }
       var nextSrc = fig.dataset[k + "Src"];
       var nextPoster = fig.dataset[k + "Poster"];
       var nextAria = fig.dataset[k + "Aria"];
@@ -237,6 +270,9 @@
     slider.addEventListener("change", function () { apply(+slider.value, true); });
     btns.forEach(function (b) {
       b.addEventListener("click", function () { apply(+b.dataset.val, true); });
+    });
+    addEventListener("pageshow", function () {
+      if (!modeToggled) apply(1, false);
     });
   });
 

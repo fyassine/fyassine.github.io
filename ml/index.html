@@ -104,12 +104,12 @@
     <div class="figs">
       <figure class="fig white" data-modes data-simple-src="../media/recurrsens-simple.mp4" data-simple-poster="../media/recurrsens-simple-poster.webp" data-simple-aria="Simplified explainer of RecurrSens: a patient holds a steady &#x27;ahhh&#x27; sound into a phone, comparing a steady typical voice against breathy vocal-cord paresis, followed by real model highlight maps (pre-op P = 0.92, day 2 P = 0.99) and 0.938 ROC-AUC on 836 unseen speakers." data-simple-cap="A simplified walkthrough: a patient holds a steady &#x27;ahhh&#x27; into their phone, comparing typical and paretic voices, followed by real model highlight maps and 0.938 ROC-AUC on unseen speakers." data-detailed-src="../media/recurrsens.mp4" data-detailed-poster="../media/recurrsens-poster.webp" data-detailed-aria="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score" data-detailed-cap="A recorded vowel becomes a log-mel spectrogram, a ResNet-50 scores it for paresis, and Grad-CAM overlays where the model looked. The last scenes compare a patient before and after surgery (real outputs, then an illustrative healthy-to-paresis case).">
         <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
-        <button type="button" class="mode-lbl" data-val="0" aria-pressed="true">Simplified</button>
-        <input type="range" class="mode-slider" min="0" max="1" step="1" value="0" aria-label="Switch between simplified and detailed animation">
-        <button type="button" class="mode-lbl" data-val="1" aria-pressed="false">Detailed</button>
+        <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
+        <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
+        <button type="button" class="mode-lbl" data-val="1" aria-pressed="true">Detailed</button>
         </div>
-        <video src="../media/recurrsens-simple.mp4" poster="../media/recurrsens-simple-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="recurrsens" aria-label="Simplified explainer of RecurrSens: a patient holds a steady &#x27;ahhh&#x27; sound into a phone, comparing a steady typical voice against breathy vocal-cord paresis, followed by real model highlight maps (pre-op P = 0.92, day 2 P = 0.99) and 0.938 ROC-AUC on 836 unseen speakers."></video>
-        <figcaption><span>A simplified walkthrough: a patient holds a steady &#x27;ahhh&#x27; into their phone, comparing typical and paretic voices, followed by real model highlight maps and 0.938 ROC-AUC on unseen speakers.</span></figcaption>
+        <video src="../media/recurrsens.mp4" poster="../media/recurrsens-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="recurrsens" aria-label="Animation: a synthesized /a:/ voice becomes a log-mel spectrogram, typical and paretic voices are compared, then real Grad-CAM maps show which time-frequency regions drive the paresis score"></video>
+        <figcaption><span>A recorded vowel becomes a log-mel spectrogram, a ResNet-50 scores it for paresis, and Grad-CAM overlays where the model looked. The last scenes compare a patient before and after surgery (real outputs, then an illustrative healthy-to-paresis case).</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">
@@ -154,12 +154,12 @@
     <div class="figs">
       <figure class="fig white" data-modes data-simple-src="../media/ad-thesis-simple.mp4" data-simple-poster="../media/ad-thesis-simple-poster.webp" data-simple-aria="Four-step explainer: brain scan activity over time, synchronized brain network map, weakening connections across three visits, and a bar chart comparing 0.878 AUC for the change-over-time model against 0.667 AUC for Brain-TokenGT." data-simple-cap="scan → network → visits → prediction" data-simple-note="real public MRI · illustrative decline" data-detailed-src="../media/ad-thesis.mp4" data-detailed-poster="../media/ad-thesis-poster.webp" data-detailed-aria="Animation: a real MRI slice zooms into voxels, a voxel&#x27;s BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk" data-detailed-cap="real: public MRI/fMRI sample, 200-region graph" data-detailed-note="illustrative: visit-to-visit decline, model boxes">
         <div class="mode-bar mono" role="group" aria-label="Explainer detail level">
-        <button type="button" class="mode-lbl" data-val="0" aria-pressed="true">Simplified</button>
-        <input type="range" class="mode-slider" min="0" max="1" step="1" value="0" aria-label="Switch between simplified and detailed animation">
-        <button type="button" class="mode-lbl" data-val="1" aria-pressed="false">Detailed</button>
+        <button type="button" class="mode-lbl" data-val="0" aria-pressed="false">Simplified</button>
+        <input type="range" class="mode-slider" min="0" max="1" step="1" value="1" autocomplete="off" aria-label="Switch between simplified and detailed animation">
+        <button type="button" class="mode-lbl" data-val="1" aria-pressed="true">Detailed</button>
         </div>
-        <video src="../media/ad-thesis-simple.mp4" poster="../media/ad-thesis-simple-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="alzheimers" aria-label="Four-step explainer: brain scan activity over time, synchronized brain network map, weakening connections across three visits, and a bar chart comparing 0.878 AUC for the change-over-time model against 0.667 AUC for Brain-TokenGT."></video>
-        <figcaption><span>scan → network → visits → prediction</span><span>real public MRI · illustrative decline</span></figcaption>
+        <video src="../media/ad-thesis.mp4" poster="../media/ad-thesis-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview data-project="alzheimers" aria-label="Animation: a real MRI slice zooms into voxels, a voxel&#x27;s BOLD signal is read over time, 200 regions are averaged and correlated into a connectome graph, and the default-mode network weakens across three simulated visits before a graph autoencoder and LSTM predict conversion risk"></video>
+        <figcaption><span>real: public MRI/fMRI sample, 200-region graph</span><span>illustrative: visit-to-visit decline, model boxes</span></figcaption>
       </figure>
       <figure class="fig">
         <div class="pad">
