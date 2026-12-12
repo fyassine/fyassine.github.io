@@ -35,12 +35,11 @@
 
   <section class="work vision" aria-label="Projects">
     <a class="tile wide" href="#face">
-      <div class="media">
-        <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
-        <span class="tag">coarse-to-fine fit · schematic</span>
+      <div class="media white">
+        <video src="../media/face.mp4" poster="../media/face-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a RealSense colour frame and its noisy back-projected depth, dlib's 68 landmarks with the jaw dropped, the Basel Face Model aligned by Procrustes, then fitted sparse, dense and with texture as the cost falls, geometric and photometric error shrinking at each stage, the model rendered back onto two people's video frames, and a closing sketch of expression transfer"></video>
       </div>
       <div class="info">
-        <p class="where mono"><span class="n">01</span><span>Visual Computing, TUM · 2024 – 25</span></p>
+        <p class="where mono"><span class="n">01</span><span>3D Scanning &amp; Motion Capture, TUM · 2024 – 25</span></p>
         <h2><span>3D face reconstruction</span></h2>
         <p class="hook">Noisy RealSense depth to a clean, textured face mesh.</p>
         <div class="stat"><b>3</b><span>optimization stages</span></div>
@@ -59,7 +58,7 @@
 <dialog class="sheet" id="d-face" aria-labelledby="t-face">
   <div class="bar"><span class="mono">01 / 3D vision</span><button class="close" type="button">Close<span class="k"> · Esc</span></button></div>
   <div class="head">
-    <p class="where mono">Visual Computing Group, TUM · team of 3 · 2024 – 2025</p>
+    <p class="where mono">3D Scanning &amp; Motion Capture, TUM · team of 3 · 2024 – 2025</p>
     <h2 id="t-face">3D faces from a depth camera</h2>
     <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
   </div>
@@ -72,17 +71,16 @@
     <div>
       <dl class="steps">
         <div><dt>Problem</dt><dd>Consumer RGB-D sensors return noisy, partial geometry: not usable as a face model directly.</dd></div>
-        <div><dt>Approach</dt><dd>Facial landmarks, then <strong>Procrustes</strong> rigid alignment, then <strong>sparse</strong> landmark fitting, then <strong>dense</strong> geometric optimization in Ceres, with texture projected from RGB.</dd></div>
+        <div><dt>Approach</dt><dd>68 dlib landmarks (50 used, jaw dropped), then <strong>Procrustes</strong> rigid alignment, then <strong>sparse</strong> landmark fitting, then <strong>dense</strong> geometric optimization in Ceres, with texture projected from RGB.</dd></div>
         <div><dt>Outcome</dt><dd>Per-frame reconstructions from RealSense video, with geometric error measured after every stage.</dd></div>
       </dl>
       <div class="stack"><span>C++</span><span>Ceres</span><span>Eigen</span><span>OpenCV</span><span>dlib</span></div>
       <div class="actions"><a class="btn" href="https://github.com/fyassine/3d-face-reconstruction">Code ↗</a></div>
     </div>
     <div class="figs">
-      <figure class="fig">
-        <canvas data-schematic="face" data-h="440" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
-        <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
-        <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
+      <figure class="fig white">
+        <video src="../media/face.mp4" poster="../media/face-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a RealSense colour frame and its noisy back-projected depth, dlib's 68 landmarks with the jaw dropped, the Basel Face Model aligned by Procrustes, then fitted sparse, dense and with texture as the cost falls, geometric and photometric error shrinking at each stage, the model rendered back onto two people's video frames, and a closing sketch of expression transfer"></video>
+        <figcaption><span>Real outputs of every stage: the Basel Face Model is aligned to RealSense landmarks, fitted to depth and colour, and rendered back onto the frame. Error maps show the gain per stage; the closing sketch is illustrative.</span></figcaption>
       </figure>
     </div>
   </div>

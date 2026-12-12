@@ -139,13 +139,12 @@
   <div role="tabpanel" id="vision" aria-labelledby="t-vision">
 
   <article class="row" id="face">
-    <figure class="fig">
-      <canvas data-schematic="face" aria-label="Animated schematic: a noisy point cloud of a face is aligned and refined into a clean surface"></canvas>
-      <div class="stages"><span>raw depth</span><span>Procrustes</span><span>sparse fit</span><span>dense fit</span></div>
-      <figcaption><span>coarse-to-fine fitting</span><span>schematic</span></figcaption>
+    <figure class="fig white">
+      <video src="media/face.mp4" poster="media/face-poster.webp" width="1280" height="960" muted loop playsinline preload="none" data-inview aria-label="Animation: a RealSense colour frame and its noisy back-projected depth, dlib's 68 landmarks with the jaw dropped, the Basel Face Model aligned by Procrustes, then fitted sparse, dense and with texture as the cost falls, geometric and photometric error shrinking at each stage, the model rendered back onto two people's video frames, and a closing sketch of expression transfer"></video>
+      <figcaption><span>frame → depth → landmarks → fit → error → why</span><span>real outputs · illustrative why</span></figcaption>
     </figure>
     <div class="txt">
-      <p class="where mono"><span class="n">05</span><span>Visual Computing, TUM · 2024 – 25</span></p>
+      <p class="where mono"><span class="n">05</span><span>3D Scanning &amp; Motion Capture, TUM · 2024 – 25</span></p>
       <h2>3D face reconstruction</h2>
       <p class="lede">Noisy, incomplete RealSense depth turned into <em>clean, textured face meshes</em> by fitting a parametric model coarse-to-fine.</p>
       <div class="nums">

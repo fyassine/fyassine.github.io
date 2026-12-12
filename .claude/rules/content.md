@@ -43,8 +43,14 @@ Repos: github.com/fyassine/<repo>. Use them for real data, figures, topic names.
    paresis. Sustained /a:/ → log-mel → ResNet-50 → P(paresis) + Grad-CAM overlay.
    0.938 ROC-AUC on unseen speakers (models 0.725 → 0.938). Real Grad-CAM: pre-op
    P = 0.92, day 2 P = 0.99 (both paresis); healthy→paresis scene is illustrative.
-5. **3D face reconstruction** — `3d-face-reconstruction`. Noisy depth → Procrustes →
-   sparse landmarks → dense surface (canvas schematic in work.js).
+5. **3D face reconstruction** — `3d-face-reconstruction`, TUM 3D Scanning & Motion
+   Capture (3DSMC) 2024–25, team of 3 (Leo Keber, Neli Shahapuni; both agreed to appear
+   in the video). RealSense D415 RGB-D (.bag) → dlib 68 landmarks, **50 used** (code
+   uses indices 18–67: jaw + first brow point dropped; the report's "40" is wrong) →
+   Procrustes → sparse fit → dense fit (point-to-point + point-to-plane + colour,
+   Ceres LM, 5 blocks × 3 steps, cost 3292 → 276.42) → texture. Basel Face Model 2019:
+   199 shape, 100 expression, 199 albedo, 27 SH lighting. Real report figures are in
+   `animations/assets/face-*.webp` (video `face.mp4`).
 
 Removed on purpose: Sonetto (voice) — do not re-add. The old resume-style home page was
 replaced by the projects page; contact lives in the footer.

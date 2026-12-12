@@ -33,19 +33,20 @@ vision/index.html     role page (computer vision), same pattern
 work/index.html       meta-refresh redirect to / (keeps old links alive)
 projects.html         meta-refresh redirect to / (keeps old links alive)
 assets/work.css       design tokens + all layout (tiles, rows, dialog, KPIs, bars)
-assets/work.js        stage() canvas helper, schematics (sync / face / brain via
+assets/work.js        stage() canvas helper, schematics (sync / brain via
                       canvas[data-schematic]), bar grow-in, video[data-inview] autoplay,
                       dialogs + hash routing; respects prefers-reduced-motion
 animations/*.py       renderers → media/*.mp4 + *-poster.webp (liver, hri, ad_thesis,
-                      recurrsens). Docstring = setup + "real vs illustrative".
+                      recurrsens, face). Docstring = setup + "real vs illustrative".
 animations/assets/    source material: liver-lab-photo.webp (real lab photo, shown
-                      unretouched), hri-footage.mp4 (real demo), recurrsens-gradcam.webp
+                      unretouched), hri-footage.mp4 (real demo), recurrsens-gradcam.webp,
+                      face-*.webp (real report figures, imported by face_anim.py --prep)
 media/                rendered videos + posters only
 fonts/                self-hosted DM Sans (variable) + DM Mono 400/500 woff2
 CNAME .nojekyll       custom domain; do not touch
 ```
 Project → media: liver → `liver.mp4` · safety shield → `hri-explainer.mp4` ·
-Alzheimer's → `ad-thesis.mp4` · RecurrSens → `recurrsens.mp4` · 3D face → canvas `face`.
+Alzheimer's → `ad-thesis.mp4` · RecurrSens → `recurrsens.mp4` · 3D face → `face.mp4`.
 
 Relative paths: root pages use `media/…`, `assets/…`; subfolder pages use `../media/…`.
 

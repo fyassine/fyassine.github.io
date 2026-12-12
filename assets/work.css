@@ -129,9 +129,6 @@ dialog.sheet[open] { animation: up .45s cubic-bezier(.2,.75,.2,1); }
 .fig .pad { padding: 18px; }
 .fig h4 { margin: 0 0 2px; color: var(--ink); font-size: 15px; font-weight: 600; }
 .fig .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-.stages { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 0 14px 14px; }
-.stages span { padding: 4px 9px; font: 11.5px var(--mono); color: var(--muted); border: 1px solid var(--rule); transition: all .25s; }
-.stages span.on { color: #fff; background: var(--accent); border-color: var(--accent); }
 
 /* latency pipeline */
 .pipe { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); }

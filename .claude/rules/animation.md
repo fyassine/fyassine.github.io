@@ -6,7 +6,7 @@ paths:
 # Animation rules (explainer videos)
 
 Programmatic explainers: Python (PIL + numpy, matplotlib in ad_thesis) → frames piped
-to ffmpeg → H.264 mp4 + webp poster. All four scripts share one visual language; a new or
+to ffmpeg → H.264 mp4 + webp poster. All five scripts share one visual language; a new or
 edited scene must look like it came from the same script.
 
 ## Run

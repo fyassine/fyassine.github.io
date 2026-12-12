@@ -69,86 +69,6 @@
     });
   }
 
-  /* ---------- Face: point cloud fitted coarse-to-fine (procedural schematic) ---------- */
-  var faceModel = (function () {
-    var r = rng(42), P = [], STEP = 0.026;
-    function G(du, dv, su, sv) { return Math.exp(-(du * du) / su - (dv * dv) / sv); }
-    function zf(u, v) {
-      var e = 1 - (u * u) / 0.5 - v * v * 0.9; if (e <= 0) return null;
-      var au = Math.abs(u), z = Math.sqrt(e) * 0.8;
-      z += 0.22 * G(u, v - 0.02, 0.0035, 0.06) + 0.13 * G(u, v + 0.2, 0.01, 0.007);
-      z -= 0.07 * G(au - 0.09, v + 0.24, 0.002, 0.002);
-      z -= 0.12 * G(au - 0.28, v - 0.17, 0.01, 0.005);
-      z += 0.07 * G(au - 0.27, v - 0.31, 0.025, 0.0025);
-      z += 0.05 * G(au - 0.33, v + 0.12, 0.02, 0.02);
-      z += 0.06 * G(u, v + 0.45, 0.025, 0.003) - 0.035 * G(u, v + 0.455, 0.03, 0.0003);
-      z += 0.05 * G(u, v + 0.8, 0.03, 0.01);
-      return z;
-    }
-    for (var v = -1; v <= 1; v += STEP) for (var u = -0.72; u <= 0.72; u += STEP) {
-      var z = zf(u, v); if (z === null) continue;
-      var zx = (zf(u + 0.01, v) || z) - (zf(u - 0.01, v) || z), zy = (zf(u, v + 0.01) || z) - (zf(u, v - 0.01) || z);
-      var nx = -zx / 0.02, ny = -zy / 0.02, nl = Math.hypot(nx, ny, 1);
-      P.push({ x: u, y: v, z: z, nx: nx / nl, ny: ny / nl, nz: 1 / nl, j: [r() - 0.5, r() - 0.5, r() - 0.5], hole: r() < 0.3 });
-    }
-    var L = [], k, a;
-    for (k = 0; k < 5; k++) { L.push([-0.42 + k * 0.07, 0.31 + (k === 2 ? 0.02 : 0)]); L.push([0.14 + k * 0.07, 0.31 + (k === 2 ? 0.02 : 0)]); }
-    for (k = 0; k < 6; k++) { a = k / 6 * 6.283; L.push([-0.28 + Math.cos(a) * 0.08, 0.17 + Math.sin(a) * 0.03]); L.push([0.28 + Math.cos(a) * 0.08, 0.17 + Math.sin(a) * 0.03]); }
-    for (k = 0; k < 4; k++) L.push([0, 0.12 - k * 0.1]);
-    for (k = 0; k < 5; k++) L.push([-0.1 + k * 0.05, -0.25]);
-    for (k = 0; k < 8; k++) { a = k / 8 * 6.283; L.push([Math.cos(a) * 0.16, -0.455 + Math.sin(a) * 0.05]); }
-    for (k = 0; k <= 12; k++) { a = Math.PI * (1.05 + k / 12 * 0.9); L.push([Math.cos(a) * 0.62, 0.05 + Math.sin(a) * 0.86]); }
-    L = L.map(function (p) { var zz = zf(p[0], p[1]); return { x: p[0], y: p[1], z: zz === null ? 0 : zz, j: [r() - 0.5, r() - 0.5, r() - 0.5] }; });
-    return { P: P, L: L, STEP: STEP };
-  })();
-
-  function face(canvas) {
-    var P = faceModel.P, L = faceModel.L, STEP = faceModel.STEP;
-    var labels = canvas.parentElement.querySelectorAll(".stages span");
-    var CYCLE = 12.5, starts = [0, 2.2, 4.4, 6.6];
-    function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-    var LX = -0.45, LY = 0.55, LZ = 0.7, Ll = Math.hypot(LX, LY, LZ); LX /= Ll; LY /= Ll; LZ /= Ll;
-    stage(canvas, function (ctx, w, h, t) {
-      var ct = reduce ? 10 : t % CYCLE, s = 0, i;
-      for (i = 0; i < starts.length; i++) if (ct >= starts[i]) s = i;
-      labels.forEach(function (el, i) { el.classList.toggle("on", i === s); });
-      var rigid = ease((ct - 2.2) / 1.4), sparse = ease((ct - 4.4) / 1.4), dense = ease((ct - 6.6) / 1.6);
-      if (ct > 11.6) rigid = sparse = dense = 1 - ease((ct - 11.6) / 0.9);
-      var noise = 0.12 * (1 - sparse * 0.5) * (1 - dense), mis = 1 - rigid;
-      var yaw = Math.sin(t * 0.45) * 0.6 + mis * 0.5, roll = mis * 0.3, sc = 1 - mis * 0.22, tx = mis * 0.3, ty = -mis * 0.12;
-      var cy = Math.cos(yaw), sy = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll);
-      var S = Math.min(w * 0.4, h * 0.4), ox = w / 2, oy = h / 2;
-      function xf(x, y, z) {
-        var x1 = x * cy + z * sy, z1 = -x * sy + z * cy, x2 = x1 * cr - y * sr, y2 = x1 * sr + y * cr;
-        return [ox + (x2 * sc + tx) * S, oy - (y2 * sc + ty) * S, z1];
-      }
-      ctx.clearRect(0, 0, w, h);
-      var out = [];
-      for (i = 0; i < P.length; i++) {
-        var p = P[i]; if (p.hole && dense < 0.5) continue;
-        var q = xf(p.x + p.j[0] * noise, p.y + p.j[1] * noise, p.z + p.j[2] * noise * 2);
-        var nx = p.nx * cy + p.nz * sy, nz = -p.nx * sy + p.nz * cy;
-        q.push(Math.max(0, nx * LX + p.ny * LY + nz * LZ)); out.push(q);
-      }
-      out.sort(function (a, b) { return a[2] - b[2]; });
-      var cell = STEP * S * sc;
-      for (i = 0; i < out.length; i++) {
-        var o = out[i], shade = 0.35 + 0.65 * o[3];
-        var col = [0, 1, 2].map(function (c) { return Math.round(GRAY[c] * (1 - dense) + ACC[c] * shade * dense); });
-        var alpha = (0.45 + 0.4 * o[3]) * (0.55 + 0.45 * Math.max(rigid * 0.6, dense));
-        var size = 1.7 + (cell * 1.45 - 1.7) * dense;
-        ctx.fillStyle = rgba(col, Math.min(1, alpha + dense * 0.3));
-        if (dense > 0.5) ctx.fillRect(o[0] - size / 2, o[1] - size / 2, size, size);
-        else { ctx.beginPath(); ctx.arc(o[0], o[1], size / 2 + 0.3, 0, 7); ctx.fill(); }
-      }
-      var la = sparse * (1 - dense * 0.85);
-      if (la > 0.02) for (i = 0; i < L.length; i++) {
-        var m = L[i], lq = xf(m.x + m.j[0] * noise, m.y + m.j[1] * noise, m.z + 0.03);
-        ctx.fillStyle = rgba(INK, la); ctx.fillRect(lq[0] - 2.5, lq[1] - 2.5, 5, 5);
-      }
-    });
-  }
-
   /* ---------- Thesis: brain network changing across visits (schematic) ---------- */
   var brainModel = (function () {
     var r = rng(11), nodes = [], edges = [];
@@ -200,7 +120,7 @@
     });
   }
 
-  var schematics = { sync: sync, face: face, brain: brain };
+  var schematics = { sync: sync, brain: brain };
   document.querySelectorAll("canvas[data-schematic]").forEach(function (c) { schematics[c.dataset.schematic](c); });
 
   /* ---------- Bars: widths from data, grow in when visible ---------- */
