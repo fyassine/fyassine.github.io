@@ -18,7 +18,7 @@ content or layout change, keep the existing style exactly; restyle only when ask
 | `--text` | `#2c2c2a` | body |
 | `--muted` | `#74726c` | metadata |
 | `--rule` | `#d9d6ce` | 1 px rules |
-| `--accent` | `#ff4f1a` robotics/default, `#2b4bff` ML (`body.ml` or `.row.ml`) | one flat accent per context |
+| `--accent` | `#ff4f1a` robotics/default, `#2b4bff` ML (`body.ml` or `.row.ml`), `#0a7d5c` computer vision (`.vision`) | one flat accent per context |
 
 Fonts: DM Sans (text, 600 for headings, tight negative tracking) and DM Mono
 (metadata: year, lab, stack, tags, buttons, nav). Self-hosted only, no Google Fonts/CDNs.

@@ -17,6 +17,7 @@
   color-scheme: light;
 }
 body.ml { --accent: #2b4bff; }
+body.vision { --accent: #0a7d5c; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -254,6 +255,7 @@ body.all .hero-body { flex: 1; display: grid; grid-template-columns: repeat(12, 
 .tabs a[aria-selected="true"] span::after { content: " ↓"; }
 .tabs a:focus-visible { outline-offset: -4px; }
 .tabs a.ml, .row.ml { --accent: #2b4bff; }
+.tabs a.vision, .row.vision { --accent: #0a7d5c; }
 [role="tabpanel"] { min-height: calc(100svh - 140px); scroll-margin-top: 56px; }
 .row { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); align-items: center; padding: clamp(36px, 6vw, 80px) var(--pad); border-bottom: 1px solid var(--rule); scroll-margin-top: 56px; }
 .row.flip { grid-template-columns: 5fr 7fr; }
