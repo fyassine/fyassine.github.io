@@ -145,20 +145,56 @@
     return m ? m[1] : "video";
   }
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var ICON_PAUSE = "M1.5 1H4V9H1.5ZM6 1H8.5V9H6Z";
+  var ICON_PLAY = "M2 1L9 5L2 9Z";
+
   document.querySelectorAll("video[data-inview]").forEach(function (vid) {
     var box = vid.closest(".fig, .media") || vid.parentElement;
+    var controls = document.createElement("div");
+    controls.className = "vid-controls";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Playback controls");
+    controls.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "vid-toggle";
-    btn.setAttribute("aria-pressed", "false");
-    btn.setAttribute("aria-label", "Pause animation");
-    btn.textContent = "Pause";
+    btn.className = "vid-btn vid-toggle";
+
+    var ico = document.createElementNS(SVG_NS, "svg");
+    ico.setAttribute("class", "vid-ico");
+    ico.setAttribute("viewBox", "0 0 10 10");
+    ico.setAttribute("aria-hidden", "true");
+    ico.setAttribute("focusable", "false");
+    var icoPath = document.createElementNS(SVG_NS, "path");
+    ico.appendChild(icoPath);
+
+    var lbl = document.createElement("span");
+    btn.appendChild(ico);
+    btn.appendChild(lbl);
+
+    var speedBtn = document.createElement("button");
+    speedBtn.type = "button";
+    speedBtn.className = "vid-btn vid-speed";
+    speedBtn.textContent = "2\u00d7";
 
     function syncBtn() {
       var paused = vid.paused;
-      btn.textContent = paused ? "Play" : "Pause";
+      icoPath.setAttribute("d", paused ? ICON_PLAY : ICON_PAUSE);
+      lbl.textContent = paused ? "Play" : "Pause";
       btn.setAttribute("aria-pressed", paused ? "true" : "false");
       btn.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+      btn.title = paused ? "Play animation" : "Pause animation";
+    }
+
+    function syncSpeed() {
+      var fast = vid.playbackRate >= 1.5;
+      speedBtn.setAttribute("aria-pressed", fast ? "true" : "false");
+      speedBtn.setAttribute("aria-label", fast ? "Return to normal speed (2\u00d7 active)" : "Play at 2\u00d7 speed");
+      speedBtn.title = fast ? "2\u00d7 speed active \u2014 click for 1\u00d7" : "Play at 2\u00d7 speed";
     }
 
     btn.addEventListener("click", function (e) {
@@ -167,7 +203,7 @@
       if (vid.paused) {
         vid._userPaused = false;
         vid.preload = "auto";
-        vid.play().catch(function () {});
+        vid.play().catch(syncBtn);
       } else {
         vid._userPaused = true;
         vid.pause();
@@ -175,16 +211,37 @@
       syncBtn();
     });
 
+    speedBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var nextRate = vid.playbackRate >= 1.5 ? 1 : 2;
+      vid.defaultPlaybackRate = nextRate;
+      vid.playbackRate = nextRate;
+      syncSpeed();
+    });
+
     vid.addEventListener("play", syncBtn);
     vid.addEventListener("pause", syncBtn);
+    vid.addEventListener("ratechange", syncSpeed);
+    vid.addEventListener("loadedmetadata", function () {
+      if (vid.defaultPlaybackRate && vid.playbackRate !== vid.defaultPlaybackRate) {
+        vid.playbackRate = vid.defaultPlaybackRate;
+      }
+      syncSpeed();
+    });
+
+    controls.appendChild(btn);
+    controls.appendChild(speedBtn);
     if (box) {
       var cap = box.classList.contains("fig") ? box.querySelector("figcaption") : null;
-      (cap || box).appendChild(btn);
+      (cap || box).appendChild(controls);
     }
+
+    syncBtn();
+    syncSpeed();
 
     if (reduce) {
       vid.controls = true;
-      syncBtn();
       return;
     }
 
@@ -192,7 +249,7 @@
       if (es[0].isIntersecting) {
         if (!vid._userPaused) {
           vid.preload = "auto";
-          vid.play().catch(function () {});
+          vid.play().catch(syncBtn);
         }
       } else {
         vid.pause();
@@ -257,8 +314,11 @@
       if (caps.length >= 2 && fig.dataset[k + "Note"]) caps[1].textContent = fig.dataset[k + "Note"];
       if (lede && lede.dataset[k]) lede.innerHTML = lede.dataset[k];
       if (nextSrc && vid.getAttribute("src") !== nextSrc) {
+        var rate = vid.defaultPlaybackRate || vid.playbackRate || 1;
         vid.setAttribute("src", nextSrc);
         vid.load();
+        vid.defaultPlaybackRate = rate;
+        vid.playbackRate = rate;
         if (userTriggered && !reduce && !vid._userPaused) {
           var r = vid.getBoundingClientRect();
           if (r.bottom > 0 && r.top < innerHeight) vid.play().catch(function () {});
@@ -556,6 +616,11 @@
         var v = box ? box.querySelector("video") : null;
         return "vid_toggle:" + videoKey(v);
       }
+      if (el.classList.contains("vid-speed")) {
+        var sbox = el.closest(".fig, .media");
+        var sv = sbox ? sbox.querySelector("video") : null;
+        return "vid_speed:" + videoKey(sv);
+      }
       if (el.classList.contains("tile")) {
         return "details:" + (el.getAttribute("href") || "").replace("#", "");
       }
@@ -574,7 +639,7 @@
         roleTag = roleBtn.dataset.role || "";
         if (firstClickMs === null) firstClickMs = Math.round(performance.now());
       }
-      var tracked = t.closest('.vid-toggle, [data-track], #email, [role="tab"], a[href]');
+      var tracked = t.closest('.vid-toggle, .vid-speed, [data-track], #email, [role="tab"], a[href]');
       if (tracked) {
         if (firstClickMs === null) firstClickMs = Math.round(performance.now());
         var cKey = deriveClickKey(tracked);
