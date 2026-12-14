@@ -7,7 +7,7 @@
   `127.0.0.1:8765`. Port 443 proxies another app (8796): never touch it.
 - Start the preview only if nothing listens: `ss -ltn | grep -q 8765 ||
   (python3 -m http.server 8765 --bind 127.0.0.1 &)` from the repo root. Edits show up
-  immediately; nothing to "push" for the preview. Pages: `/`, `/robotics/`, `/ml/`.
+  immediately; nothing to "push" for the preview. Pages: `/`, `/robotics/`, `/ml/`, `/vision/`.
 - The tailnet name does not resolve inside WSL; test it with
   `/mnt/c/Windows/System32/curl.exe`. Get the name from `tailscale.exe serve status`;
   never write it into the repo.
@@ -24,6 +24,7 @@
   Safari hard reload is Cmd+Option+R.
 - Commit messages: one imperative summary line describing the visible change.
 - Commit media and the script that produced it together.
+- Always scope `git status -sb -- <paths>` and `git diff -- <paths>` (never dump diffs over `media/` or `docs/`).
 - Don't commit: `.claude/settings.local.json`, `__pycache__/`, scratch output, the
   user's untracked notes unless asked.
 

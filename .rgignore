@@ -1,0 +1,13 @@
+# Exclude binary assets, rendered media, PDFs, fonts, and caches from search
+**/__pycache__/
+*.pyc
+*.mp4
+*.webm
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.woff2
+*.ttf
+fonts/OFL-*.txt

@@ -11,15 +11,17 @@ edited scene must look like it came from the same script.
 
 ## Run
 ```
-/tmp/recurr-viz/venv/bin/python animations/<name>_anim.py --test-frames   # stills → /tmp/<name>-viz/out
-/tmp/recurr-viz/venv/bin/python animations/<name>_anim.py                 # mp4 + poster (minutes; background)
-CRF=26 …                                                                  # shrink if too big
+MPLCONFIGDIR=/tmp/mpl /tmp/recurr-viz/venv/bin/python animations/<name>_anim.py --test-frames   # stills → /tmp/<name>-viz/out
+MPLCONFIGDIR=/tmp/mpl /tmp/recurr-viz/venv/bin/python animations/<name>_anim.py                 # mp4 + poster (minutes; background)
+CRF=26 …                                                                                       # shrink if too big
 ```
-If the venv is missing, recreate it from the script's docstring (numpy scipy pillow
-opencv-python-headless imageio imageio-ffmpeg fonttools brotli [+ matplotlib nibabel
-nilearn for ad_thesis]). System python has none of these. ffmpeg/ffprobe come from
-`imageio_ffmpeg.get_ffmpeg_exe()`. Extra stills: import the module and call
-`frame(B[i] + t, speed=False).save(...)` for the exact moments you need.
+`/tmp/recurr-viz/venv/bin/python` already has the full package set for all 10 scripts
+(`numpy`, `scipy`, `PIL`, `cv2`, `imageio`, `imageio_ffmpeg`, `fontTools`, `brotli`,
+`matplotlib`, `nibabel`, `nilearn`, `librosa`, `soundfile`). System `python3` has none of
+these. `imageio_ffmpeg.get_ffmpeg_exe()` provides `ffmpeg` only (**there is no `ffprobe`**).
+Note `ad_thesis_anim.py` uses `--work /tmp/ad-viz --site . --test` (not `--test-frames`).
+Extra stills: import the module and call `frame(B[i] + t, speed=False).save(...)` (or
+`frame(t)` / `render_frame(t)` / `draw(c, k, tl)` per index below).
 
 ## Frame and format
 - 1280×960 (4:3), 30 fps, supersample S = 2 then downscale, H.264 yuv420p, `+faststart`,
@@ -85,3 +87,25 @@ nilearn for ad_thesis]). System python has none of these. ffmpeg/ffprobe come fr
 2. Full render; report duration, size, CRF. Extract 3–4 frames from the mp4 to confirm.
 3. If timing/scene count changed: update page captions, `.vcap`, `aria-label`s, and the
    docstring on every page that embeds the video (grep the media filename).
+
+## Quick Index (skip reading full 410–1033-line scripts)
+
+### 10-script matrix
+| Script (~lines) | `media/` outputs | Default CRF | Scenes & render fn | CLI & stills dir | Inputs / gotchas |
+|---|---|---|---|---|---|
+| `liver_anim.py` (1033) | `liver{.mp4,-poster.webp}` | env `24` | 7 (`1 · the lab`..`7 · dataset`), `T/SPEED/RATE`, `Cv`, `frame(t, speed=True)` | `--test-frames` → `/tmp/liver-viz/out` | reads `animations/assets/liver-lab-photo.webp` |
+| `liver_simple_anim.py` (628) | `liver-simple{.mp4,-poster.webp}` | env `23` | 3 (`1 · the problem`/`2 · the solution`/`3 · the impact`), `Cv`, `frame(t)` | `--test-frames` → `/tmp/liver-simple-viz/out` | reads `liver-lab-photo.webp` |
+| `hri_anim.py` (834) | `hri-explainer{.mp4,-poster.webp}` | env `26` | 6 (`1 · the task`..`6 · real robot`), `TS/SPEED/RATE`, `Cv`, `frame(t)` | `--test-frames` → `/tmp/hri-viz/out` | reads `animations/assets/hri-footage.mp4` + RViz `cubes.webm` from `$HRI_REPO` (`/tmp/hri-viz/repo`) |
+| `hri_simple_anim.py` (652) | `hri-simple{.mp4,-poster.webp}` | env `25` | 3 (`1 · the problem`/`2 · the solution`/`3 · real proof`), `Cv`, `frame(t)` | `--test-frames` → `/tmp/hri-simple-viz/out` | reads `hri-footage.mp4` |
+| `ad_thesis_anim.py` (692) | **GOTCHA** writes `/tmp/ad-viz/out/ad-thesis{.mp4,-poster.webp}` | `--crf 27` | 6 (`scene1`..`scene6`), `DUR/SPEED`, matplotlib `Ctx`/`View`, `draw(c,k,tl)`/`render(c,T)` | `--work /tmp/ad-viz --site . --test` or `--poster-only` (**NOT `--test-frames`**) | copy outputs to `media/` manually; caches `/tmp/ad-viz/cache.npz`; set `MPLCONFIGDIR=/tmp/mpl` |
+| `ad_thesis_simple_anim.py` (786) | `ad-thesis-simple{.mp4,-poster.webp}` | `--crf` / env `23` | 3 (`1 · the problem`/`2 · the solution`/`3 · the impact`), `Cv`, `render_frame(t_global)` | `--test-frames` → `/tmp/ad-simple-viz/out` | reads `/tmp/ad-viz/cache.npz` |
+| `recurrsens_anim.py` (678) | `recurrsens{.mp4,-poster.webp}` | env `21` | 5 (`1 · input`..`5 · before / after`), `T1..T5/SPEED`, `Cv`, `frame(t)` | `--test-frames` → `/tmp/recurr-viz/out` | reads `animations/assets/recurrsens-gradcam.webp`; needs `librosa` + `matplotlib` |
+| `recurrsens_simple_anim.py` (573) | `recurrsens-simple{.mp4,-poster.webp}` | env `23` | 3 (`1 · the problem`/`2 · the solution`/`3 · the proof`), `Cv`, `frame(t)` | `--test-frames` → `/tmp/recurrsens-simple-viz/out` | reads `recurrsens-gradcam.webp` |
+| `face_anim.py` (724) | `face{.mp4,-poster.webp}` | env `24` | 9 (`1 · input`..`9 · result`), `T/SPEED/RATE`, `Cv`, `frame(t, speed=True)` | `--test-frames` → `/tmp/face-viz/out` (`--prep <src>`) | reads `animations/assets/face-*.webp` |
+| `face_simple_anim.py` (410) | `face-simple{.mp4,-poster.webp}` | env `24` | 3 (`1 · the problem`/`2 · the solution`/`3 · the result`), `Cv`, `frame(t)` | `--test-frames` → `/tmp/face-simple-viz/out` | reads `animations/assets/face-*.webp` |
+
+### Fast inspection recipes
+- Locate scenes/timing before slicing:
+  `git grep -nE "^(class |def (scene|frame|render|main)|T\s*=|TS\s*=|DUR\s*=|RATE\s*=|SPEED\s*=|POSTER_T\s*=)" -- animations/<script>.py`
+- Video size/duration/frames without `ffprobe` (absent):
+  `/tmp/recurr-viz/venv/bin/python -c "import imageio_ffmpeg, os; p='media/<name>.mp4'; n,s=imageio_ffmpeg.count_frames_and_secs(p); print(p, f'{os.path.getsize(p)/1e6:.2f}MB', f'{s:.2f}s', f'{n}f')"`

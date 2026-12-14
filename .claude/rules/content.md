@@ -52,6 +52,14 @@ Repos: github.com/fyassine/<repo>. Use them for real data, figures, topic names.
    199 shape, 100 expression, 199 albedo, 27 SH lighting. Real report figures are in
    `animations/assets/face-*.webp` (video `face.mp4`).
 
+## Copy & Docs Locations
+- Every project's copy lives in `index.html` (`#<anchor>`, detailed + `data-simple` copy),
+  its role page tile + `<dialog id="d-…">` (`robotics/`, `ml/` using `#d-thesis` for
+  Alzheimer's, `vision/`), and its animation script docstring/captions. Always run
+  `git grep -n "<phrase>" -- "*.html"` and edit every hit in one pass.
+- Committed PDFs: `docs/{liver-report,hri-report,hri-poster,ad-thesis,face-paper}.pdf`
+  and `media/cv.pdf`.
+
 Removed on purpose: Sonetto (voice) — do not re-add. The old resume-style home page was
 replaced by the projects page; contact lives in the footer.
 

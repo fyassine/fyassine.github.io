@@ -32,38 +32,36 @@ ml/index.html         role page (body.ml, blue accent), same pattern. Tile href=
 vision/index.html     role page (computer vision), same pattern
 work/index.html       meta-refresh redirect to / (keeps old links alive)
 projects.html         meta-refresh redirect to / (keeps old links alive)
-assets/work.css       design tokens + all layout (tiles, rows, dialog, KPIs, bars)
-assets/work.js        stage() canvas helper, schematics (sync / brain via
-                      canvas[data-schematic]), bar grow-in, video[data-inview] autoplay,
-                      dialogs + hash routing; respects prefers-reduced-motion
-animations/*.py       renderers → media/*.mp4 + *-poster.webp (liver, hri, ad_thesis,
-                      recurrsens, face). Docstring = setup + "real vs illustrative".
-animations/assets/    source material: liver-lab-photo.webp (real lab photo, shown
-                      unretouched), hri-footage.mp4 (real demo), recurrsens-gradcam.webp,
-                      face-*.webp (real report figures, imported by face_anim.py --prep)
-media/                rendered videos + posters only
+assets/work.css       design tokens + all layout (tiles, rows, dialog, KPIs, bars, tabs, mode bar)
+assets/work.js        stage() canvas helper, schematics (sync/brain), bars, video[data-inview]
+                      controls, figure[data-modes] toggle, tabs, dialogs + hash routing,
+                      visitor bar, and cookieless session telemetry
+animations/*.py       10 renderers (detailed <name>_anim.py + simplified <name>_simple_anim.py)
+                      → media/*.mp4 + *-poster.webp (liver, hri, ad_thesis, recurrsens, face)
+animations/assets/    source material: liver-lab-photo.webp (unretouched), hri-footage.mp4
+                      (real demo), recurrsens-gradcam.webp, face-*.webp (report figures)
+docs/                 project PDFs: liver-report, hri-report, hri-poster, ad-thesis, face-paper
+media/                rendered videos/posters + cv.pdf
 fonts/                self-hosted DM Sans (variable) + DM Mono 400/500 woff2
 CNAME .nojekyll       custom domain; do not touch
 ```
-Project → media: liver → `liver.mp4` · safety shield → `hri-explainer.mp4` ·
-Alzheimer's → `ad-thesis.mp4` · RecurrSens → `recurrsens.mp4` · 3D face → `face.mp4`.
+Project → media: liver → `liver[-simple].mp4` · safety → `hri-explainer.mp4`/`hri-simple.mp4` ·
+Alzheimer's → `ad-thesis[-simple].mp4` · RecurrSens → `recurrsens[-simple].mp4` · face → `face[-simple].mp4`.
 
-Relative paths: root pages use `media/…`, `assets/…`; subfolder pages use `../media/…`.
+Relative paths: root pages use `media/…`, `assets/…`, `docs/…`; subfolder pages use `../…`.
 
-## Token discipline (follow always)
-- Never open binaries (`.mp4`, `.webp`, `.woff2`). Size/duration: `ls -l`, or
-  `ffprobe` from imageio-ffmpeg (see animation rules).
-- Big files: `animations/*.py` are 700–1100 lines. `grep -n` for
-  `def sceneN`, `T = `, `RATE = `, an id or a phrase, then read only that range.
-- Copy is duplicated across `index.html` and `robotics|ml|vision/index.html` (tile + dialog).
-  `grep -rn "<phrase>" --include=*.html .` once, then change every hit in
-  one pass (sed or a short script), instead of reading each page.
-- To check an animation, render `--test-frames` stills and view only the scenes you
-  changed, downscaled (e.g. 640 px wide). Full renders take minutes: run them in the
-  background, once, after the stills are right.
-- Screenshots for your own checks: deviceScaleFactor 1, crop to the element.
-- Don't re-read files you just edited; don't dump `git diff` of `media/`.
-- Don't read past session transcripts; everything durable is in these rules.
+## Token & search discipline (follow always)
+- Prefer built-in Grep/Glob or `git grep -In -- <paths>` (`.rgignore` filters binaries and `__pycache__`; `rg` is not installed).
+- **Never read full files** (`work.js` ~700L, `work.css` ~320L, `animations/*.py` 410–1033L, HTML 110–232L): check the Quick Index in `.claude/rules/{design,animation}.md` first, `git grep -n` the anchor/symbol, then read only 30–100-line slices.
+- **Never open binaries** (`.mp4`, `.pdf`, `.woff2`, `.pyc`; blocked in `.claude/settings.json`). Video size/duration: `ls -lh` + `imageio_ffmpeg.count_frames_and_secs(path)` (there is **no `ffprobe`**).
+- Copy is duplicated across `index.html` and `{robotics,ml,vision}/index.html` (tile + dialog + `data-simple`/`data-detailed` attrs): `git grep -n "<phrase>" -- "*.html"` once and edit every hit in one pass.
+- Animation checks: render `--test-frames` (`--test` for `ad_thesis_anim.py`) stills and view only changed scenes downscaled (≤ 640 px). Run full renders in the background once stills pass. Browser checks: `deviceScaleFactor: 1`, cropped.
+- Scope git commands (`git status -sb -- <paths>`, `git diff -- <paths>`); never dump diffs of `media/` or `docs/`; don't re-read files just edited; don't read past transcripts.
+
+## WSL2 tool availability (don't waste turns probing)
+- **Absent from PATH**: `rg`, `node`, `npm`, `npx`, `ffmpeg`, `ffprobe`, `pdffonts`, `pdftoppm`, `pdfinfo`, `gs`, `mutool`, `chromium`, `google-chrome`, `playwright`.
+- **System**: `git`, `grep`, `curl`, `ss`, `python3` (stdlib only — no third-party packages).
+- **Animation venv** (`/tmp/recurr-viz/venv/bin/python`): `numpy`, `scipy`, `PIL`, `cv2`, `imageio`, `imageio_ffmpeg` (`ffmpeg` via `get_ffmpeg_exe()`, **no `ffprobe`**), `fontTools`, `brotli`, `matplotlib` (set `MPLCONFIGDIR=/tmp/mpl`), `nibabel`, `nilearn`, `librosa`, `soundfile`. Runs all 10 animation scripts. (`pypdf`, `playwright`, `weasyprint` are NOT installed in system `python3` or `/tmp/recurr-viz/venv`.)
 
 ## How the user works
 - Short imperative requests, often several fixes in one message, sometimes with a
@@ -76,12 +74,3 @@ Relative paths: root pages use `media/…`, `assets/…`; subfolder pages use `.
 - "push" usually means: make it live on yassinelakhal.tech (commit + push to `main`).
   If it could mean the tailnet preview instead, the preview already reflects edits.
 - Keep the established style unless explicitly asked to change it.
-
-## Open work (as of 2026-12-12)
-Uncommitted in the tree: liver scene 8 "why" (wordless), scene 6 at rate 0.75, and the
-goal-focused liver copy in index/robotics/projects. Requested but not done yet for the
-liver animation: microphone/audio stream (`rear_mic_recorder` package in the ROS repo)
-as an input in every scene incl. scene 1 arrow + label; scene 3 tf labels overlap; scene 4
-audio panel right of the B-mode (doctor's voice) and robot reach within joint limits;
-scene 8 as two stacked scenarios (probe guides a trainee / autonomous scan).
-Update or delete this section when that work lands.

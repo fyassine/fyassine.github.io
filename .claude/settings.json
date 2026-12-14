@@ -7,13 +7,20 @@
       "Bash(git log:*)",
       "Bash(ls:*)",
       "Bash(grep:*)",
+      "Bash(git grep:*)",
+      "Bash(wc:*)",
       "Bash(ss -ltn:*)",
       "Bash(python3 -m http.server 8765 --bind 127.0.0.1)",
       "Bash(/tmp/recurr-viz/venv/bin/python animations/*)"
     ],
     "deny": [
       "Read(./media/**/*.mp4)",
+      "Read(./media/**/*.pdf)",
+      "Read(./docs/**/*.pdf)",
+      "Read(./animations/assets/**/*.mp4)",
       "Read(./fonts/**)",
+      "Read(./**/__pycache__/**)",
+      "Read(./**/*.pyc)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
     ]
