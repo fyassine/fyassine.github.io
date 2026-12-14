@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function halfShown(r) { return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height / 2 && r.height > 0; }
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
 
   function hexRgb(hex) {
@@ -31,9 +32,9 @@
     new ResizeObserver(size).observe(canvas);
     if (reduce) return;
     new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
+      visible = es[es.length - 1].intersectionRatio >= 0.5;
       cancelAnimationFrame(raf); if (visible) raf = requestAnimationFrame(loop);
-    }).observe(canvas);
+    }, { threshold: [0, 0.5] }).observe(canvas);
   }
 
   /* ---------- Ultrasound: five streams flowing into one MCAP file ---------- */
@@ -261,10 +262,10 @@
       if (!saveData && (vid.networkState === 0 || vid.readyState === 0)) vid.load();
     }, { rootMargin: "100% 0px 100% 0px", threshold: 0 }).observe(vid);
 
-    /* Play when 25% visible (from frame 0 after leaving), pause when fully off-screen */
+    /* Play when at least half visible, pause below that (from frame 0 after fully leaving) */
     new IntersectionObserver(function (es) {
       var e = es[es.length - 1];
-      if (e.intersectionRatio >= 0.25) {
+      if (e.intersectionRatio >= 0.5) {
         if (vid._left) {
           vid._left = false;
           try { vid.currentTime = 0; } catch (err) {}
@@ -273,11 +274,11 @@
           vid.preload = "auto";
           vid.play().catch(syncBtn);
         }
-      } else if (!e.isIntersecting) {
+      } else {
         vid.pause();
-        vid._left = true;
+        if (!e.isIntersecting) vid._left = true;
       }
-    }, { threshold: [0, 0.25] }).observe(vid);
+    }, { threshold: [0, 0.5] }).observe(vid);
   });
 
   /* ---------- Simplified / Detailed animation slider ---------- */
@@ -347,7 +348,7 @@
         vid.playbackRate = rate;
         if (userTriggered && !reduce && !vid._userPaused) {
           var r = vid.getBoundingClientRect();
-          if (r.bottom > 0 && r.top < innerHeight) vid.play().catch(function () {});
+          if (halfShown(r)) vid.play().catch(function () {});
         }
       }
     }
@@ -408,8 +409,8 @@
       h1.addEventListener("focusout", function () { focus = false; update(); });
       document.addEventListener("visibilitychange", update);
       if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
-        visible = es[es.length - 1].isIntersecting; update();
-      }).observe(hero);
+        visible = es[es.length - 1].intersectionRatio >= 0.5; update();
+      }, { threshold: [0, 0.5] }).observe(rot);
       addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(measure, 150); });
       update();
     }
@@ -468,7 +469,7 @@
     d.addEventListener("close", function () {
       document.querySelectorAll("main video[data-inview]").forEach(function (v) {
         var r = v.getBoundingClientRect();
-        if (!reduce && !v._userPaused && r.bottom > 0 && r.top < innerHeight) v.play().catch(function () {});
+        if (!reduce && !v._userPaused && halfShown(r)) v.play().catch(function () {});
       });
       if (location.hash.slice(1) === d.id) {
         if (openedByClick) history.back();
