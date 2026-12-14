@@ -42,9 +42,9 @@
   </section>
 
   <div class="tabs mono" id="work" role="tablist" aria-label="Project areas">
-    <a role="tab" id="t-robotics" href="#robotics" aria-controls="robotics">Robotics <span>01 – 02</span></a>
-    <a role="tab" id="t-ml" class="ml" href="#ml" aria-controls="ml">Machine learning <span>03 – 04</span></a>
-    <a role="tab" id="t-vision" href="#vision" aria-controls="vision">Computer vision <span>05</span></a>
+    <a role="tab" id="t-robotics" href="#robotics" aria-controls="robotics">Robotics <span>2 projects</span></a>
+    <a role="tab" id="t-ml" class="ml" href="#ml" aria-controls="ml">Machine learning <span>2 projects</span></a>
+    <a role="tab" id="t-vision" href="#vision" aria-controls="vision">Computer vision <span>1 project</span></a>
   </div>
 
   <div role="tabpanel" id="robotics" aria-labelledby="t-robotics">
@@ -222,7 +222,7 @@
     document.getElementById("email-line").hidden = false;
     btn.addEventListener("click", function (e) {
       e.preventDefault();
-      var addr = decode([104, 99, 101, 116, 46, 108, 97, 104, 107, 97, 108, 101, 110, 105, 115, 115, 97, 121, 64, 116, 99, 97, 116, 110, 111, 99]);
+      var addr = decode([109, 111, 99, 46, 108, 105, 97, 109, 103, 64, 107, 114, 111, 119, 46, 108, 97, 104, 107, 97, 108, 101, 110, 105, 115, 115, 97, 121]);
       btn.href = decode([58, 111, 116, 108, 105, 97, 109]) + addr;
       btn.textContent = addr;
     }, { once: true });
