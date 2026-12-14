@@ -242,6 +242,7 @@
 
     if (reduce) {
       vid.controls = true;
+      if (vid.dataset.poster && !vid.getAttribute("poster")) vid.setAttribute("poster", vid.dataset.poster);
       return;
     }
 
@@ -330,7 +331,10 @@
       var nextSrc = fig.dataset[k + "Src"];
       var nextPoster = fig.dataset[k + "Poster"];
       var nextAria = fig.dataset[k + "Aria"];
-      if (nextPoster) vid.setAttribute("poster", nextPoster);
+      if (nextPoster) {
+        if (vid.getAttribute("poster")) vid.setAttribute("poster", nextPoster);
+        else vid.dataset.poster = nextPoster;
+      }
       if (nextAria) vid.setAttribute("aria-label", nextAria);
       if (caps.length >= 1 && fig.dataset[k + "Cap"]) caps[0].textContent = fig.dataset[k + "Cap"];
       if (caps.length >= 2 && fig.dataset[k + "Note"]) caps[1].textContent = fig.dataset[k + "Note"];
