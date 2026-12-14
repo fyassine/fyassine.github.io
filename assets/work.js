@@ -614,6 +614,21 @@
     var page = location.pathname || "/";
     var device = innerWidth < 640 ? "phone" : (innerWidth < 1024 ? "tablet" : "desktop");
     var viewport = innerWidth + "x" + innerHeight;
+    // Hardware hints; OS and browser names are derived server-side from the User-Agent.
+    var hw = {
+      screen: screen.width + "x" + screen.height,
+      dpr: window.devicePixelRatio || 1,
+      lang: navigator.language || "",
+      touch: navigator.maxTouchPoints || 0
+    };
+    // Chromium only: real OS version (e.g. Windows 11) and phone model
+    var uad = navigator.userAgentData;
+    if (uad && uad.getHighEntropyValues) {
+      uad.getHighEntropyValues(["platformVersion", "model"]).then(function (v) {
+        hw.platform_version = v.platformVersion;
+        hw.model = v.model;
+      }).catch(function () {});
+    }
 
     var firstClickMs = null;
     var activeMs = 0;
@@ -774,6 +789,7 @@
         page: page,
         device: device,
         viewport: viewport,
+        hw: hw,
         active_ms: roundedActive,
         first_click_ms: firstClickMs,
         rows_seen: rowsSeen,
