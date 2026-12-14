@@ -2,6 +2,5 @@
 
 Personal site, static HTML served by GitHub Pages.
 
-- `index.html`: all projects, one per row, each with its animated explainer
-- `robotics/`, `ml/`, `vision/`: role-focused pages with project detail sheets
+- `index.html`: all projects, one per row, each with its animated explainer and detail sheet
 - `animations/`: the Python scripts that render the explainer videos in `media/` (setup steps are in each script's docstring)

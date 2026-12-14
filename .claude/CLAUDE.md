@@ -26,13 +26,13 @@ index.html            HOME = all 5 projects as a zigzag of <article class="row">
                       Robotics (01 liver, 02 safety) · Clinical ML (03 alzheimers,
                       04 recurrsens) · Computer vision (05 face). footer#contact has the
                       click-to-reveal email (never in page source) + LinkedIn/GitHub.
-robotics/index.html   role page: hero + tiles + <dialog class="sheet" id="d-…"> details
-ml/index.html         role page (body.ml, blue accent), same pattern. Tile href="#x"
-                      opens dialog #d-x; hash is deep-linkable, Esc/Back closes.
-vision/index.html     role page (computer vision), same pattern
+                      The same file holds the detail sheets <dialog class="sheet" id="d-…">
+                      (d-ultrasound, d-safety, d-thesis, d-recurrsens, d-face), opened by
+                      "Details →" or the #d-… hash; close/Esc/Back returns to the same spot.
+                      There are no subpages.
 work/index.html       meta-refresh redirect to / (keeps old links alive)
 projects.html         meta-refresh redirect to / (keeps old links alive)
-assets/work.css       design tokens + all layout (tiles, rows, dialog, KPIs, bars, tabs, mode bar)
+assets/work.css       design tokens + all layout (rows, dialog, KPIs, bars, tabs, mode bar)
 assets/work.js        stage() canvas helper, schematics (sync/brain), bars, video[data-inview]
                       controls, figure[data-modes] toggle, tabs, dialogs + hash routing,
                       visitor bar, and cookieless session telemetry
@@ -48,13 +48,13 @@ CNAME .nojekyll       custom domain; do not touch
 Project → media: liver → `liver[-simple].mp4` · safety → `hri-explainer.mp4`/`hri-simple.mp4` ·
 Alzheimer's → `ad-thesis[-simple].mp4` · RecurrSens → `recurrsens[-simple].mp4` · face → `face[-simple].mp4`.
 
-Relative paths: root pages use `media/…`, `assets/…`, `docs/…`; subfolder pages use `../…`.
+Relative paths: `media/…`, `assets/…`, `docs/…`.
 
 ## Token & search discipline (follow always)
 - Prefer built-in Grep/Glob or `git grep -In -- <paths>` (`.rgignore` filters binaries and `__pycache__`; `rg` is not installed).
 - **Never read full files** (`work.js` ~700L, `work.css` ~320L, `animations/*.py` 410–1033L, HTML 110–232L): check the Quick Index in `.claude/rules/{design,animation}.md` first, `git grep -n` the anchor/symbol, then read only 30–100-line slices.
 - **Never open binaries** (`.mp4`, `.pdf`, `.woff2`, `.pyc`; blocked in `.claude/settings.json`). Video size/duration: `ls -lh` + `imageio_ffmpeg.count_frames_and_secs(path)` (there is **no `ffprobe`**).
-- Copy is duplicated across `index.html` and `{robotics,ml,vision}/index.html` (tile + dialog + `data-simple`/`data-detailed` attrs): `git grep -n "<phrase>" -- "*.html"` once and edit every hit in one pass.
+- Copy is duplicated within `index.html` (row + dialog + `data-simple`/`data-detailed` attrs): `git grep -n "<phrase>" -- "*.html"` once and edit every hit in one pass.
 - Animation checks: render `--test-frames` (`--test` for `ad_thesis_anim.py`) stills and view only changed scenes downscaled (≤ 640 px). Run full renders in the background once stills pass. Browser checks: `deviceScaleFactor: 1`, cropped.
 - Scope git commands (`git status -sb -- <paths>`, `git diff -- <paths>`); never dump diffs of `media/` or `docs/`; don't re-read files just edited; don't read past transcripts.
 

@@ -54,15 +54,13 @@ Repos: github.com/fyassine/<repo>. Use them for real data, figures, topic names.
 
 ## Copy & Docs Locations
 - Every project's copy lives in `index.html` (`#<anchor>`, detailed + `data-simple` copy),
-  its role page tile + `<dialog id="d-…">` (`robotics/`, `ml/` using `#d-thesis` for
-  Alzheimer's, `vision/`), and its animation script docstring/captions. Always run
-  `git grep -n "<phrase>" -- "*.html"` and edit every hit in one pass.
+  its `<dialog id="d-…">` in the same file (`#d-thesis` for Alzheimer's), and its
+  animation script docstring/captions. Always run `git grep -n "<phrase>" -- "*.html"`
+  and edit every hit in one pass.
 - Committed PDFs: `docs/{liver-report,hri-report,hri-poster,ad-thesis,face-paper}.pdf`
   and `media/cv.pdf`.
 
 Removed on purpose: Sonetto (voice) — do not re-add. The old resume-style home page was
 replaced by the projects page; contact lives in the footer.
 
-Hero lines in use: home "Robots and models that work *with people.*"; robotics
-"Robots that work next to people, and on them."; ML "Clinically validated models, from
-raw signals to deployed tools."
+Hero line in use: "Robots and models that work *with people.*"

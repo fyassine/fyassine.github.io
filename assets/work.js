@@ -245,16 +245,38 @@
       return;
     }
 
+    /* Warm-up: promote poster and start buffering one viewport ahead */
+    var saveData = !!(navigator.connection && navigator.connection.saveData);
+    vid._left = true;
+    new IntersectionObserver(function (es, obs) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      obs.unobserve(vid);
+      if (vid.dataset.poster && !vid.getAttribute("poster")) {
+        vid.setAttribute("poster", vid.dataset.poster);
+      }
+      if (reduce || vid._warm) return;
+      vid._warm = true;
+      vid.preload = saveData ? "metadata" : "auto";
+      if (!saveData && (vid.networkState === 0 || vid.readyState === 0)) vid.load();
+    }, { rootMargin: "100% 0px 100% 0px", threshold: 0 }).observe(vid);
+
+    /* Play when 25% visible (from frame 0 after leaving), pause when fully off-screen */
     new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting) {
+      var e = es[es.length - 1];
+      if (e.intersectionRatio >= 0.25) {
+        if (vid._left) {
+          vid._left = false;
+          try { vid.currentTime = 0; } catch (err) {}
+        }
         if (!vid._userPaused) {
           vid.preload = "auto";
           vid.play().catch(syncBtn);
         }
-      } else {
+      } else if (!e.isIntersecting) {
         vid.pause();
+        vid._left = true;
       }
-    }, { threshold: 0.4 }).observe(vid);
+    }, { threshold: [0, 0.25] }).observe(vid);
   });
 
   /* ---------- Simplified / Detailed animation slider ---------- */
@@ -374,14 +396,15 @@
       });
     });
     select(0);
-    addEventListener("hashchange", follow);
+    // Leaving a detail sheet keeps the reader where they were.
+    addEventListener("hashchange", function (e) { if (e.oldURL.indexOf("#d-") < 0) follow(); });
     follow();
   }
 
   /* ---------- Detail sheets, routed by URL hash ---------- */
   var sheets = {}, openedByClick = false;
   document.querySelectorAll("dialog.sheet").forEach(function (d) {
-    sheets[d.id.replace(/^d-/, "")] = d;
+    sheets[d.id] = d;
     d.querySelector(".close").addEventListener("click", function () { d.close(); });
     d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
     d.addEventListener("close", function () {
@@ -389,7 +412,7 @@
         var r = v.getBoundingClientRect();
         if (!reduce && !v._userPaused && r.bottom > 0 && r.top < innerHeight) v.play().catch(function () {});
       });
-      if (location.hash.slice(1) === d.id.slice(2)) {
+      if (location.hash.slice(1) === d.id) {
         if (openedByClick) history.back();
         else history.replaceState(null, "", location.pathname + location.search);
       }
@@ -406,8 +429,15 @@
       want.scrollTop = 0;
     }
   }
-  document.querySelectorAll("a.tile").forEach(function (a) {
-    a.addEventListener("click", function () { openedByClick = true; });
+  // pushState opens a sheet without the browser scrolling to it, so closing returns to the same spot.
+  document.querySelectorAll('a[href^="#d-"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openedByClick = true;
+      history.pushState(null, "", a.getAttribute("href"));
+      route();
+    });
   });
   addEventListener("hashchange", route);
   route();
@@ -621,9 +651,6 @@
         var sv = sbox ? sbox.querySelector("video") : null;
         return "vid_speed:" + videoKey(sv);
       }
-      if (el.classList.contains("tile")) {
-        return "details:" + (el.getAttribute("href") || "").replace("#", "");
-      }
       var href = el.getAttribute("href") || "";
       if (href.indexOf("github.com") !== -1) return "github";
       if (href.indexOf("linkedin.com") !== -1) return "linkedin";
@@ -653,9 +680,6 @@
     function flush() {
       syncActive();
       var roundedActive = Math.round(activeMs);
-      if (!(roundedActive >= 10000 || firstClickMs !== null || Object.keys(dialogs).length > 0 || roleTag !== "")) {
-        return;
-      }
       var payload = {
         sid: sid,
         ref_tag: refTag,
@@ -694,5 +718,13 @@
     });
     addEventListener("pagehide", flush);
     setTimeout(flush, 12000);
+    // First beacon ~1 s after load so even very short visits are reported
+    // (a prerendered page waits until it is actually shown).
+    function firstBeacon() { setTimeout(flush, 1000); }
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", firstBeacon, { once: true });
+    } else {
+      firstBeacon();
+    }
   })();
 })();
