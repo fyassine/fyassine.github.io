@@ -298,6 +298,8 @@ body.all .hero-body { flex: 1; display: grid; grid-template-columns: repeat(12, 
 @media (max-width: 560px) {
   .top { flex-wrap: wrap; gap: 8px 16px; }
   .top nav { flex-wrap: wrap; gap: 8px 14px; }
+  .top nav a, .scroll-cue span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+  .top nav a { color: var(--ink); }
   body.all .hero { min-height: calc(100svh - 77px); }
   .tabs a { flex-direction: column; justify-content: center; gap: 4px; text-align: center; padding: 12px 8px; font-size: 11px; letter-spacing: 0.02em; }
   .nums b { font-size: 22px; }

@@ -285,13 +285,14 @@
       if (reduce || vid._warm) return;
       vid._warm = true;
       vid.preload = saveData ? "metadata" : "auto";
-      if (!saveData && (vid.networkState === 0 || vid.readyState === 0)) vid.load();
+      if (!saveData && vid.paused && (vid.networkState === 0 || vid.readyState === 0)) vid.load();
     }, { rootMargin: "100% 0px 100% 0px", threshold: 0 }).observe(vid);
 
     /* Play when at least half visible, pause below that (from frame 0 after fully leaving) */
     new IntersectionObserver(function (es) {
       var e = es[es.length - 1];
-      if (e.intersectionRatio >= 0.5) {
+      vid._inview = e.intersectionRatio >= 0.5;
+      if (vid._inview) {
         if (vid._left) {
           vid._left = false;
           try { vid.currentTime = 0; } catch (err) {}
@@ -306,6 +307,19 @@
       }
     }, { threshold: [0, 0.5] }).observe(vid);
   });
+
+  /* Phones can refuse autoplay (e.g. iOS Low Power Mode) or pause in the background:
+     retry the on-screen videos on the next tap and when the page is shown again */
+  function resumeVideos(e) {
+    if (e && e.target.closest && e.target.closest(".vid-controls")) return;
+    var sheet = document.querySelector("dialog[open]");
+    document.querySelectorAll("video[data-inview]").forEach(function (v) {
+      if (v._inview && v.paused && !v._userPaused && (!sheet || sheet.contains(v))) v.play().catch(function () {});
+    });
+  }
+  document.addEventListener("touchend", resumeVideos, { passive: true });
+  document.addEventListener("click", resumeVideos);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) resumeVideos(); });
 
   /* ---------- Simplified / Detailed animation slider ---------- */
   var modeToggled = false, modeBars = [];
