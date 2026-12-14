@@ -538,9 +538,29 @@
   var roleTag = ssGet("yl_role") || "";
   var visitorBar = document.querySelector(".visitor-bar");
   if (visitorBar) {
-    if (roleTag) {
-      visitorBar.hidden = true;
-    } else {
+    if (!roleTag && !ssGet("yl_role_closed")) {
+      /* Pop up after 20 s on the page or 10 s of one video, whichever comes first */
+      var siteSecs = 0;
+      var showVisitorBar = function () {
+        var sheet = document.querySelector("dialog.sheet[open]"); // a modal sheet would cover the pop-up
+        if (sheet) sheet.addEventListener("close", showVisitorBar, { once: true });
+        else visitorBar.hidden = false;
+      };
+      var waitTimer = setInterval(function () {
+        if (document.hidden) return;
+        var watched = false;
+        document.querySelectorAll("video[data-inview]").forEach(function (v) {
+          if (!v.paused && (v._secs = (v._secs || 0) + 1) >= 10) watched = true;
+        });
+        if (++siteSecs >= 20 || watched) {
+          clearInterval(waitTimer);
+          showVisitorBar();
+        }
+      }, 1000);
+      visitorBar.querySelector(".v-close").addEventListener("click", function () {
+        ssSet("yl_role_closed", "1");
+        visitorBar.hidden = true;
+      });
       visitorBar.querySelectorAll("button[data-role]").forEach(function (b) {
         b.addEventListener("click", function () {
           roleTag = b.dataset.role || "";
@@ -549,6 +569,7 @@
           var thanks = document.createElement("span");
           thanks.textContent = "Thanks.";
           visitorBar.appendChild(thanks);
+          setTimeout(function () { visitorBar.hidden = true; }, 1500);
         });
       });
     }

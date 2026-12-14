@@ -36,6 +36,7 @@ assets/work.css       design tokens + all layout (rows, dialog, KPIs, bars, tabs
 assets/work.js        stage() canvas helper, schematics (sync/brain), bars, video[data-inview]
                       controls, figure[data-modes] toggle, tabs, dialogs + hash routing,
                       visitor bar, and cookieless session telemetry
+tools/bump-assets.sh  rewrites the ?v=<hash> on work.css/work.js in index.html (run before committing asset changes)
 animations/*.py       10 renderers (detailed <name>_anim.py + simplified <name>_simple_anim.py)
                       → media/*.mp4 + *-poster.webp (liver, hri, ad_thesis, recurrsens, face)
 animations/assets/    source material: liver-lab-photo.webp (unretouched), hri-footage.mp4

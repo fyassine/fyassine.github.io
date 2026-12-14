@@ -18,6 +18,9 @@
 - Commit author email must be the GitHub noreply address already in `git config
   user.email` (GitHub rejects pushes that expose the private address). Check before
   committing.
+- Before committing any change to `assets/work.css` or `assets/work.js`, run
+  `tools/bump-assets.sh` and commit `index.html` with it (Pages caches 10 min; the
+  `?v=` hash forces fresh JS/CSS).
 - Branch `main` is what GitHub Pages serves at https://yassinelakhal.tech (CNAME).
   Live ~30 s–2 min after push. Verify with `curl -s https://yassinelakhal.tech/<path> |
   grep <new text>`. If the user still sees old content it is cache (max-age 600):

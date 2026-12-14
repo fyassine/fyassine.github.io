@@ -77,5 +77,5 @@ Note: `playwright` and `chromium` are **not** installed in WSL2 system `python3`
 - `figure[data-modes]` / `apply(mode, userTriggered)` (L260–338): simplified/detailed slider + hint
 - `[role="tab"]` (L339–380): area tabs + hash routing
 - `dialog.sheet` / `route()` (L381–414): modal sheets + hash deep-linking
-- `.visitor-bar` / `ssGet`/`lsGet` helpers (L415–440): visitor context role bar
+- `.visitor-bar` / `ssGet`/`lsGet` helpers (L415–440): visitor role pop-up (after 20 s or 10 s of video, closable)
 - `pulse()` (L441–698): cookieless session telemetry (`data-track`, `buildVideoSeconds`, `calcScrollPct`, `recordDialog`, `deriveClickKey`, `flush`; respects `?me`, `yl_ignore`, `navigator.webdriver`)
