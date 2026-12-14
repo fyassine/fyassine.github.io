@@ -448,7 +448,6 @@ def draw_cage(cv, a=1.0, show_label=True):
 # ------------------------------------------------------------------ scenes
 def scene1(cv, u):
     cv.tag('1 · the problem')
-    cv.note('illustrative')
 
     phi = 0.5 + 1.10 * u
     j = human(0.0, u, step_dx=22.0)
@@ -481,7 +480,6 @@ def scene1(cv, u):
 
 def scene2(cv, u):
     cv.tag('2 · the solution')
-    cv.note('illustrative')
 
     phi, w, flag = at2(u)
     ew = ease(w)

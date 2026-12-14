@@ -302,7 +302,6 @@ class Cv:
 def scene1(cv, u):
     """1 · the problem — nerve damage changes the voice; hospital exam vs phone check."""
     cv.tag('1 · the problem')
-    cv.note('illustrative')
 
     # Left card: After throat surgery -> nerve damage changes the voice
     lx, ly, lw, lh = 60, 156, 536, 590
@@ -395,7 +394,6 @@ def scene1(cv, u):
 def scene2(cv, u):
     """2 · the solution — phone -> steady 'ahhh' wave -> bright sound map."""
     cv.tag('2 · the solution')
-    cv.note('illustrative')
 
     # Phone outline (left)
     px, py, pw, ph = 56, 290, 138, 266
@@ -464,7 +462,6 @@ def scene2(cv, u):
 def scene3(cv, u):
     """3 · the proof — real model highlight panels + plain-English impact badge."""
     cv.tag('3 · the proof')
-    cv.note('real model output')
 
     y0 = 185
     x_left, x_right = 80, 670

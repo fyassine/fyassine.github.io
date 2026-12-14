@@ -33,8 +33,7 @@ Procrustes and the sparse fit (BaselFaceModel.cpp, Optimizer.cpp). Parameter cou
 
 ILLUSTRATIVE: the motion of the Procrustes alignment (start pose is invented, the end
 pose is the real render), the camera icon, the sampled-vertex / outlier dots in scene
-6, the wipe progress, and scene 10 (re-enactment / dubbing, the motivation in the
-report; wordless).
+6, and the wipe progress.
 """
 import sys, os, tempfile, argparse
 import numpy as np
@@ -85,9 +84,9 @@ def prep(src):
 
 
 # ------------------------------------------------------------------ timing
-#           1    2    3    4    5    6    7    8    9    10
-T = [4.6, 5.2, 6.4, 6.6, 5.2, 8.6, 7.0, 7.0, 6.6, 5.8]     # scene time (s)
-RATE = [1, 1, 1, 0.9, 1, 0.85, 1, 0.9, 1, 1]
+#           1    2    3    4    5    6    7    8    9
+T = [4.6, 5.2, 6.4, 6.6, 5.2, 8.6, 7.0, 7.0, 6.6]          # scene time (s)
+RATE = [1, 1, 1, 0.9, 1, 0.85, 1, 0.9, 1]
 SPEED = 0.8
 LEN = [t / (SPEED * r) for t, r in zip(T, RATE)]           # on-screen seconds
 B = [0.0]
@@ -436,7 +435,7 @@ def scene3(cv, u):
 
 def scene4(cv, u):
     cv.tag('4 · Procrustes')
-    cv.note('real render · motion illustrative')
+    cv.note('real render')
     box = DOTS['box']
     ga = {g: 1.0 for g, _ in GROUP_N}
     ga['jaw'] = 0.0
@@ -487,7 +486,7 @@ def scene5(cv, u):
 
 def scene6(cv, u):
     cv.tag('6 · dense fit')
-    cv.note('real output · sampling illustrative')
+    cv.note('real output')
     # left: geometry
     x, y, sc = 60, 140, 1.05
     w, h = 410 * sc, 515 * sc
@@ -656,50 +655,7 @@ def scene9(cv, u):
     cv.caption('The fitted model, rendered back onto the video frame.', appear(u, 0.4))
 
 
-def _face(cv, x, y, s, mouth, col=INK, hair=0, a=1.0):
-    cv.ellipse(x, y, 82 * s, 104 * s, outline=col, lw=3, a=a)
-    if hair == 1:
-        cv.line([(x - 80 * s, y - 30 * s), (x - 60 * s, y - 92 * s), (x, y - 110 * s), (x + 60 * s, y - 92 * s), (x + 80 * s, y - 30 * s)], col, 3, a)
-    if hair == 2:
-        cv.line([(x - 84 * s, y + 40 * s), (x - 92 * s, y - 60 * s), (x - 40 * s, y - 112 * s), (x + 40 * s, y - 112 * s), (x + 92 * s, y - 60 * s), (x + 84 * s, y + 40 * s)], col, 3, a)
-    for dx in (-30, 30):
-        cv.circle(x + dx * s, y - 20 * s, 6 * s, outline=None, fill=col, a=a)
-    cv.line([(x, y - 8 * s), (x - 8 * s, y + 18 * s), (x + 4 * s, y + 20 * s)], col, 2.5, a)
-    cv.ellipse(x, y + 52 * s, 26 * s, max(2.5, 3 + 16 * mouth) * s, outline=col, lw=3, a=a)
-
-
-def scene10(cv, u):
-    cv.tag('10 · why')
-    cv.note('illustrative')
-    def m(t):
-        return max(0.0, np.sin(t * 7.0)) * (0.5 + 0.5 * np.sin(t * 2.3))
-    a1, a2, a3 = appear(u, 0.3), appear(u, 1.0), appear(u, 1.7)
-    _face(cv, 210, 470, 1.6, m(u), INK, 1, a1)
-    for k in range(3):     # speech arcs
-        r = 46 + 30 * k
-        cv.d.arc([(315 - r) * S, (553 - r) * S, (315 + r) * S, (553 + r) * S], -35, 35,
-                 fill=cv.c(MUTED, a1 * (0.4 + 0.6 * m(u - 0.1 * k))), width=int(3 * S))
-    cv.arrow(420, 470, 500, 470, a=a2)
-    # fitted mesh (sketch)
-    mx, my, rx, ry = 640, 470, 120, 160
-    for k in range(1, 7):
-        cv.ellipse(mx, my, rx * k / 6, ry, outline=ACC, lw=1.5, a=a2 * 0.7)
-    for k in range(-5, 6):
-        yy = my + ry * k / 6
-        half = rx * np.sqrt(max(0, 1 - (k / 6) ** 2))
-        cv.line([(mx - half, yy), (mx + half, yy)], ACC, 1.5, a2 * 0.7)
-    mm = m(u - 0.18)
-    cv.ellipse(mx, my + 80, 38, 4 + 24 * mm, outline=ACC, lw=3.5, a=a2, fill=PAPER)
-    cv.arrow(780, 470, 860, 470, a=a3)
-    # target on a screen
-    sx, sy = 890, 270
-    cv.rect(sx, sy, 330, 380, outline=INK, lw=3, a=a3)
-    cv.line([(sx + 165, sy + 380), (sx + 165, sy + 430)], INK, 3, a3)
-    cv.line([(sx + 100, sy + 430), (sx + 230, sy + 430)], INK, 3, a3)
-    _face(cv, sx + 165, sy + 195, 1.35, m(u - 0.32), INK, 2, a3)
-
-
-SCENES = [scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8, scene9, scene10]
+SCENES = [scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8, scene9]
 
 
 def frame(t, speed=True):

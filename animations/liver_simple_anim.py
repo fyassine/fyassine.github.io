@@ -359,7 +359,6 @@ def draw_person(cv, x, y, s=1.0, col=INK, fill=PAPER, a=1.0):
 # Scene 1: The problem — trainee (unclear) vs expert (clear) ultrasound
 def scene1(cv, u):
     cv.tag('1 · the problem')
-    cv.note('illustrative')
 
     fr = int(u * 8)
 
@@ -491,7 +490,6 @@ def scene2(cv, u):
 # Scene 3: The impact — two clean stacked scenarios (guide trainees / automate routine scans)
 def scene3(cv, u):
     cv.tag('3 · the impact')
-    cv.note('illustrative')
 
     # --- Top card: Guide trainees ---
     a1 = seg(u, 0.15, 0.7)

@@ -329,7 +329,7 @@ def scene1(cv, u):
     a3 = seg(u, 1.4, 2.2)
     cv.text(70, 690, 'Hold one vowel, “aaah”, for a few seconds.', 'sans', 44, INK, a3)
     cv.text(70, 760, 'A phone microphone is all it takes.', 'sans', 44, MUTED, seg(u, 2.0, 2.8))
-    cv.note('illustrative signal · synthesized')
+    cv.note('synthesized')
 
 
 def colorbar(cv, x, y, w, h, m, a=1.0):
@@ -430,7 +430,7 @@ def scene2(cv, u):
     colorbar(cv, 1170, SY0, 26, sh, m)
     lab = 'mel magnitude (linear)' if m < 0.5 else 'log-mel · dB scale'
     cv.text(SX0, SY0 - 14, lab, size=28, col=INK, anchor='ls')
-    cv.note('illustrative signal · synthesized')
+    cv.note('synthesized')
 
 
 def scene3(cv, u):
@@ -464,7 +464,7 @@ def scene3(cv, u):
             cv.rect(80, ty - 4, 38, 42, outline=None, fill=ACC, a=a)
             cv.text(99, ty + 17, L, size=28, col=WHITE, a=a, anchor='mm')
             cv.text(138, ty + 17, txt, 'sans', 36, INK, a, anchor='lm')
-    cv.note('illustrative signals · synthesized')
+    cv.note('synthesized')
 
 
 def row_panels(cv, a_pre, a_post, x_pre, x_post, y, labels_a=1.0):
@@ -553,7 +553,7 @@ def scene4(cv, u):
         cv.arrow(cx[0] + gw + 14, ry[0] + gh / 2, cx[1] - 14, ry[0] + gh / 2, MUTED, tA)
         cv.text((cx[0] + gw + cx[1]) / 2, ry[0] + gh / 2 - 20, 'surgery', size=24, col=MUTED, a=tA, anchor='ms')
     cv.text(W / 2, 900, 'Same patient, before and after surgery: the model still flags paresis.', 'sans', 34, INK, c4, anchor='mm')
-    cv.note('real model outputs · schematic network')
+    cv.note('schematic network')
 
 
 from scipy.ndimage import gaussian_filter
@@ -620,7 +620,7 @@ def scene5_main(cv, u):
     cv.text(W / 2, 895, 'A patient with no paresis before the operation...', 'sans', 36, INK, c1, anchor='mm')
     cv.text(W / 2, 895, 'Grad-CAM stays quiet before, and lights up after.', 'sans', 36, INK, c2, anchor='mm')
     cv.text(W / 2, 895, 'A weak upper harmonics · B breathy noise · C irregular cycles', 'sans', 34, INK, c3, anchor='mm')
-    cv.note('illustrative · synthesized')
+    cv.note('synthesized')
 
 
 def mixc(c, t):

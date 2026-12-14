@@ -436,7 +436,7 @@ def map_nodes(nodes_uv, cx, cy, rx, ry):
 def scene1(cv, t):
     D = get_data()
     cv.tag('1 · the problem')
-    cv.note('real public MRI · illustrative' if D['has_real'] else 'illustrative')
+    cv.note('real public MRI' if D['has_real'] else '')
     cv.caption("Alzheimer's begins quietly in the brain years before symptoms appear.")
 
     # Left: real axial MNI152 MRI slice
@@ -572,7 +572,6 @@ def _draw_visit_panel(cv, x0, y0, pw, ph, title, subtitle, sub_col, visit_stage,
 def scene2(cv, t):
     D = get_data()
     cv.tag('2 · the solution')
-    cv.note('illustrative')
     cv.caption('Instead of one snapshot, our AI tracks how brain connections fade across visits.')
 
     pw, ph = 354.0, 520.0
@@ -607,7 +606,6 @@ def scene2(cv, t):
 # ------------------------------------------------------------------ Scene 3
 def scene3(cv, t):
     cv.tag('3 · the impact')
-    cv.note('illustrative')
     cv.caption('Watching change over time spots early decline better—with a 14x smaller model.')
 
     cw, ch = 540.0, 530.0

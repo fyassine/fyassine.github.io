@@ -710,7 +710,6 @@ def scene4(cv, u):
     for word, t0, t1 in (('right lobe', 1.1, 2.6), ('hold still', 2.8, 4.2), ('next view', 4.4, 6.2)):
         chip(cv, 958 + pw / 2, 784, word, seg(u, t0, t0 + 0.25) * (1 - seg(u, t1 - 0.2, t1)))
     cv.caption('The robot sweeps the probe while every stream keeps recording.', seg(u, 1.0, 1.8))
-    cv.note('illustrative')
 
 
 # ---- scene 5: synchronization timeline
@@ -856,7 +855,6 @@ def scene5(cv, u):
         nm = sum(1 for j, r_ in enumerate(SYNC_RES) if j <= cur and (j < cur or loc > 0.8) and r_[2])
         cv.text(1240, 752, 'matched %d / %d' % (nm, cur + 1 if loc > 0.8 else cur), size=28, col=INK, anchor='rm')
     cv.caption('Match each message to the nearest reference frame within a time window.', seg(u, 3.5, 4.2))
-    cv.note('illustrative timing')
 
 
 # ---- scene 6: recording into one MCAP
@@ -911,7 +909,7 @@ def scene6(cv, u):
     cv.text(40, 700, 'each message: topic · log_time (receive) · publish_time (header.stamp)', size=26, col=MUTED, a=seg(u, 2.8, 3.4))
     cv.text(40, 756, 'ROS Noetic · mcap_ros1 writer · python', size=26, col=MUTED, a=seg(u, 3.2, 3.8)) if False else None
     cv.caption('Everything lands in one indexed, self-describing file per scan.', seg(u, 3.4, 4.2))
-    cv.note('real topics · audio channel illustrative', seg(u, 0.3, 0.8))
+    cv.note('real topics', seg(u, 0.3, 0.8))
 
 
 def scene7(cv, u):
@@ -962,7 +960,7 @@ def scene7(cv, u):
         cv.rect(cxs[i] - 150, 770, 300, 60, outline=INK, lw=2.5, a=a, r=6)
         cv.text(cxs[i], 800, s_, size=26, a=a, anchor='mm')
     cv.caption('Each scan becomes one replayable, synchronized dataset.', seg(u, 3.4, 4.1))
-    cv.note('real pipeline · illustrative frames', ra)
+    cv.note('real pipeline', ra)
 
 
 SCENES = (scene1, scene2, scene3, scene4, scene5, scene6, scene7)

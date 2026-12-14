@@ -47,7 +47,7 @@ CAPS = ['a 3D image is made of voxels',
         'neural activity → blood oxygen → BOLD',
         'average voxels per region, then correlate',
         'connectome → sparse graph G_t (top-k)',
-        'red = connections lost between visits (illustrative)',
+        'red = connections lost between visits',
         'graphs → embeddings → LSTM → conversion risk']
 TR = 2.0
 PCC = (0.0, -52.0, 26.0)

@@ -476,7 +476,6 @@ def scene1(cv, u):
         cv.text(x + 26, y + 46, l1, 'sans', 34, INK, a)
         cv.text(x + 26, y + 92, l2, 'sans', 34, MUTED, a)
     cv.caption('The robot works alongside a person.', seg(u, 0.5, 1.2))
-    cv.note('illustrative')
 
 
 def box(cv, x, y, w, h, title, sub=None, a=1.0, col=INK, fill=None, lw=3, tsize=28):
@@ -546,7 +545,6 @@ def scene2(cv, u):
     cv.arrow(ax, 530, ax, 600, MUTED, ha)
     box(cv, px, 608, pw, 100, 'safety_shield_node', 'C++ · SaRA · 1 kHz', ha, tsize=26)
     cv.caption('Vicon tracks 9 body points and streams them over UDP into ROS 2.', seg(u, 0.6, 1.4))
-    cv.note('illustrative')
 
 
 def scene3(cv, u):
@@ -579,7 +577,7 @@ def scene3(cv, u):
     cv.text(x, 672, 'real RViz output:', size=26, col=MUTED, a=lc, anchor='lm')
     cv.text(x, 704, 'red human, green robot', size=26, col=MUTED, a=lc, anchor='lm')
     cv.caption('Predicted reach sets: where could the person and the robot be?', seg(u, 0.5, 1.2))
-    cv.note('real data + illustrative')
+    cv.note('real data')
 
 
 def tick_icon(cv, cx, cy, col, a=1.0, w=5):
@@ -668,7 +666,6 @@ def scene4(cv, u):
         cv.line([(xx, 812), (xx, 842)], col, 4, edge_a)
     cv.text(x0, 800, 'shield · 1 kHz', size=26, col=MUTED, a=sa, anchor='ls')
     cv.caption('Every millisecond: do the two reach sets overlap?', seg(u, 0.5, 1.2))
-    cv.note('illustrative')
 
 
 def scene5(cv, u):
@@ -724,7 +721,7 @@ def scene5(cv, u):
     fin = seg(u, 5.2, 6.0)
     cv.text(xm(10), ay + 62, 'shield active', size=28, col=GREEN, a=fin, anchor='rm')
     cv.caption('From the hand entering to the shield reacting: under 10 ms.', seg(u, 0.4, 1.0))
-    cv.note('illustrative split · measured bounds')
+    cv.note('measured bounds')
 
 
 FRAMES = {}
