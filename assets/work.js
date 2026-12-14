@@ -365,7 +365,7 @@
   /* ---------- Hero title: three sentences rotate (subject up, predicate down) ---------- */
   var rot = document.querySelector(".hero h1 .rot");
   if (rot && !reduce) (function () {
-    var HOLD = 3200, hero = rot.closest(".hero");
+    var HOLD = 1600, hero = rot.closest(".hero");
     var words = [].slice.call(rot.querySelectorAll(".w")), preds = [].slice.call(rot.querySelectorAll(".p"));
     var subj = rot.querySelector(".subj"), sx = rot.querySelector(".sx"), sxi = rot.querySelector(".sxi");
     var cur = 0, timer = 0, hover = false, focus = false, visible = true, widths = [], sW = 0, rt = 0;

@@ -44,22 +44,22 @@ img, video, canvas { display: block; max-width: 100%; }
 .hero h1 { grid-column: 1 / span 10; margin: 0; color: var(--ink); font-weight: 600; font-size: clamp(40px, 7.2vw, 104px); line-height: 0.98; letter-spacing: -0.045em; }
 .hero h1 em { font-style: normal; color: var(--accent); white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-.hero .kicker::before { transition: background-color .4s ease; }
+.hero .kicker::before { transition: background-color .2s ease; }
 /* rotating hero title: masks clip vertical slides; transform-only motion */
 .rot { display: block; --ease: cubic-bezier(.7, 0, .2, 1); }
 .rot .rl1 { display: block; white-space: nowrap; }
 .rot .subj, .rot .sx { display: inline-block; vertical-align: top; position: relative; overflow: clip; height: .98em; padding: .1em 0; margin: -.1em 0; }
-.rot .subj { transition: width .7s var(--ease); }
-.rot .sx { width: 0; transition: width .7s var(--ease); }
-.rot .w, .rot .sxi { display: block; white-space: nowrap; transform: translateY(130%); visibility: hidden; transition: transform .7s var(--ease), visibility 0s linear .7s; }
-.rot .w.on, .rot .sxi.on, .rot:not(.js) .sx .sxi.on { transform: none; visibility: visible; transition: transform .7s var(--ease), visibility 0s; }
+.rot .subj { transition: width .35s var(--ease); }
+.rot .sx { width: 0; transition: width .35s var(--ease); }
+.rot .w, .rot .sxi { display: block; white-space: nowrap; transform: translateY(130%); visibility: hidden; transition: transform .35s var(--ease), visibility 0s linear .35s; }
+.rot .w.on, .rot .sxi.on, .rot:not(.js) .sx .sxi.on { transform: none; visibility: visible; transition: transform .35s var(--ease), visibility 0s; }
 .rot .w.gone, .rot .sxi.gone { transform: translateY(-130%); }
 .rot .w.on { position: static; }
 .rot .w:not(.on), .rot .sxi:not(.on) { position: absolute; left: 0; top: .1em; }
 .rot.js .w, .rot.js .sxi { position: absolute; left: 0; top: .1em; }
 .rot .pred { display: grid; overflow: clip; padding: .1em 0; margin: -.1em 0; }
-.rot .p { grid-area: 1 / 1; color: var(--accent); transform: translateY(-130%); visibility: hidden; transition: transform .7s var(--ease), color .4s ease, visibility 0s linear .7s; }
-.rot .p.on { transform: none; visibility: visible; transition: transform .7s var(--ease), color .4s ease, visibility 0s; }
+.rot .p { grid-area: 1 / 1; color: var(--accent); transform: translateY(-130%); visibility: hidden; transition: transform .35s var(--ease), color .2s ease, visibility 0s linear .35s; }
+.rot .p.on { transform: none; visibility: visible; transition: transform .35s var(--ease), color .2s ease, visibility 0s; }
 .rot .p.gone { transform: translateY(130%); }
 .rot.snap, .rot.snap * { transition: none !important; }
 .hero .meta { grid-column: 1 / span 6; margin: 12px 0 0; font-size: 18px; color: var(--text); max-width: 46ch; }
