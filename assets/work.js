@@ -182,6 +182,22 @@
     speedBtn.className = "vid-btn vid-speed";
     speedBtn.textContent = "2\u00d7";
 
+    var restartBtn = document.createElement("button");
+    restartBtn.type = "button";
+    restartBtn.className = "vid-btn vid-restart";
+    restartBtn.setAttribute("aria-label", "Restart animation");
+    restartBtn.title = "Restart animation";
+    var rIco = document.createElementNS(SVG_NS, "svg");
+    rIco.setAttribute("class", "vid-ico");
+    rIco.setAttribute("viewBox", "0 0 12 12");
+    rIco.setAttribute("aria-hidden", "true");
+    rIco.setAttribute("focusable", "false");
+    var rPath = document.createElementNS(SVG_NS, "path");
+    /* circular arrow, counter-clockwise */
+    rPath.setAttribute("d", "M2.1 4A4.3 4.3 0 1 1 1.7 6M1.6 1.2V4.3H4.7");
+    rIco.appendChild(rPath);
+    restartBtn.appendChild(rIco);
+
     function syncBtn() {
       var paused = vid.paused;
       icoPath.setAttribute("d", paused ? ICON_PLAY : ICON_PAUSE);
@@ -221,6 +237,15 @@
       syncSpeed();
     });
 
+    restartBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      vid._userPaused = false;
+      vid.preload = "auto";
+      try { vid.currentTime = 0; } catch (err) {}
+      vid.play().catch(syncBtn);
+    });
+
     vid.addEventListener("play", syncBtn);
     vid.addEventListener("pause", syncBtn);
     vid.addEventListener("ratechange", syncSpeed);
@@ -233,6 +258,7 @@
 
     controls.appendChild(btn);
     controls.appendChild(speedBtn);
+    controls.appendChild(restartBtn);
     if (box) {
       var cap = box.classList.contains("fig") ? box.querySelector("figcaption") : null;
       (cap || box).appendChild(controls);
@@ -366,7 +392,7 @@
   /* ---------- Hero title: three sentences rotate (subject up, predicate down) ---------- */
   var rot = document.querySelector(".hero h1 .rot");
   if (rot && !reduce) (function () {
-    var HOLD = 1600, hero = rot.closest(".hero");
+    var HOLD = 1600, delay = 600, hero = rot.closest(".hero");
     var words = [].slice.call(rot.querySelectorAll(".w")), preds = [].slice.call(rot.querySelectorAll(".p"));
     var subj = rot.querySelector(".subj"), sx = rot.querySelector(".sx"), sxi = rot.querySelector(".sxi");
     var cur = 0, timer = 0, hover = false, focus = false, visible = true, widths = [], sW = 0, rt = 0;
@@ -396,7 +422,7 @@
     }
     function update() {
       var run = !hover && !focus && visible && !document.hidden;
-      if (run && !timer) timer = setTimeout(function () { timer = 0; go((cur + 1) % 3); update(); }, HOLD);
+      if (run && !timer) timer = setTimeout(function () { timer = 0; go((cur + 1) % 3); delay = HOLD; update(); }, delay);
       else if (!run && timer) { clearTimeout(timer); timer = 0; }
     }
     function init() {
@@ -414,7 +440,8 @@
       addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(measure, 150); });
       update();
     }
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(init);
+    init(); // start right away, then re-measure word widths once the web font is in
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   })();
 
   /* ---------- Tabs: one project area at a time, routed by URL hash ---------- */
