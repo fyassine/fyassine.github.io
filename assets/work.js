@@ -362,6 +362,60 @@
     });
   });
 
+  /* ---------- Hero title: three sentences rotate (subject up, predicate down) ---------- */
+  var rot = document.querySelector(".hero h1 .rot");
+  if (rot && !reduce) (function () {
+    var HOLD = 3200, hero = rot.closest(".hero");
+    var words = [].slice.call(rot.querySelectorAll(".w")), preds = [].slice.call(rot.querySelectorAll(".p"));
+    var subj = rot.querySelector(".subj"), sx = rot.querySelector(".sx"), sxi = rot.querySelector(".sxi");
+    var cur = 0, timer = 0, hover = false, focus = false, visible = true, widths = [], sW = 0, rt = 0;
+    var snap = function (fn) {
+      rot.classList.add("snap"); fn(); void rot.offsetWidth; rot.classList.remove("snap");
+    };
+    function measure() {
+      rot.classList.add("snap");
+      widths = words.map(function (w) { return w.getBoundingClientRect().width; });
+      sW = sxi.getBoundingClientRect().width;
+      subj.style.width = widths[cur] + "px";
+      sx.style.width = (cur === 2 ? sW : 0) + "px";
+      void rot.offsetWidth; rot.classList.remove("snap");
+    }
+    function leave(el) { el.classList.remove("on"); el.classList.add("gone"); }
+    function enter(el) { el.classList.add("on"); }
+    function go(n) {
+      var old = cur; cur = n;
+      // reset incoming items to their start side first (no transition), then animate both ways
+      snap(function () { [words[n], preds[n], sxi].forEach(function (el) { el.classList.remove("gone"); }); });
+      leave(words[old]); enter(words[n]);
+      leave(preds[old]); enter(preds[n]);
+      if (n === 2) enter(sxi); else if (old === 2) leave(sxi); else sxi.classList.add("gone");
+      subj.style.width = widths[n] + "px";
+      sx.style.width = (n === 2 ? sW : 0) + "px";
+      hero.style.setProperty("--accent", preds[n].getAttribute("data-accent"));
+    }
+    function update() {
+      var run = !hover && !focus && visible && !document.hidden;
+      if (run && !timer) timer = setTimeout(function () { timer = 0; go((cur + 1) % 3); update(); }, HOLD);
+      else if (!run && timer) { clearTimeout(timer); timer = 0; }
+    }
+    function init() {
+      preds.forEach(function (p) { p.style.color = p.getAttribute("data-accent"); });
+      rot.classList.add("js"); measure();
+      var h1 = rot.parentNode;
+      h1.addEventListener("mouseenter", function () { hover = true; update(); });
+      h1.addEventListener("mouseleave", function () { hover = false; update(); });
+      h1.addEventListener("focusin", function () { focus = true; update(); });
+      h1.addEventListener("focusout", function () { focus = false; update(); });
+      document.addEventListener("visibilitychange", update);
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+        visible = es[es.length - 1].isIntersecting; update();
+      }).observe(hero);
+      addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(measure, 150); });
+      update();
+    }
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(init);
+  })();
+
   /* ---------- Tabs: one project area at a time, routed by URL hash ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
   if (tabs.length) {
